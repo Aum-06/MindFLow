@@ -1,0 +1,13 @@
+{
+  // MindFlow AI — project-scoped OpenCode configuration.
+  // Docs: https://opencode.ai/docs/config
+  "$schema": "https://opencode.ai/config.json",
+
+  // Keep the documentation and planning docs as standing instructions.
+  "instructions": [
+    "AGENTS.md",
+    "WORKFLOW.md",
+    "context/coding-standards.md",
+    "context/ai-interaction.md",
+  ],
+}

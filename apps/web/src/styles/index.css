@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+/*
+ * Tailwind CSS v4 uses CSS-first configuration.
+ * Do NOT create a tailwind.config.ts — theme tokens live here via @theme.
+ */
+@theme {
+  --color-brand-500: oklch(0.62 0.19 264);
+}

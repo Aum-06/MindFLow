@@ -1,0 +1,22 @@
+# Normalize line endings (repo stores LF; check out native on Windows).
+* text=auto eol=lf
+
+# Windows scripts should keep CRLF on checkout.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets must not be converted or diffed.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+
+# Lockfiles: keep them out of language-stat diffs.
+pnpm-lock.yaml -diff linguist-generated
