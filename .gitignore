@@ -52,3 +52,6 @@ desktop.ini
 # OneDrive / temp
 ~$*
 *.tmp
+
+# Local session exports (personal reference; never commit)
+session-exports/

@@ -40,7 +40,7 @@ _When a feature is selected, load its spec here and reference the relevant PRD r
 
 ### 2026-12-05 — Monorepo skeleton + production-grade baseline
 
-- **Branch/merge:** `main` (no commits yet; not merged).
+- **Branch/merge:** `main` @ `7a47180` (initial commit).
 - **What shipped:** pnpm monorepo skeleton and a production-grade engineering baseline.
   - **Apps:** `@mindflow/web` (React 19 + Vite 8 + Tailwind v4 + React Router 8 + TanStack Query,
     error boundary, typed API client), `@mindflow/api` (Express 5 with Helmet, explicit CORS, rate
@@ -61,4 +61,4 @@ _When a feature is selected, load its spec here and reference the relevant PRD r
 - **Deviations:** Internal packages are consumed via `workspace:*`; `pnpm build:packages` runs before
   app typecheck/build so a clean clone does not fail on missing package output.
 - **Known limitations:** No data layer, auth, queue wiring, or observability exporters yet; coverage
-  thresholds currently enforced on the API only; not yet committed to Git.
+  thresholds currently enforced on the API only; remote not configured (push pending).
