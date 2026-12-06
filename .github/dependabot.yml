@@ -8,6 +8,13 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+    ignore:
+      # TypeScript 7 is a major, Go-native compiler rewrite. It breaks the
+      # toolchain: typescript-eslint (8.x) refuses TS 7 entirely, and tsc no
+      # longer resolves Node.js types by default. Accept 5.x minor/patch only;
+      # the move to 7.x must be a deliberate, standalone migration.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
