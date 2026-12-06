@@ -1,0 +1,22 @@
+# Gitleaks configuration — secret scanning rules for MindFlow AI.
+# Used by .github/workflows/security.yml (and usable locally):
+#   gitleaks git . --config .gitleaks.toml --redact --verbose
+# Docs: https://github.com/gitleaks/gitleaks#configuration
+
+title = "MindFlow AI gitleaks config"
+
+[extend]
+# Keep the built-in default rule set.
+useDefault = true
+
+[[allowlists]]
+description = """
+Placeholder-only files and local dev fixtures. These contain example variable
+names with empty or obviously-fake values (e.g. `CLERK_SECRET_KEY=""`,
+`POSTGRES_PASSWORD=mindflow`) that trip generic-api-key rules but are not
+secrets. Real credentials never live in these files (see WORKFLOW.md §12).
+"""
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)docker-compose\.ya?ml$''',
+]
