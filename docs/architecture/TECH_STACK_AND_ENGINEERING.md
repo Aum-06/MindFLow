@@ -672,6 +672,9 @@ ESLint, Prettier, TS strict, Dependabot, CodeQL, Gitleaks, Conventional Commits,
 short-lived branches. **AI agents must not commit/push/merge or change protected-branch settings without
 explicit approval.**
 
+> The pipeline as **currently configured** (what actually runs on every push, how each check is wired,
+> and how to diagnose a failure) is documented in [`CI_PIPELINE.md`](./CI_PIPELINE.md).
+
 ---
 
 # 24. Containerization and Local Development

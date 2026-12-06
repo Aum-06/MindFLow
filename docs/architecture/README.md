@@ -14,6 +14,7 @@ technology-agnostic.
 |---|---|
 | [TECH_STACK_AND_ENGINEERING.md](./TECH_STACK_AND_ENGINEERING.md) | Proposed technology baseline: stack, architecture, infrastructure, standards. |
 | [ENGINEERING_STANDARDS.md](./ENGINEERING_STANDARDS.md) | **Enforceable production-grade standard** every app must follow. |
+| [CI_PIPELINE.md](./CI_PIPELINE.md) | What runs on every push: CI, security scans, Dependabot — and how to read failures. |
 | [adr/](./adr/) | Architecture Decision Records (one per significant decision). |
 
 ---

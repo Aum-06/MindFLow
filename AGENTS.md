@@ -42,6 +42,7 @@ and ask which should change.
 | `docs/planning/*.md` | Traceability, dependencies, open questions, risks, delivery roadmap. |
 | `docs/architecture/TECH_STACK_AND_ENGINEERING.md` | Technology baseline (stack, architecture, infra). |
 | `docs/architecture/ENGINEERING_STANDARDS.md` | **Enforceable production-grade patterns** every app must follow. |
+| `docs/architecture/CI_PIPELINE.md` | What runs on every push (CI, security scans, Dependabot) and how to diagnose failures. |
 | `docs/architecture/adr/*.md` | Architecture Decision Records. |
 | `context/current-feature.md` | The active feature spec, progress, and append-only History. |
 | `context/coding-standards.md` | Language, framework, testing, error-handling, quality rules. |
@@ -120,10 +121,13 @@ Full detail: `WORKFLOW.md` §7.
 Many product decisions are unresolved and block detailed scope — see
 `docs/planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md`. Do not assume answers to:
 
-- Individual-only vs. team model for the first release.
 - Whether folders, collections, and tags are all in the first Knowledge Hub release.
 - Assistant knowledge scopes and general-knowledge behavior.
 - First workflow triggers and mandatory workflow steps.
 - Initial usage limits, retention policy, and integrations.
 
 Ask before building against any of these.
+
+**Decided (2026-12-06):** first release is individual-first on a full-team-model foundation (Q1),
+workspace-wide sharing (Q4), individual collaboration level (Q19), application-owned auth (Q21). See
+`ASSUMPTIONS_AND_OPEN_QUESTIONS.md` Part C.
