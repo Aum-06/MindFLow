@@ -78,7 +78,7 @@ technical validation before provisioning.
 | Cache/queue backend | Railway Redis | Queue state and selected caching | Selected |
 | Background jobs | BullMQ | Async task execution | Selected |
 | Object storage | Cloudflare R2 | Documents and generated artifacts | Selected |
-| Authentication | Clerk | User identity and sessions | Selected |
+| Authentication | Application-owned (roll your own) | User identity and sessions | Selected (supersedes Clerk; Q21) |
 | Authorization | Application RBAC | Workspace and resource permissions | Selected |
 | AI application SDK | Vercel AI SDK | LLM calls, streaming, tools, structured output | Selected |
 | Initial AI provider | OpenAI API | Text generation and embeddings | Selected |
@@ -234,15 +234,19 @@ execution, workflow execution, invitations. Redis-backed limits where multiple A
 
 # 6. Authentication and Authorization
 
-## 6.1 Clerk
+## 6.1 Application-owned authentication
 
-Registration, login, session management, identity management, supported social auth.
+Authentication is **application-owned** (decision Q21, 2026-12-06), superseding the earlier Clerk baseline
+(planned but never recorded). The application implements registration, login/logout, session/token issuance and
+rotation, password hashing, email verification, and password reset. Social/OAuth sign-in and enterprise
+SSO are out of scope initially (PRD-01 §4). This decision is recorded in its own ADR; see
+`docs/architecture/adr/`.
 
 ## 6.2 MindFlow authorization
 
-Clerk does **not** replace application authorization. MindFlow implements: user-to-workspace membership,
-workspace roles, resource ownership, resource-level access where required, authorization policies, and
-tenant isolation.
+MindFlow owns authorization regardless of the authentication mechanism. It implements: user-to-workspace
+membership, workspace roles, resource ownership, resource-level access where required, authorization
+policies, and tenant isolation.
 
 ## 6.3 Authorization rules
 
@@ -612,7 +616,7 @@ validation, auditability, tenant isolation, safe AI tool execution.
 
 ## 21.2 API security
 
-Clerk verification, application authorization, Zod validation, Helmet, explicit CORS, rate limiting,
+Session verification, application authorization, Zod validation, Helmet, explicit CORS, rate limiting,
 request size limits, secure cookies, safe error responses, dependency checks.
 
 ## 21.3 File security
@@ -688,7 +692,7 @@ explicit approval.**
 - **Railway worker:** separate BullMQ process with independent lifecycle, graceful shutdown, queue health,
   concurrency config, retries, telemetry, health visibility. API and worker share packages but **not**
   in-memory state.
-- **Managed services:** Neon (Postgres), Railway (Redis), Cloudflare R2, Clerk, OpenAI, Tavily, Langfuse,
+- **Managed services:** Neon (Postgres), Railway (Redis), Cloudflare R2, OpenAI, Tavily, Langfuse,
   Sentry, PostHog, Resend, Vercel, Railway. Verify regions and data-transfer implications first.
 
 ---
@@ -739,9 +743,13 @@ gateway, service mesh, event sourcing, CQRS as default, a knowledge-graph databa
 
 Create an ADR for each significant decision. Suggested: ADR-001 Modular Monolith; ADR-002 TypeScript
 Monorepo; ADR-003 React + Vite Frontend; ADR-004 Express API + Separate Worker; ADR-005 Neon PostgreSQL;
-ADR-006 Prisma + pgvector; ADR-007 BullMQ + Redis; ADR-008 Cloudflare R2; ADR-009 Clerk; ADR-010 Vercel AI
-SDK; ADR-011 LangGraph for Research; ADR-012 Langfuse; ADR-013 OpenTelemetry; ADR-014 Sentry; ADR-015 Pino;
-ADR-016 Grafana Strategy; ADR-017 Deployment Architecture; ADR-018 AI Data Privacy and Retention.
+ADR-006 Prisma + pgvector; ADR-007 BullMQ + Redis; ADR-008 Cloudflare R2; **ADR-010 Application-Owned
+Authentication (supersedes the earlier Clerk plan; Q21)**; ADR-011 Vercel AI SDK; ADR-012 LangGraph for
+Research; ADR-013 Langfuse; ADR-014 OpenTelemetry; ADR-015 Sentry; ADR-016 Pino; ADR-017 Grafana Strategy;
+ADR-018 Deployment Architecture; ADR-019 AI Data Privacy and Retention.
+
+> Note: this suggested list is illustrative and its numbering may differ from the authoritative index in
+> [`README.md`](./README.md); recorded ADRs and that index take precedence.
 
 Each ADR documents Context, Problem, Options, Decision, Trade-offs, Consequences, Revisit conditions.
 
@@ -770,9 +778,9 @@ or version-sensitive APIs; propose changes when implementation conflicts with th
 # 32. Final Technical Direction
 
 Begin as a TypeScript modular monolith: React + Vite frontend, Express API, separate BullMQ worker, Neon
-PostgreSQL + pgvector, Railway Redis, Cloudflare R2, Clerk, Vercel AI SDK, LangGraph for research
-orchestration, Langfuse, Pino, OpenTelemetry, Sentry, Grafana ecosystem as needs justify, PostHog, GitHub
-Actions, and Vercel + Railway deployment.
+PostgreSQL + pgvector, Railway Redis, Cloudflare R2, application-owned authentication (Q21), Vercel AI SDK,
+LangGraph for research orchestration, Langfuse, Pino, OpenTelemetry, Sentry, Grafana ecosystem as needs
+justify, PostHog, GitHub Actions, and Vercel + Railway deployment.
 
 **Guiding principle: build a reliable, observable, secure knowledge platform first. Introduce advanced
 infrastructure and agent orchestration only when a real product or operational requirement justifies the

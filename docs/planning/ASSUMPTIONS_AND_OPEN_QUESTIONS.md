@@ -24,10 +24,10 @@ where useful, and whether user approval is required.
 
 ---
 
-## Part A — Open product decisions (Q1–Q20)
+## Part A — Open product decisions (Q1–Q21)
 
 ### Q1 — Individual vs. team model for the first release
-**Status:** Provisional
+**Status:** Decided
 **Question:** Is the first release primarily for individual users, small teams, or both?
 **Why it matters:** Determines whether invitations, four roles, ownership transfer, and member management
 are MVP or later. It is the single largest scope lever in Phase 1.
@@ -39,6 +39,12 @@ highest-risk isolation surface; (b) middle ground.
 can be added cleanly later.
 **Provisional lean recorded:** earlier assessment leaned toward the **full team model**. Not confirmed.
 **Approval required:** Yes.
+**Decision (2026-12-06):** Option **(a) individual-first**, with the **structural foundation of the full team
+model built from the start**. The first release exposes an owner-only surface; the workspace tenant
+boundary, membership schema, and four-role model (enum + server-side enforcement) are implemented up
+front so later team features are additive. Invitations, member management, role-assignment UI, ownership
+transfer, and workspace-deletion safeguards are **on hold**. Rationale: a demoable initial project whose
+foundation supports scaling into the full feature set. See Part C. Affected: PRD-02 (WS-022).
 
 ### Q2 — Initial document size and file-count limits
 **Status:** Open
@@ -63,13 +69,16 @@ as an AI retrieval scope.
 **Approval required:** Yes.
 
 ### Q4 — Document sharing model
-**Status:** Open
+**Status:** Decided
 **Question:** Are documents shared automatically with all members, or are there visibility controls?
 **Why it matters:** Defines default access and whether resource-level permissions are needed in v1.
 **Options:** (a) Workspace-wide by default; (b) per-resource visibility controls.
 **Trade-offs:** (a) simplest and matches workspace-level RBAC; (b) more flexible, more complex.
 **Recommendation:** (a) for v1; design for (b) later (WS-020).
 **Approval required:** Yes.
+**Decision (2026-12-06):** Option **(a) workspace-wide by default**. With the owner-only surface (Q1), this is
+the only coherent model; per-resource visibility controls are designed-for (WS-020) but deferred. See Part C.
+Affected: PRD-02 (WS-023).
 
 ### Q5 — First-release Assistant knowledge scopes
 **Status:** Open
@@ -206,13 +215,15 @@ content sources.
 **Approval required:** Yes.
 
 ### Q19 — Collaboration level in the first release
-**Status:** Open
+**Status:** Decided
 **Question:** What level of collaboration is required in the first release?
 **Why it matters:** Determines which shared-resource features ship early.
 **Options:** None (individual); shared collections/reports; shared conversations/templates.
 **Trade-offs:** More sharing = more value but more permission and lifecycle complexity.
 **Recommendation:** Individual/shared-knowledge first; defer shared conversations/templates.
 **Approval required:** Yes.
+**Decision (2026-12-06):** **Individual / shared-knowledge only.** Shared conversations and shared workflow
+templates are deferred. Follows from Q1 (owner-only surface). See Part C. Affected: PRD-02 (WS-024).
 
 ### Q20 — Behavior when an external provider is unavailable
 **Status:** Open
@@ -225,6 +236,31 @@ latency.
 **Recommendation:** Degrade where sensible (lexical-only search; internal-only research) with clear status,
 bounded retries otherwise.
 **Approval required:** Yes.
+
+### Q21 — Authentication method for the initial release
+**Status:** Decided
+**Question:** Which authentication method(s) should the first release implement?
+**Why it matters:** Defines registration/login/logout, session and token handling, email verification,
+password handling, and how much of the auth surface the application owns versus a managed provider.
+Blocks Phase 1.
+**Options:** (a) Managed provider (Clerk — the architecture baseline); (b) application-owned auth
+(self-managed credentials, sessions, verification, reset); (c) hybrid (managed identity + app sessions).
+**Trade-offs:** (a) fastest and lowest security-surface risk, but less control and an external dependency;
+(b) maximum control and learning, but the application owns a real security surface (hashing, session
+issuance/rotation, verification, reset, rate limiting); (c) middle ground with mixed ownership.
+**Recommendation:** Given the product's separation of identity from authorization (PRD-01, PRD-11), any
+option is viable provided authorization stays application-owned.
+**Provisional lean recorded:** the architecture baseline selected Clerk (planned ADR, never recorded).
+**Approval required:** Yes.
+**Decision (2026-12-06):** Option **(b) application-owned (roll your own) authentication**, chosen for its
+learning value in the initial project. This **supersedes the Clerk baseline** in
+`../architecture/TECH_STACK_AND_ENGINEERING.md` §6.1 and is recorded in
+`../architecture/adr/ADR-010-application-owned-authentication.md` (status: Proposed).
+Authorization remains application-owned and unchanged. See Part C. Affected: PRD-01 (AUTH-020),
+PRD-10 (INT-008), TECH_STACK_AND_ENGINEERING §6.
+**Note:** AUTH-020 in PRD-01 and INT-008 in PRD-10 previously referenced this question by the Q16 label; Q16
+is the "initial integrations" question. This entry (Q21) is the auth-method question; affected PRDs have
+been re-pointed.
 
 ---
 
@@ -247,9 +283,12 @@ bounded retries otherwise.
 
 ## Part C — Decision log (append-only)
 
-_No decisions confirmed yet. When a decision is made, append a dated entry here (ID, decision, rationale,
-affected PRDs) and update the corresponding question's status above._
+_Append-only. When a decision is made, append a dated entry here (ID, decision, rationale, affected PRDs)
+and update the corresponding question's status above. Never erase prior entries._
 
 | Date | ID | Decision | Rationale | PRDs updated |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| 2026-12-06 | Q1 | First release is **individual-first** (owner-only surface), built on the **structural foundation of the full team model** (workspace tenant boundary, membership schema, 4-role enum + server-side enforcement). Invitations, member management, role UI, ownership transfer, and deletion safeguards are on hold. | Ship a demoable initial project quickly while making later team features additive rather than a rewrite. Workspace isolation is the most expensive-to-retrofit element (R-01). | PRD-02 (WS-022) |
+| 2026-12-06 | Q4 | Documents are **workspace-wide by default**; per-resource visibility controls deferred. | Only coherent model under the owner-only surface; keeps the retrieval path single-filtered. Resource-level permissions remain designed-for (WS-020). | PRD-02 (WS-023) |
+| 2026-12-06 | Q19 | Collaboration level is **individual / shared-knowledge only**; shared conversations and shared workflow templates deferred. | Follows from Q1; sharing presumes membership, which is on hold. | PRD-02 (WS-024) |
+| 2026-12-06 | Q21 | Authentication is **application-owned (roll your own)**, superseding the Clerk baseline. | Chosen for learning value in the initial project. Recorded as `ADR-010-application-owned-authentication` (Proposed). Authorization remains application-owned. | PRD-01 (AUTH-020), PRD-10 (INT-008) |

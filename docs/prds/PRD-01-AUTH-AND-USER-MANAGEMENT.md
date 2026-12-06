@@ -70,7 +70,7 @@ All personas. Primarily the new user in the first-time journey and the individua
 | AUTH-017 | A user may belong to multiple workspaces. | Confirmed |
 | AUTH-018 | Authentication never, by itself, grants access to workspace resources. | Confirmed |
 | AUTH-019 | All protected operations enforce authorization on the server. | Confirmed |
-| AUTH-020 | The exact authentication method(s) for the initial release is an open decision. | Open (Q16) |
+| AUTH-020 | Authentication is application-owned (self-managed credentials and sessions) for the initial release, superseding the managed-provider baseline. Authorization remains application-owned. | Decided (Q21) |
 
 ## 8. Business rules
 
@@ -168,10 +168,11 @@ request, and the onboarding flow (AUTH-001…015). Authentication method selecti
 
 ## 20. Open questions and assumptions
 
-| ID | Question | Impact | Approval |
+| ID | Question | Decision | Approval |
 |---|---|---|---|
-| Q16 | Which authentication method(s) for the initial release? | Registration/login flows, verification needs. | Required |
-| Q15 | Retention/deletion policy for deactivated accounts? | Account lifecycle behavior. | Required |
+| Q21 | Which authentication method(s) for the initial release? | **Decided (2026-12-06):** application-owned auth (self-managed credentials/sessions), superseding the managed-provider baseline. Requires a new ADR. | Done |
+| Q15 | Retention/deletion policy for deactivated accounts? | Open. | Required |
 
-**Assumption:** The chosen auth provider supplies session management and email verification where needed;
-product still owns profile and lifecycle semantics.
+**Assumption:** The chosen auth method supplies session management and email verification where needed;
+product still owns profile and lifecycle semantics. With application-owned auth (Q21), session management
+and verification are implemented rather than provided, and are covered by the new auth ADR.

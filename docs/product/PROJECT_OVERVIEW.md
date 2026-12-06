@@ -102,7 +102,8 @@ and [`../planning/PRODUCT_DELIVERY_ROADMAP.md`](../planning/PRODUCT_DELIVERY_ROA
 ## 9. Technology (summary)
 
 TypeScript monorepo: React/Vite frontend, Express API, separate BullMQ worker, Neon PostgreSQL + pgvector,
-Redis, Cloudflare R2, Clerk, Vercel AI SDK, LangGraph for research orchestration. Full detail lives in
+Redis, Cloudflare R2, application-owned authentication, Vercel AI SDK, LangGraph for research orchestration.
+Full detail lives in
 [`../architecture/TECH_STACK_AND_ENGINEERING.md`](../architecture/TECH_STACK_AND_ENGINEERING.md) — product
 docs stay technology-agnostic.
 

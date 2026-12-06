@@ -49,7 +49,7 @@ integrations). See [`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
 
 | ID | Requirement | Class |
 |---|---|---|
-| INT-001 | The platform integrates with an AI model provider, external web search provider, object storage, authentication provider, email delivery, and observability services. | Confirmed |
+| INT-001 | The platform integrates with an AI model provider, external web search provider, object storage, email delivery, and observability services. Authentication is application-owned (Q21) and is therefore not an external provider integration. | Decided (Q21) |
 | INT-002 | Some of these are infrastructure integrations and are not necessarily user-configurable. | Confirmed |
 | INT-003 | Future user-facing integrations may include Google Drive, Notion, Slack, OneDrive, Dropbox, Confluence, and similar. | Future |
 | INT-004 | Integration capabilities (depending on type): connect account, authorize access, configure sync, import content, track sync status, handle failures, revoke access, remove imported data. | Confirmed |
@@ -133,8 +133,9 @@ running → completed / failed. Imported content enters the standard ingestion/d
 
 ## 18. MVP scope
 
-Infrastructure integrations required to operate the platform (AI, search, storage, auth, email,
-observability). User-facing content integrations are future unless Q16 selects specific ones.
+Infrastructure integrations required to operate the platform (AI, search, storage, email,
+observability). Authentication is application-owned and not an external integration (Q21). User-facing
+content integrations are future unless Q16 selects specific ones.
 
 ## 19. Future enhancements
 

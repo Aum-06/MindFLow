@@ -75,9 +75,9 @@ Team Member, Workspace Administrator, and individual users (default personal wor
 | WS-019 | Ownership transfer and workspace deletion require safeguards. | Confirmed |
 | WS-020 | The design allows resource-level permissions to be added later (documents, collections, reports, workflows). | Confirmed |
 | WS-021 | Collaboration capabilities: shared collections, research reports, AI conversations, workflow templates, ownership/attribution, activity history. | Confirmed |
-| WS-022 | Whether the first release targets individuals, small teams, or both is an open decision. | Open (Q1) |
-| WS-023 | Whether documents are shared with all members by default or have visibility controls is an open decision. | Open (Q4) |
-| WS-024 | The level of collaboration required in the first release is an open decision. | Open (Q19) |
+| WS-022 | The first release targets individuals: the exposed surface is owner-only, built on the structural foundation of the full team model (tenant boundary, membership schema, four-role model + server-side enforcement). Invitations and member management are on hold. | Decided (Q1) |
+| WS-023 | Documents are shared workspace-wide by default; per-resource visibility controls are deferred (designed-for, WS-020). | Decided (Q4) |
+| WS-024 | First-release collaboration level is individual / shared-knowledge only; shared conversations and shared workflow templates are deferred. | Decided (Q19) |
 
 ## 8. Business rules
 
@@ -174,10 +174,12 @@ Every other module depends on this module for its authorization context.
 
 ## 18. MVP scope
 
-Workspace creation, ownership, switching, settings, invitations (invite/resend/revoke/remove), the four
-roles, and strict workspace-scoped isolation (WS-001…019). Collaboration features (WS-021) may land
-incrementally depending on Q19; the *first* implementation establishes clear workspace-level isolation and
-authorization.
+Workspace creation, ownership, switching, settings, and strict workspace-scoped isolation (WS-001…006,
+WS-010–017, WS-019–020) — exposed as an **owner-only** surface. The four roles (WS-010) exist in the data
+model and are enforced server-side, but only Owner is reachable until membership ships. Invitations,
+member management, role assignment, ownership transfer, and deletion safeguards (WS-007–009, WS-018) are
+**on hold**; collaboration features (WS-021) are deferred (Q19). The *first* implementation establishes
+clear workspace-level isolation and authorization, so the held features are additive later.
 
 ## 19. Future enhancements
 
@@ -187,11 +189,16 @@ authorization.
 
 ## 20. Open questions and assumptions
 
-| ID | Question | Impact | Approval |
+| ID | Question | Decision | Approval |
 |---|---|---|---|
-| Q1 | Individual vs. team model for the first release? | Whether invitations/4 roles are MVP or later. | Required |
-| Q4 | Auto-share to all members vs. visibility controls? | Default access model. | Required |
-| Q19 | Level of collaboration in the first release? | Which shared-resource features ship first. | Required |
+| Q1 | Individual vs. team model for the first release? | **Decided (2026-12-06):** individual-first, built on the full team model's structural foundation. | Done |
+| Q4 | Auto-share to all members vs. visibility controls? | **Decided (2026-12-06):** workspace-wide by default; visibility controls deferred. | Done |
+| Q19 | Level of collaboration in the first release? | **Decided (2026-12-06):** individual / shared-knowledge only. | Done |
 
 **Assumption:** Workspace-level RBAC is the authorization unit for v1; resource-level permissions are
 designed-for but deferred.
+
+> **Note (2026-12-06):** The four roles (Owner/Admin/Member/Viewer, WS-010) are defined in the data model and
+> enforced server-side from the start, but only **Owner** is reachable in the first release because
+> invitations and member management are on hold. Admin/Member/Viewer become reachable when membership
+> ships. This is intentional (foundation-first), not an omission.

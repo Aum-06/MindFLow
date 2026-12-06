@@ -175,6 +175,9 @@ Source §18 requirements are enforced primarily by SEC-* and reflected in every 
 ## 4. Open decisions affecting traceability
 
 Requirements tagged `Open` cannot be fully traced to tests until decided:
-AUTH-020 (Q16), WS-022…024 (Q1, Q4, Q19), KH-022…024 (Q3, Q2), ASSIST-016…019 (Q5–Q8),
+AUTH-020 (Q21), WS-022…024 (decided 2026-12-06), KH-022…024 (Q3, Q2), ASSIST-016…019 (Q5–Q8),
 RES-017, 018 (Q9, Q10), WF-018…020 (Q11–Q13), AN-008…010 (Q14, Q17, Q18), INT-008 (Q16),
 SEC-011 (Q15). See [`ASSUMPTIONS_AND_OPEN_QUESTIONS.md`](./ASSUMPTIONS_AND_OPEN_QUESTIONS.md).
+
+> **Resolved 2026-12-06:** Q1, Q4, Q19 (WS-022…024) are decided. AUTH-020's auth-method question is
+> re-identified as **Q21** (previously mislabeled `Q16`, which is the initial-integrations question).
