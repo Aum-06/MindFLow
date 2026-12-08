@@ -37,7 +37,7 @@ inconsistent and security is hard to guarantee.
 ## 5. Target users and personas
 
 All personas; directly the Researcher/Analyst and any user searching a library. See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

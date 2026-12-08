@@ -2009,13 +2009,10 @@ Before generating or updating documents:
 Using this source document, produce or update:
 
 ### Product Documentation
-- `PROJECT_OVERVIEW.md`
-- `PRODUCT_VISION.md`
-- `PRODUCT_ROADMAP.md`
-- `FEATURE_CATALOG.md`
-- `USER_PERSONAS.md`
-- `USER_JOURNEYS.md`
-- `PRODUCT_SCOPE.md`
+- `PRODUCT.md` — consolidated: overview, vision, scope, personas, journeys, roadmap, feature catalog.
+  *(Consolidated 2026-12-09 from the former `PROJECT_OVERVIEW`, `PRODUCT_VISION`, `PRODUCT_SCOPE`,
+  `FEATURE_CATALOG`, `USER_PERSONAS`, `USER_JOURNEYS`, `PRODUCT_ROADMAP`; originals archived under
+  `docs/_archive/product/`.)*
 
 ### PRDs
 - `PRD-01-AUTH-AND-USER-MANAGEMENT.md`
@@ -2032,11 +2029,11 @@ Using this source document, produce or update:
 - `PRD-12-NOTIFICATIONS-AND-ACTIVITY.md`
 
 ### Planning and Traceability
-- `REQUIREMENTS_TRACEABILITY.md`
-- `PRODUCT_DEPENDENCIES.md`
 - `ASSUMPTIONS_AND_OPEN_QUESTIONS.md`
+- `PRODUCT_DEPENDENCIES.md`
 - `PRODUCT_RISKS.md`
-- `PRODUCT_DELIVERY_ROADMAP.md`
+- *(Roadmap content lives in `PRODUCT.md` §6; `REQUIREMENTS_TRACEABILITY.md` is deferred until there is
+  code/tests to trace — both archived under `docs/_archive/planning/`.)*
 
 Do not generate all documents blindly in one pass if doing so would produce inconsistent or shallow specifications. First inspect the existing documentation, identify gaps, propose a document structure, and then generate or update the documents in a controlled sequence.
 

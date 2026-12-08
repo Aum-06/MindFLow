@@ -37,7 +37,7 @@ tell whether processing, research, or a workflow completed or failed, and cannot
 ## 5. Target users and personas
 
 Team Member, Workspace Administrator, Researcher/Analyst, and general users. See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

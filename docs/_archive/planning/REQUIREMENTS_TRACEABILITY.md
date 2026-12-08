@@ -16,7 +16,7 @@ artifacts.
 
 | Prefix | Module | PRD | IDs used |
 |---|---|---|---|
-| AUTH | Auth & User Management | [PRD-01](../prds/PRD-01-AUTH-AND-USER-MANAGEMENT.md) | AUTH-001…020 |
+| AUTH | Auth & User Management | [PRD-01](../prds/PRD-01-AUTH-AND-USER-MANAGEMENT.md) | AUTH-001…027 |
 | WS | Workspaces & Collaboration | [PRD-02](../prds/PRD-02-WORKSPACES-AND-COLLABORATION.md) | WS-001…024 |
 | KH | Knowledge Hub | [PRD-03](../prds/PRD-03-KNOWLEDGE-HUB.md) | KH-001…024 |
 | ING | Document Ingestion | [PRD-04](../prds/PRD-04-DOCUMENT-INGESTION.md) | ING-001…015 |
@@ -37,12 +37,15 @@ artifacts.
 
 | Capability | Requirement IDs | Acceptance criterion (§14) | Issue | Test |
 |---|---|---|---|---|
-| Registration & identity | AUTH-001…004, 016 | New user registers and reaches workspace selection | TBD | TBD |
-| Login/session/logout | AUTH-005…007 | Expired session forces re-auth without data leak | TBD | TBD |
-| Profile & settings | AUTH-008…012 | Display name/preferences persist | TBD | TBD |
-| Account lifecycle | AUTH-013, 014 | Deletion preserves shared workspace data | TBD | TBD |
-| Onboarding | AUTH-015 | Guided flow reachable and resumable | TBD | TBD |
-| Identity↔authorization separation | AUTH-018, 019 | Non-member cannot reach workspace resource | TBD | TBD |
+| Registration & identity | AUTH-001…004, 016, 017 | New user registers and reaches workspace selection | TBD | TBD |
+| Login/session/logout | AUTH-005…007, 022 | Expired session forces re-auth without data leak; reused refresh credential revokes the family | TBD | TBD |
+| Email verification | AUTH-003, 025 | With the gate on, unverified login is rejected with a resend option; with it off, registration is immediately usable | TBD | TBD |
+| Password reset & change | AUTH-021, 027 | Reset link works; after reset all prior sessions are invalid | TBD | TBD |
+| Consumer sign-in | AUTH-023, 024 | Google/GitHub sign-in works; linking occurs only for a verified existing account | TBD | TBD |
+| Profile & settings | AUTH-008…010, 012 | Display name/password change persist; email change deferred | TBD | TBD |
+| Account lifecycle | AUTH-013, 014, 026 | Deletion preserves shared workspace data; Suspended blocks sign-in | TBD | TBD |
+| Onboarding | AUTH-015 | Guided flow reachable and resumable (auth-side handoff) | TBD | TBD |
+| Identity↔authorization separation | AUTH-018, 019, 020 | Non-member cannot reach workspace resource; auth is application-owned | TBD | TBD |
 
 ### Module 2 — Workspaces (`WS`)
 
@@ -181,3 +184,8 @@ SEC-011 (Q15). See [`ASSUMPTIONS_AND_OPEN_QUESTIONS.md`](./ASSUMPTIONS_AND_OPEN_
 
 > **Resolved 2026-12-06:** Q1, Q4, Q19 (WS-022…024) are decided. AUTH-020's auth-method question is
 > re-identified as **Q21** (previously mislabeled `Q16`, which is the initial-integrations question).
+
+> **Resolved 2026-12-09 (PRD-01 module grilling):** Q21 amended — credentials are email + password with
+> Google and GitHub consumer sign-in, with a hybrid session/token strategy (ADR-010 accepted; ADR-019
+> added). PRD-01 now carries AUTH-001…027; AUTH-011 (profile image) and email change are deferred. Q15
+> keeps a documented account-deletion default. Remaining `Open` tags above are unchanged.

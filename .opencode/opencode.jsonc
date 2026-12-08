@@ -10,4 +10,70 @@
     "context/coding-standards.md",
     "context/ai-interaction.md",
   ],
+
+  // MCP servers for this project. Config changes apply live — no restart needed.
+  // Run `/mcps` in OpenCode to view status, connect, or sign in (OAuth servers).
+  // Docs: https://opencode.ai/docs/mcp-servers
+  "mcp": {
+    "timeout": {
+      "startup": 45000,
+      "catalog": 30000,
+      "execution": 600000,
+    },
+    "servers": {
+      // --- GitHub (for PR review) -------------------------------------------
+      // Official GitHub remote MCP server, authenticated with a Personal
+      // Access Token via header. OAuth is disabled because GitHub's
+      // authorization server does not support dynamic client registration
+      // ("incompatible auth server").
+      //
+      // Set GITHUB_PERSONAL_ACCESS_TOKEN in your environment (never commit it):
+      //   Windows (persist):  setx GITHUB_PERSONAL_ACCESS_TOKEN "ghp_xxx"
+      //   one-shot session:   $env:GITHUB_PERSONAL_ACCESS_TOKEN = "ghp_xxx"
+      // Then reopen OpenCode so it inherits the variable, and check `/mcps`.
+      //
+      // Token scopes: for PR read/review, `repo` (or fine-grained with
+      // "Pull requests: Read", "Contents: Read", "Metadata: Read").
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/",
+        "oauth": false,
+        "headers": {
+          "Authorization": "Bearer {env:GITHUB_PERSONAL_ACCESS_TOKEN}",
+        },
+      },
+
+      // --- Neon (Postgres / pgvector) --------------------------------------
+      // Remote server. Uses OAuth: run `/mcps`, select "neon", and sign in.
+      "neon": {
+        "type": "remote",
+        "url": "https://mcp.neon.tech/mcp",
+      },
+
+      // --- Context7 (library/framework docs lookup) ------------------------
+      // Remote server with header auth. Set CONTEXT7_API_KEY in your
+      // environment (never commit it). Docs: https://context7.com
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}",
+        },
+      },
+
+      // --- Playwright (browser automation / E2E checks) --------------------
+      // Local server launched over stdio.
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "@playwright/mcp@latest"],
+      },
+
+      // --- Examples: uncomment and adapt as needed ---------------------------
+      // "everything": {
+      //   "type": "local",
+      //   "command": ["npx", "-y", "@modelcontextprotocol/server-everything"],
+      //   "disabled": true
+      // }
+    },
+  },
 }

@@ -62,3 +62,53 @@ _When a feature is selected, load its spec here and reference the relevant PRD r
   app typecheck/build so a clean clone does not fail on missing package output.
 - **Known limitations:** No data layer, auth, queue wiring, or observability exporters yet; coverage
   thresholds currently enforced on the API only; remote not configured (push pending).
+
+### 2026-12-09 — PRD-01 module grilling + implementation slice specs
+
+- **Branch/merge:** Documentation only (no branch, no commit; not yet approved).
+- **What shipped:** Ran the `module-grilling` session over PRD-01 (Authentication & User Management) and
+  captured its output.
+  - **Decisions applied to docs:** ADR-010 promoted to **Accepted** and amended to bring consumer OAuth
+    (Google, GitHub) into scope; new **ADR-019 — Session and Token Strategy** (short-lived stateless
+    access credential + rotating, reuse-detected refresh credential). PRD-01 updated: §4/§19 (OAuth in
+    scope), §7 re-tagged and extended with **AUTH-021…027** (password reset, session rotation/revocation,
+    OAuth sign-in, link-by-verified-email, configurable email delivery, Suspended state, password change),
+    plus §8/§9/§11/§12/§13/§14/§15/§16/§17/§18/§20. Decision register: Q21 amendment, Q15 documented
+    default. Traceability, `TECH_STACK_AND_ENGINEERING` §6.1, `WORKFLOW` stack/auth lines, `.env.example`
+    (Clerk → auth-owned vars), and `PRD-10` note updated.
+  - **Slice specs created:** `docs/prds/prd-01-slices/` — `README.md` index + `S1`…`S7` engineering specs.
+    S1/S2 full; S3–S7 stubs (see the next entry, which adopts just-in-time slicing).
+  - **Convention documented:** `WORKFLOW.md` §5.3 (module implementation slices); `AGENTS.md` docs map;
+    `docs/prds/README.md`; `module-grilling` skill now writes slice files.
+- **Verification:** Documentation only — no code, tests, or builds applicable; the code gate was not run
+  (nothing to build). Consistency checks: PRD-01 §7 IDs unique and contiguous (AUTH-001…027); ADR index in
+  sync; slice files cross-referenced from PRD-01 and the PRDs index.
+- **Deviations:** Full verification of the auth implementation is pending — this entry records
+  specification work, not shipped behavior.
+- **Known limitations:** AUTH-015 (onboarding) is only partially covered (S7 owns the auth-side handoff;
+  the workspace/upload steps complete with PRD-02/03/06). No auth code exists yet. Q15 remains open
+  platform-wide (only the account-deletion default is set). No branch/commit yet.
+
+### 2026-12-09 — Documentation consolidation (trim process; keep engineering rules)
+
+- **Branch/merge:** Documentation only (no branch, no commit).
+- **What shipped:** Reduced documentation volume so it stops outpacing code, without losing content.
+  - **Product docs 7 → 1:** new `docs/product/PRODUCT.md` (overview, vision, scope, personas, journeys,
+    roadmap, feature catalog). Originals moved (not deleted) to `docs/_archive/product/`.
+  - **Planning:** archived `REQUIREMENTS_TRACEABILITY.md` (all `TBD`) and `PRODUCT_DELIVERY_ROADMAP.md`
+    (content folded into `PRODUCT.md` §6) to `docs/_archive/planning/`. Kept `PRODUCT_DEPENDENCIES.md`
+    and `PRODUCT_RISKS.md` (substantive, drive sequencing).
+  - **Just-in-time slicing:** `WORKFLOW.md` §5.3 now says spec at most one slice ahead; S3–S7 converted to
+    stubs; S1/S2 remain full.
+  - **Approval gates trimmed:** `WORKFLOW.md` §8.4 + `AGENTS.md` §5.1 — approval now required only for
+    push, merge, branch deletion, and production/shared/paid actions; commits on your own branch, and
+    self-authored doc edits, no longer require pre-approval.
+  - **Archive convention:** `docs/_archive/README.md` records what was archived, why, and the replacement.
+  - **Link fixes:** PRDs' persona links → `PRODUCT.md` §4; docs maps in `WORKFLOW.md`/`AGENTS.md`/source
+    doc updated; `module-grilling`, `prd-authoring`, `cleanup` skills/commands updated.
+- **Verification:** Documentation only; code gate not applicable. Consistency: no active references to
+  archived paths remain (only the archive itself and the source doc's history note mention the old names).
+- **Deviations:** `MINDFLOW_PRODUCT_KNOWLEDGE.md` (primary source of truth) was left intact except its
+  "expected documentation outputs" list; no product intent changed.
+- **Known limitations:** None functional — this is a documentation restructure. Original docs recoverable
+  from `docs/_archive/`.

@@ -12,7 +12,7 @@ useDefault = true
 [[allowlists]]
 description = """
 Placeholder-only files and local dev fixtures. These contain example variable
-names with empty or obviously-fake values (e.g. `CLERK_SECRET_KEY=""`,
+names with empty or obviously-fake values (e.g. `AUTH_JWT_SECRET=""`,
 `POSTGRES_PASSWORD=mindflow`) that trip generic-api-key rules but are not
 secrets. Real credentials never live in these files (see WORKFLOW.md §12).
 """

@@ -44,5 +44,5 @@ or open item as confirmed.
 - Roles, workspace boundaries, and lifecycle terms match across PRDs.
 - Dependencies point in a valid order (see `docs/planning/PRODUCT_DEPENDENCIES.md`).
 - Cross-check against the primary source `docs/product/MINDFLOW_PRODUCT_KNOWLEDGE.md`; preserve intent.
-- Update `docs/planning/REQUIREMENTS_TRACEABILITY.md` when requirements are added or changed.
+- Product context lives in one place: `docs/product/PRODUCT.md` (consolidated 2026-12-09).
 - Append decisions to the decision log; never erase the question history.

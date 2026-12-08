@@ -35,7 +35,7 @@ into MindFlow, and the platform cannot become a central workspace connected to t
 ## 5. Target users and personas
 
 Workspace Administrator and Team Member (user-facing integrations); platform (infrastructure
-integrations). See [`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+integrations). See [`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 
@@ -57,6 +57,10 @@ integrations). See [`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
 | INT-006 | Tokens are not exposed to the browser; relevant integration events are recorded. | Confirmed |
 | INT-007 | External source permissions are respected; behavior for deleted/changed external content is defined. | Confirmed |
 | INT-008 | Which integrations are essential for the initial release is open. | Open (Q16) |
+
+> **Note (2026-12-09):** consumer OAuth providers (Google, GitHub) are consumed by the authentication
+> module (PRD-01 AUTH-023) as identity integrations. They are distinct from the content/workflow
+> integrations governed by INT-003/004 and do not answer Q16.
 
 ## 8. Business rules
 

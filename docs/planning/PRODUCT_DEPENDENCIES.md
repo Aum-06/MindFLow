@@ -5,6 +5,7 @@
 **Source of Truth:** [`../product/MINDFLOW_PRODUCT_KNOWLEDGE.md`](../product/MINDFLOW_PRODUCT_KNOWLEDGE.md)
 
 Describes how modules depend on one another and the order in which capabilities can realistically be built.
+Phase sequencing lives in [`../product/PRODUCT.md`](../product/PRODUCT.md) §6.
 
 ---
 

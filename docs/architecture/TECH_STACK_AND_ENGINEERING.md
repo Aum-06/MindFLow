@@ -238,9 +238,12 @@ execution, workflow execution, invitations. Redis-backed limits where multiple A
 
 Authentication is **application-owned** (decision Q21, 2026-12-06), superseding the earlier Clerk baseline
 (planned but never recorded). The application implements registration, login/logout, session/token issuance and
-rotation, password hashing, email verification, and password reset. Social/OAuth sign-in and enterprise
-SSO are out of scope initially (PRD-01 §4). This decision is recorded in its own ADR; see
-`docs/architecture/adr/`.
+rotation, password hashing, email verification, and password reset. Credentials are **email + password plus
+consumer Google and GitHub sign-in** (amended 2026-12-09); passwords are hashed with argon2id and sessions use
+a short-lived access credential with a rotating refresh credential (ADR-019). **Enterprise SSO/SCIM and
+arbitrary external identity providers remain out of scope initially** (PRD-01 §4). These decisions are
+recorded in their own ADRs: `ADR-010` (application-owned authentication, accepted) and `ADR-019`
+(session and token strategy); see `docs/architecture/adr/`.
 
 ## 6.2 MindFlow authorization
 

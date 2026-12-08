@@ -5,7 +5,8 @@
 **Prefix:** `AUTH`
 **Status:** Draft for Review
 **Source of Truth:** [`../product/MINDFLOW_PRODUCT_KNOWLEDGE.md`](../product/MINDFLOW_PRODUCT_KNOWLEDGE.md) §4
-**Related:** [PRD-02](./PRD-02-WORKSPACES-AND-COLLABORATION.md), [PRD-11](./PRD-11-ADMINISTRATION-SECURITY-AND-GOVERNANCE.md)
+**Related:** [PRD-02](./PRD-02-WORKSPACES-AND-COLLABORATION.md), [PRD-10](./PRD-10-INTEGRATIONS.md), [PRD-11](./PRD-11-ADMINISTRATION-SECURITY-AND-GOVERNANCE.md)
+**Implementation slices:** [`prd-01-slices/`](./prd-01-slices/README.md) (S1–S7, one branch each)
 
 ---
 
@@ -32,12 +33,14 @@ that authentication never implicitly grants access to workspace resources.
 
 - Defining workspace roles or resource permissions (PRD-02).
 - Implementing resource-level access policy (PRD-11).
-- Enterprise SSO, SCIM, or complex compliance certification (out of scope for the initial product).
+- Enterprise SSO, SCIM, arbitrary external identity providers, or complex compliance certification
+  (out of scope for the initial product). Consumer social sign-in (Google, GitHub) **is** in scope —
+  see AUTH-023.
 
 ## 5. Target users and personas
 
 All personas. Primarily the new user in the first-time journey and the individual knowledge worker. See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 
@@ -51,18 +54,18 @@ All personas. Primarily the new user in the first-time journey and the individua
 
 | ID | Requirement | Class |
 |---|---|---|
-| AUTH-001 | Users can register an account using the authentication method(s) selected for the initial release. | Confirmed |
-| AUTH-002 | Account information is validated (format, uniqueness of identity). | Confirmed |
-| AUTH-003 | Email verification is handled where the selected method requires it. | Confirmed |
+| AUTH-001 | Users can register an account with email and password, or by signing in with Google or GitHub (AUTH-023). | Confirmed |
+| AUTH-002 | Account information is validated (format, uniqueness of identity: email unique case-insensitively, provider identity unique per provider). | Confirmed |
+| AUTH-003 | Email verification is supported for accounts registered with email and password. Whether verification gates login is controlled by a documented configuration setting: off by default, on in production once a verified sending domain exists. When on, a user must verify before first login and can request the verification link again. | Confirmed |
 | AUTH-004 | Successful registration creates the corresponding MindFlow user profile. | Confirmed |
 | AUTH-005 | Users can log in and receive a secure authenticated session. | Confirmed |
 | AUTH-006 | Expired or invalid sessions are handled by requiring re-authentication. | Confirmed |
 | AUTH-007 | Users can log out, invalidating their session. | Confirmed |
 | AUTH-008 | Users can view their profile. | Confirmed |
 | AUTH-009 | Users can update their display name. | Confirmed |
-| AUTH-010 | Users can update profile information and preferences. | Confirmed |
-| AUTH-011 | Users can change their profile image where the method supports it. | Confirmed |
-| AUTH-012 | Users can manage account settings. | Confirmed |
+| AUTH-010 | Users can update profile information and preferences (excluding email address, which is deferred). | Confirmed |
+| AUTH-011 | Users can change their profile image. Deferred: not in the first release. | Future |
+| AUTH-012 | Users can manage account settings: change display name and change password. Email change is deferred. | Confirmed |
 | AUTH-013 | Users can request account deletion. | Confirmed |
 | AUTH-014 | Account deletion does not delete shared workspace information. | Confirmed |
 | AUTH-015 | A new user is guided through onboarding: create/join workspace → understand Hub → upload first document → discover assistant → understand capabilities. | Confirmed |
@@ -71,23 +74,42 @@ All personas. Primarily the new user in the first-time journey and the individua
 | AUTH-018 | Authentication never, by itself, grants access to workspace resources. | Confirmed |
 | AUTH-019 | All protected operations enforce authorization on the server. | Confirmed |
 | AUTH-020 | Authentication is application-owned (self-managed credentials and sessions) for the initial release, superseding the managed-provider baseline. Authorization remains application-owned. | Decided (Q21) |
+| AUTH-021 | A user can reset a forgotten password through an emailed reset link. A successful reset revokes all active sessions. Reset links are single-use and expire. | Confirmed |
+| AUTH-022 | A session uses a short-lived access credential plus a longer-lived refresh credential: the refresh credential is rotated on every renewal, and reuse of an already-rotated refresh credential revokes the whole session family. Logout invalidates the current session; a password reset invalidates all of a user's sessions. | Confirmed |
+| AUTH-023 | A user can sign in with Google or GitHub (consumer OAuth). Sign-in callbacks are protected against forgery and replay; a new user signing in this way starts in the Active state from the provider's verified email, without a local password. | Confirmed |
+| AUTH-024 | An existing account and a provider identity are linked by verified email only: linking occurs automatically only when the existing account's email is verified (or verification is globally disabled); otherwise the user must sign in first and link deliberately. | Confirmed |
+| AUTH-025 | Email delivery behavior is configurable: a development/test mode that surfaces verification and reset links for testing without a real sending domain, and a production mode that sends real email. The development mode must be refused in production. | Confirmed |
+| AUTH-026 | A user account can be Suspended: a defined administrative/security state in which the user cannot sign in. | Confirmed |
+| AUTH-027 | An authenticated user can change their password after re-authenticating; changing the password revokes other active sessions. | Confirmed |
 
 ## 8. Business rules
 
-- Identity is unique; duplicate identities are rejected (AUTH-016).
+- Identity is unique; duplicate identities are rejected (AUTH-016). Email uniqueness is case-insensitive.
 - One user may belong to many workspaces (AUTH-017).
 - Deleting a user must **not** delete shared workspace resources (AUTH-014); workspace-owned data has its
   own lifecycle (PRD-02, PRD-03).
 - Being authenticated is necessary but **not sufficient** to access a resource (AUTH-018).
 - Authorization is always evaluated server-side (AUTH-019).
+- A provider identity is never linked to an existing account unless that account's email is verified
+  (AUTH-024); this prevents account takeover via email pre-registration.
+- Logout invalidates only the current session; a password reset invalidates all of the user's sessions
+  (AUTH-021, AUTH-022).
+- Authentication responses do not reveal whether an account exists, except the "unverified" outcome,
+  which is only returned after a correct password (AUTH-003, §12).
 
 ## 9. User journeys and workflows
 
-**Registration → first use:** register → verify (if required) → profile created → onboarding →
+**Registration → first use:** register (email + password, or Google/GitHub) → verify (only when the
+verification gate is on; provider sign-ups are already verified) → profile created → onboarding →
 create/join workspace → upload first document → open assistant.
 **Login → session:** login → session established → access workspace (authorization evaluated separately).
+An expired access credential is silently renewed from the refresh credential; a revoked or reused
+refresh credential ends the session and requires re-authentication.
+**Password reset:** request reset → reset link (single-use, expiring) → set new password → all sessions
+revoked → re-authenticate.
 **Account lifecycle:** request deletion → safeguards evaluated (workspace ownership transfer where
-required) → account deactivated/deleted → shared data preserved.
+required) → account set to deletion-requested, sessions revoked, login blocked → processed to deleted
+or reverted → shared data preserved.
 
 ## 10. Permissions and authorization expectations
 
@@ -101,21 +123,29 @@ required) → account deactivated/deleted → shared data preserved.
 | State | Meaning | Transitions |
 |---|---|---|
 | Unregistered | No account | → Registered on signup |
-| Registered / unverified | Account exists, verification pending | → Active on verification |
-| Active | Normal authenticated state | → Suspended/Deletion-requested |
-| Deletion-requested | Awaiting lifecycle processing | → Deleted or Reverted |
+| Registered / unverified | Account exists with email + password, verification pending (only when the verification gate is on) | → Active on verification |
+| Active | Normal authenticated state | → Suspended / Deletion-requested |
+| Suspended | Administrative/security hold; the user cannot sign in | → Active on reinstatement, or → Deactivation |
+| Deletion-requested | User requested deletion; sessions revoked; login blocked; lifecycle processing pending | → Deleted or Reverted |
 | Deleted | Identity removed; shared data preserved | terminal |
 
 Invitation acceptance (member joining via PRD-02) transitions a user into workspace membership, not into
-a new identity.
+a new identity. Sign-ups via Google/GitHub and email+password sign-ups where the verification gate is off
+enter **Active** directly; the Registered/unverified state applies only to email+password accounts while
+verification is required.
 
 ## 12. Error and edge-case handling
 
 - Invalid/expired session → redirect to authenticate; no data leak.
 - Duplicate identity at signup → clear message; no partial account.
+- Login with an unverified account (while the gate is on), after a correct password → a distinct
+  "email not verified" outcome with a resend option, rather than a generic failure.
+- Reused rotated refresh credential → the session family is revoked and re-authentication is required.
 - Deletion requested while the user solely owns a workspace → require ownership transfer first (PRD-02).
 - Onboarding interrupted → resumable; no broken state.
-- Auth provider unavailable → user cannot authenticate; surface a clear, non-sensitive error.
+- Identity provider unavailable (OAuth) or email delivery unavailable → user cannot complete that step;
+  surface a clear, non-sensitive error. Existing credential-based sign-in is unaffected by an OAuth
+  outage.
 
 ## 13. Dependencies on other modules
 
@@ -123,8 +153,8 @@ a new identity.
 |---|---|
 | PRD-02 Workspaces | User needs a workspace to operate in; ownership transfer affects deletion. |
 | PRD-11 Security & Governance | Server-side authorization, audit events, retention/deletion policy. |
-| PRD-12 Notifications | Verification/invitation/account emails. |
-| PRD-10 Integrations | External identity provider (auth) is an integration. |
+| PRD-12 Notifications | Verification/reset/account emails (delivery is implementation-owned per AUTH-025). |
+| PRD-10 Integrations | Consumer OAuth providers (Google, GitHub) are external integrations the auth module consumes. |
 
 ## 14. Functional acceptance criteria
 
@@ -134,45 +164,73 @@ a new identity.
 - Requesting deletion preserves shared workspace data while handling the identity safely.
 - A user with two workspaces can switch between them after authenticating.
 - No workspace resource is reachable by an authenticated user who is not a member of that workspace.
+- A forgotten password can be reset through an emailed link; after reset, all prior sessions are invalid.
+- Reusing a rotated refresh credential revokes the session family and requires re-authentication.
+- A user can sign in with Google and with GitHub; a first-time provider sign-up produces an Active account.
+- A provider sign-in links to an existing account only when that account's email is verified.
+- With the verification gate on, an unverified login is rejected with a distinct, actionable outcome and
+  a resend option.
+- With the verification gate off, registration yields an immediately usable Active account without email
+  delivery being required.
 
 ## 15. Non-functional requirements
 
-- Authentication endpoints are rate-limited (exact thresholds set in engineering docs).
+- Authentication endpoints are rate-limited (exact thresholds set in engineering docs), applied
+  per-endpoint for sensitive flows (login, registration, password reset, verification resend).
 - Sessions are securely stored and transported; tokens are never exposed in URLs or logs.
+  *Documented exception:* the development/test email mode (AUTH-025) may surface a verification or reset
+  link through server logs so flows are testable without a sending domain; this mode is refused in
+  production and never applies to production tokens.
 - Identity uniqueness is enforced by a durable constraint, not only by application checks.
 - Onboarding has clear loading/empty/error states and is keyboard-navigable (PRD-11 §accessibility).
+- Authentication responses are uniform in timing and message where they could disclose account
+  existence (see §8, §12).
 
 ## 16. Analytics and observability requirements
 
-- Product events: `user_signed_up`, `user_logged_in`, `onboarding_step_completed`, `account_deletion_requested`.
+- Product events: `user_signed_up`, `user_logged_in`, `onboarding_step_completed`,
+  `account_deletion_requested`, `password_reset_requested`, `password_reset_completed`, `oauth_sign_in`,
+  `identity_linked`.
 - Do not capture credentials, tokens, or sensitive personal data in analytics or logs (PRD-11).
 - Authentication failures are observable for security monitoring without logging secrets.
 
 ## 17. Security and privacy considerations
 
 - All protected operations require authentication and server-side authorization (AUTH-019).
-- Credentials and tokens remain server-side and are never logged (PRD-11).
+- Credentials and tokens remain server-side and are never logged (PRD-11). Passwords are stored only as
+  a salted, memory-hard hash. Provider sign-in tokens are not retained beyond establishing identity.
+- Refresh credentials are single-use and rotated; reuse is treated as theft and revokes the session family.
 - Account deletion respects retention and does not cascade into shared workspace data (AUTH-014).
 - Audit events for account lifecycle actions (PRD-11).
 
 ## 18. MVP scope
 
-Registration, login, logout, session handling, profile view/update, basic account settings, deletion
-request, and the onboarding flow (AUTH-001…015). Authentication method selection remains open (AUTH-020).
+Registration (email/password + Google/GitHub), login, logout, session handling with access/refresh
+rotation, email verification machinery (env-toggleable), password reset, password change, profile
+view/update, account settings (display name, password), deletion request, and the auth-side onboarding
+handoff (AUTH-001…010, AUTH-012…027). Authentication is application-owned (AUTH-020).
+
+Not in the first release: profile image (AUTH-011), email change, device/session-management UI, MFA,
+passkeys, and magic-link sign-in (see §19).
 
 ## 19. Future enhancements
 
-- Enterprise SSO / SCIM (out of scope initially).
-- Additional authentication providers.
-- Session management UI (device list, revoke sessions) where supported.
+- Enterprise SSO / SCIM / arbitrary external identity providers (out of scope initially).
+- Additional consumer OAuth providers beyond Google and GitHub.
+- Session management UI (device list, revoke sessions).
+- Email change with re-verification of the new address.
+- Profile image upload.
+- Multi-factor authentication (TOTP or WebAuthn) and account recovery codes.
+- Passkeys (WebAuthn) and passwordless magic-link / email-OTP sign-in.
+- Provider account unlinking and provider-management UI.
 
 ## 20. Open questions and assumptions
 
 | ID | Question | Decision | Approval |
 |---|---|---|---|
-| Q21 | Which authentication method(s) for the initial release? | **Decided (2026-12-06):** application-owned auth (self-managed credentials/sessions), superseding the managed-provider baseline. Requires a new ADR. | Done |
-| Q15 | Retention/deletion policy for deactivated accounts? | Open. | Required |
+| Q21 | Which authentication method(s) for the initial release? | **Decided (2026-12-06):** application-owned auth (self-managed credentials/sessions), superseding the managed-provider baseline. Recorded in `ADR-010`. **Extended (2026-12-09):** credentials are email + password with Google and GitHub consumer sign-in (AUTH-023/024). | Done |
+| Q15 | Retention/deletion policy for deactivated accounts? | **Defaulted for the first slice (2026-12-09):** identity is soft-deleted (set to deletion-requested, sessions revoked, login blocked) and hard-deleted on request; shared workspace data is never cascaded. Revisited at Phase 9. | Default recorded |
 
-**Assumption:** The chosen auth method supplies session management and email verification where needed;
-product still owns profile and lifecycle semantics. With application-owned auth (Q21), session management
-and verification are implemented rather than provided, and are covered by the new auth ADR.
+**Assumption superseded:** the earlier assumption that "the chosen auth method supplies session
+management and email verification" no longer applies — with application-owned auth the platform
+implements sessions, verification, and reset itself (covered by `ADR-010` and the session/token ADR).

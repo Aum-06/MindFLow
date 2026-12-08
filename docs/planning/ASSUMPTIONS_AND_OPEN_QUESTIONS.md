@@ -175,7 +175,8 @@ concurrency.
 **Approval required:** Yes.
 
 ### Q15 — Data-retention and deletion policies
-**Status:** Open
+**Status:** Open (a documented default is now applied to account deletion; the platform-wide policy
+remains open — see the default below)
 **Question:** What retention and deletion policies should apply?
 **Why it matters:** Governs deletion across documents, chunks, embeddings, caches, conversations,
 research, workflows, notifications, analytics.
@@ -185,6 +186,10 @@ forgiving.
 **Recommendation:** Soft-delete + bounded retention for recovery, with hard delete on request; a single
 documented policy applied uniformly.
 **Approval required:** Yes.
+**Default applied (2026-12-09, account deletion only):** for the first slice, requesting account deletion
+sets the identity to **deletion-requested** (sessions revoked; login blocked) and hard-deletes on request;
+shared workspace data is never cascaded. This default unblocks PRD-01 AUTH-013/014 without answering the
+platform-wide retention question, which remains open and is revisited at Phase 9. See Part C.
 
 ### Q16 — Essential initial integrations
 **Status:** Open
@@ -255,9 +260,13 @@ option is viable provided authorization stays application-owned.
 **Decision (2026-12-06):** Option **(b) application-owned (roll your own) authentication**, chosen for its
 learning value in the initial project. This **supersedes the Clerk baseline** in
 `../architecture/TECH_STACK_AND_ENGINEERING.md` §6.1 and is recorded in
-`../architecture/adr/ADR-010-application-owned-authentication.md` (status: Proposed).
+`../architecture/adr/ADR-010-application-owned-authentication.md` (status: Accepted, 2026-12-09).
 Authorization remains application-owned and unchanged. See Part C. Affected: PRD-01 (AUTH-020),
 PRD-10 (INT-008), TECH_STACK_AND_ENGINEERING §6.
+**Amendment (2026-12-09):** credentials are **email + password with Google and GitHub consumer sign-in**
+(OAuth), superseding the earlier "OAuth out of scope" line. Session/token mechanics are recorded in
+`../architecture/adr/ADR-019-session-and-token-strategy.md`. Affected: PRD-01 (AUTH-021…027), ADR-010
+(amended), ADR-019 (new).
 **Note:** AUTH-020 in PRD-01 and INT-008 in PRD-10 previously referenced this question by the Q16 label; Q16
 is the "initial integrations" question. This entry (Q21) is the auth-method question; affected PRDs have
 been re-pointed.
@@ -268,7 +277,7 @@ been re-pointed.
 
 | ID | Assumption | Where it matters | Validate by |
 |---|---|---|---|
-| AS-01 | Personas in `USER_PERSONAS.md` reflect real users | Whole product | User research |
+| AS-01 | Personas in `PRODUCT.md` §4 reflect real users | Whole product | User research |
 | AS-02 | PDF/DOCX/TXT/Markdown cover initial demand | Knowledge Hub/Ingestion | Usage data |
 | AS-03 | Hybrid retrieval improves relevance over lexical-only | Search | Evaluation runs |
 | AS-04 | Users prefer grounded answers with citations over fluent ungrounded answers | Assistant | Feedback data |
@@ -292,3 +301,5 @@ and update the corresponding question's status above. Never erase prior entries.
 | 2026-12-06 | Q4 | Documents are **workspace-wide by default**; per-resource visibility controls deferred. | Only coherent model under the owner-only surface; keeps the retrieval path single-filtered. Resource-level permissions remain designed-for (WS-020). | PRD-02 (WS-023) |
 | 2026-12-06 | Q19 | Collaboration level is **individual / shared-knowledge only**; shared conversations and shared workflow templates deferred. | Follows from Q1; sharing presumes membership, which is on hold. | PRD-02 (WS-024) |
 | 2026-12-06 | Q21 | Authentication is **application-owned (roll your own)**, superseding the Clerk baseline. | Chosen for learning value in the initial project. Recorded as `ADR-010-application-owned-authentication` (Proposed). Authorization remains application-owned. | PRD-01 (AUTH-020), PRD-10 (INT-008) |
+| 2026-12-09 | Q21 (amended) | Credentials are **email + password with Google and GitHub consumer sign-in**; sessions use a **short-lived access credential + rotating refresh credential with reuse detection**; refresh state is persisted durably; email verification/reset delivery is **toggleable per environment**. ADR-010 accepted. | Settled during the PRD-01 module grilling session. OAuth was previously listed out of scope; consumer providers are now in scope while enterprise SSO/SCIM/N-IdPs stay out. Concrete mechanics split between ADR-010 (amended) and the new ADR-019. | PRD-01 (AUTH-003, AUTH-011…027), ADR-010, ADR-019 |
+| 2026-12-09 | Q15 (default) | Account deletion uses a **documented default**: soft-delete identity (deletion-requested, sessions revoked, login blocked) + hard delete on request; shared workspace data is never cascaded. | Unblocks PRD-01 AUTH-013/014 without asserting the platform-wide retention policy, which stays open for Phase 9. | PRD-01 (AUTH-013/014) |
