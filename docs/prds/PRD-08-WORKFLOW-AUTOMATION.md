@@ -39,7 +39,7 @@ unbounded automation platform.
 ## 5. Target users and personas
 
 Team Member, Researcher/Analyst, and Workspace Administrator (understanding executions). See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

@@ -47,9 +47,11 @@ project documentation.
 |---|---|
 | `AGENTS.md` | Concise, always-relevant instructions for coding agents. |
 | `docs/product/MINDFLOW_PRODUCT_KNOWLEDGE.md` | **Primary product source of truth.** |
-| `docs/product/*.md` | Overview, vision, scope, roadmap, feature catalog, personas, journeys. |
+| `docs/product/PRODUCT.md` | Consolidated product doc: overview, vision, scope, personas, journeys, roadmap, feature catalog. |
+| `docs/_archive/` | Superseded documentation, preserved (never active). |
 | `docs/prds/*.md` | Product requirements per module (technology-agnostic implementation contract). |
-| `docs/planning/*.md` | Traceability, dependencies, open questions, risks, delivery roadmap. |
+| `docs/prds/prd-NN-slices/*.md` | Pre-written **implementation slice specs** for a module (one file per slice, plus an index); loaded into `current-feature.md` when built. Engineering specs, not product PRDs. |
+| `docs/planning/*.md` | Open questions, module dependencies, risks. |
 | `docs/architecture/*.md` | Technology stack, **engineering standards**, ADRs. |
 | `context/coding-standards.md` | Language, framework, styling, testing, error-handling, quality rules. |
 | `context/ai-interaction.md` | AI/human collaboration rules and the feature lifecycle. |
@@ -105,7 +107,7 @@ Full detail: `docs/architecture/TECH_STACK_AND_ENGINEERING.md`.
 | ORM | Prisma | Versioned migrations |
 | Queue | BullMQ + Railway Redis | Async jobs |
 | Object storage | Cloudflare R2 | Private buckets, presigned URLs |
-| Auth | Clerk (identity only) | App-owned RBAC |
+| Auth | Application-owned (roll your own) | Email+password + Google/GitHub; app-owned RBAC (ADR-010/019) |
 | AI SDK | Vercel AI SDK | Generation, streaming, tools, structured output |
 | AI provider | OpenAI (initial) | Model IDs configurable, never hardcoded |
 | Agent orchestration | LangGraph.js | Research Agent only |
@@ -125,7 +127,7 @@ Full detail: `docs/architecture/TECH_STACK_AND_ENGINEERING.md`.
 - **API and worker are independently deployable** but share application packages. They must not share in-memory state.
 - **Routes → controllers → services → repositories.** No complex business logic in route handlers.
 - **Validate every boundary with Zod** — requests, env vars, job payloads, AI structured outputs, provider responses.
-- **Business logic is independent of provider SDKs** — isolate Clerk, OpenAI, R2, Tavily, Resend behind adapters.
+- **Business logic is independent of provider SDKs** — isolate the OAuth providers (Google, GitHub), OpenAI, R2, Tavily, and Resend behind adapters.
 - **The server is the authorization boundary.** Every protected operation verifies identity, workspace,
   membership, role, and resource access. A resource ID is never authorization.
 - **Workers re-check workspace and resource scope** — never trust a job payload.
@@ -137,21 +139,24 @@ Full detail: `docs/architecture/TECH_STACK_AND_ENGINEERING.md`.
 
 Every feature, bug fix, or meaningful change follows this lifecycle:
 
-1. **Understand** — Read `AGENTS.md` and the relevant context and PRD files.
-2. **Specify** — Write the spec into `context/current-feature.md` (and reference the relevant PRD).
+1. **Understand** — Read `AGENTS.md` and the relevant context and PRD files. For a large module, start
+   from its slice specs (`docs/prds/prd-NN-slices/`, §5.3); a slice may already be pre-written.
+2. **Specify** — Write/load the spec into `context/current-feature.md` (reference the relevant PRD and, if
+   pre-written, the slice file).
 3. **Inspect** — Examine existing implementation, patterns, and tests before editing.
 4. **Branch** — Create a short-lived branch: `feature/[feature]` or `fix/[fix]`.
 5. **Implement** — Build exactly what the spec describes. No scope creep.
 6. **Verify** — Run the verification gate; verify live in the browser where UI is involved.
 7. **Iterate** — Fix and refine until it matches the spec and works.
-8. **Commit** — Only after the gate passes **and** with explicit permission.
+8. **Commit** — Once the gate passes (local branch commits need no separate approval — §8.4).
 9. **Merge** — Merge to `main` after approval.
 10. **Delete branch** — Ask first, then delete after merge is verified.
 11. **Close out** — Mark the feature complete and append a History entry (see §18).
 12. **Review** — Review AI-generated code periodically and on demand.
 
-> Never start implementation before understanding the contract. Never commit, merge, push, or delete a
-> branch without explicit permission. Never merge while the build or tests are failing.
+> Never start implementation before understanding the contract. Get explicit permission before push,
+> merge, branch deletion, and anything production or shared (local branch commits are fine once the gate
+> passes — §8.4). Never merge while the build or tests are failing.
 
 ---
 
@@ -190,6 +195,58 @@ privacy, and acceptance criteria.
 - Do not invent data fields, business rules, or UI details that have not been approved or established.
 - If requirements change mid-feature, update the spec and record the approved change.
 - Record known deviations and their reasons in the History entry.
+
+### 5.3 Module implementation slices
+
+A large module (one PRD) is delivered as **ordered vertical slices**, each a self-contained feature with
+its own branch and its own pass through the lifecycle (§4).
+
+**Write slices just-in-time — at most one ahead of where you are.** Detailed slices written far in advance
+go stale as earlier slices reveal reality. Keep a short ordered list of intended slices (the `README.md`
+index), fully spec the next one or two, and leave the rest as one-line stubs to be fleshed out when their
+turn comes. Exception: a slice that is a hard prerequisite (e.g. the data-layer bootstrap) may be written
+in full early because later slices depend on its shape.
+
+**Where they live**
+
+```
+docs/prds/prd-NN-slices/
+  README.md            # index: order, requirement-ID coverage, dependencies, cross-cutting rules
+  S1-<name>.md         # one file per slice, named Sn-<slug>.md
+  S2-<name>.md
+  ...
+```
+
+- Folder name: `prd-NN-slices` next to the PRD (e.g. `PRD-01-AUTH-AND-USER-MANAGEMENT.md` →
+  `prd-01-slices/`). This keeps slice specs beside the PRD they implement while keeping them out of
+  `docs/prds/*.md` (which stays product-level and technology-agnostic).
+- Slice files are **engineering specs** — they contain paths, schemas, endpoints, and tech choices, which
+  is exactly what a PRD must *not* contain. They are governed by `docs/architecture/` decisions and
+  `context/coding-standards.md`, not by the PRD-authoring rules.
+- The PRD header links to the slices folder; `docs/prds/README.md` indexes it.
+
+**Required contents of a slice file** (see `docs/prds/prd-01-slices/` for the reference example):
+
+- Title, PRD, **requirement IDs**, dependencies, branch name, status.
+- Overview and how it fits the module.
+- Module/file layout (exact paths), configuration/env variables, endpoints or interfaces.
+- Behavior, including security/authorization and idempotency specifics.
+- Explicit **out of scope** (prevents scope creep).
+- Tests to write; **acceptance criteria**; risks/notes and any documented defaults.
+
+**Rules**
+
+- One slice = one branch = one cohesive, reviewable diff. Never implement several slices in one branch.
+- Slices are **ordered by dependency**; later slices assume earlier ones are merged.
+- Every requirement ID in scope is covered by exactly one slice; requirements that span modules (e.g.
+  onboarding) are sliced so each module owns its part, and any partial coverage is stated explicitly.
+- Slice specs are a **plan, not a promise**: they may be refined when built. If a slice's requirements
+  change, update the slice file **and** the History entry; if a **product** requirement changes, that is a
+  PRD edit and needs approval (§2).
+- A slice still goes through the full lifecycle: load it into `context/current-feature.md`, branch,
+  implement, verify (§7), close out with a History entry (§18).
+- Writing slices does **not** authorize branching, coding, or committing — those need explicit permission
+  (§8, `AGENTS.md` §5).
 
 ---
 
@@ -332,17 +389,33 @@ Rules:
 - Never stage `.env`, credentials, generated secrets, or build artifacts.
 - **Never mention AI tools in commit messages.**
 
-### 8.4 Commit approval
+### 8.4 Approval policy
 
-- **Ask for explicit permission before every commit** — never auto-commit.
-- Never commit while the verification gate is failing.
-- Push only with explicit approval.
+Approval exists to protect **irreversible or shared** actions, not every keystroke. Git history is the
+record for reversible work.
+
+**Requires explicit approval first:**
+
+- **Push** to any remote, and **merge** to `main`.
+- **Deleting** a branch (ask after merge is verified).
+- Anything touching **production**, **shared environments**, or **paid services**.
+- Production or shared-environment **migrations**; new major **technology** (new DB/queue/framework); a
+  new **module's** scope.
+
+**Does not require approval (just do it, on your own branch):**
+
+- Local **commits** on a short-lived `feature/*` or `fix/*` branch — commit freely once the verification
+  gate passes.
+- Documentation edits you are making yourself (PRD/ADR/product/planning).
+- Writing slice specs; refactors contained within your branch.
+
+Never commit or merge while the verification gate is failing.
 
 ### 8.5 Merge
 
 - Merge to `main` after the gate passes and with approval.
 - Prefer a merge commit (`--no-ff`) so the feature remains visible in history, unless a squash is explicitly requested.
-- After merge, ask before deleting the branch.
+- After merge, verify, then ask before deleting the branch.
 
 ---
 
@@ -549,7 +622,7 @@ Reusable commands live in `.opencode/commands/` and encode this workflow.
 
 | Command | Agent | Purpose |
 |---|---|---|
-| `/feature <load\|start\|review\|explain\|test\|complete>` | build | Drives the feature lifecycle against `context/current-feature.md`. |
+| `/feature <load\|start\|review\|explain\|test\|complete>` | build | Drives the feature lifecycle against `context/current-feature.md`; `load` accepts a slice id/file from `docs/prds/prd-NN-slices/`. |
 | `/research <prompt-name>` | general (subagent) | Generates documentation from a research prompt into `docs/`. |
 | `/code-scanner [target]` | code-scanner (subagent) | Scans for security, performance, and quality issues by severity. |
 | `/cleanup [check\|run]` | build | Housekeeping review, then optionally fixes selected items. |
@@ -572,6 +645,7 @@ Reusable commands live in `.opencode/commands/` and encode this workflow.
 | Skill | Use when |
 |---|---|
 | `mindflow-conventions` | Starting any coding work — loads boundaries, rules, gate. |
+| `module-grilling` | Starting implementation of a module — structured PRD grilling session before any spec/code. |
 | `prd-authoring` | Writing/revising product or planning docs. |
 | `background-jobs` | Writing/reviewing job processors and idempotency. |
 | `rag-quality` | Writing/reviewing AI/RAG features. |
@@ -594,6 +668,7 @@ Give the AI the right context at the right time — not the whole repository in 
 |---|---|---|
 | Always-on | `AGENTS.md` + `context/*` | Every task |
 | Product context | `docs/product/`, relevant `docs/prds/*` | Start of a feature |
+| Slice context | `docs/prds/prd-NN-slices/*` for the module | Before/while building a module slice (§5.3) |
 | Architecture context | `docs/architecture/*` + relevant ADRs | When touching structure/infra |
 | Feature context | `context/current-feature.md` | Every feature task |
 | State/history | `current-feature.md` History | Before changing existing behavior |

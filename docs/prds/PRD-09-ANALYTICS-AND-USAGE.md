@@ -38,7 +38,7 @@ visible â€” without capturing sensitive content.
 ## 5. Target users and personas
 
 Workspace Administrator, platform operators, and (for their own usage) general users. See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

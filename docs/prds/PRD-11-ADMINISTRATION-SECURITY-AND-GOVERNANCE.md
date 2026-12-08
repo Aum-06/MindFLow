@@ -39,7 +39,7 @@ workspace's data into another or allow unsafe automated actions.
 ## 5. Target users and personas
 
 Workspace Administrator and platform operators. See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

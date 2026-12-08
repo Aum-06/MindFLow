@@ -38,7 +38,7 @@ or inconsistent retrieval data. This module makes the conversion reliable, idemp
 ## 5. Target users and personas
 
 Indirectly all users; directly the system. Users experience ingestion through processing status
-(PRD-03) and retrieval quality (PRD-05). See [`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+(PRD-03) and retrieval quality (PRD-05). See [`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

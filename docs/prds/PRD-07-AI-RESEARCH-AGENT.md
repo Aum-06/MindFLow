@@ -38,7 +38,7 @@ unreliable. Users need a bounded, source-preserving research capability.
 ## 5. Target users and personas
 
 Researcher/Analyst primarily; Team Member and Individual Knowledge Worker secondarily. See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

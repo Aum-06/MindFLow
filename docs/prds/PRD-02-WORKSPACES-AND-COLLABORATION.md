@@ -39,7 +39,7 @@ guessed resource ID grant access.
 ## 5. Target users and personas
 
 Team Member, Workspace Administrator, and individual users (default personal workspace). See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

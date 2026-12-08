@@ -37,9 +37,11 @@ and ask which should change.
 | Path | Responsibility |
 |---|---|
 | `docs/product/MINDFLOW_PRODUCT_KNOWLEDGE.md` | **Primary product source of truth.** Do not edit to add requirements without approval. |
-| `docs/product/*.md` | Product overview, vision, scope, roadmap, feature catalog, personas, journeys. |
+| `docs/product/PRODUCT.md` | Consolidated product doc: overview, vision, scope, personas, journeys, roadmap, feature catalog. |
+| `docs/_archive/` | Superseded documentation, preserved (never active). |
 | `docs/prds/*.md` | Product requirements per module. Technology-agnostic. The implementation contract. |
-| `docs/planning/*.md` | Traceability, dependencies, open questions, risks, delivery roadmap. |
+| `docs/prds/prd-NN-slices/*.md` | Pre-written implementation slice specs for a module (index + `Sn-*.md`), loaded into `current-feature.md` when built. Engineering specs, not product PRDs. See `WORKFLOW.md` §5.3. |
+| `docs/planning/*.md` | Open questions, module dependencies, risks. |
 | `docs/architecture/TECH_STACK_AND_ENGINEERING.md` | Technology baseline (stack, architecture, infra). |
 | `docs/architecture/ENGINEERING_STANDARDS.md` | **Enforceable production-grade patterns** every app must follow. |
 | `docs/architecture/CI_PIPELINE.md` | What runs on every push (CI, security scans, Dependabot) and how to diagnose failures. |
@@ -83,8 +85,9 @@ The verification gate is documented in `WORKFLOW.md` §7.
 
 ## 5. Non-negotiable rules
 
-1. **Never commit, push, merge, or delete a branch without explicit permission.**
-2. **Never delete files without clarification.**
+1. **Get explicit permission before push, merge, branch deletion, and anything production or shared.**
+   Local commits on your own `feature/*` / `fix/*` branch are fine once the gate passes (see `WORKFLOW.md` §8.4).
+2. **Never delete files without clarification.** Archive superseded work under `docs/_archive/` instead.
 3. **Scope every data query by workspace** — the server is the authorization boundary, never the client.
    A resource ID is never proof of authorization.
 4. **Never run destructive or production commands without approval** (migrations, resets, deploys).

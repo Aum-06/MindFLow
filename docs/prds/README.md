@@ -7,6 +7,11 @@ These PRDs are the **implementation contracts** for each module. They are **tech
 they describe user problems, capabilities, business rules, states, and acceptance criteria. Technology
 decisions live in [`../architecture/`](../architecture/).
 
+> **Implementation slice specs.** A large module is built as ordered slices. Their specs live in
+> `docs/prds/prd-NN-slices/` (index + `Sn-*.md`), one branch each, and are **engineering specs** (they may
+> name paths, schemas, and tech) — distinct from these product PRDs. Convention: `WORKFLOW.md` §5.3.
+> Example: [`prd-01-slices/`](./prd-01-slices/README.md).
+
 ---
 
 ## 1. Standard structure
@@ -88,6 +93,7 @@ Open decisions are catalogued in
 | PRD | Module | Prefix |
 |---|---|---|
 | [PRD-01](./PRD-01-AUTH-AND-USER-MANAGEMENT.md) | Authentication & User Management | AUTH |
+| [PRD-01 slices](./prd-01-slices/README.md) | PRD-01 implementation slices (S1–S7) | AUTH |
 | [PRD-02](./PRD-02-WORKSPACES-AND-COLLABORATION.md) | Workspaces & Collaboration | WS |
 | [PRD-03](./PRD-03-KNOWLEDGE-HUB.md) | Knowledge Hub | KH |
 | [PRD-04](./PRD-04-DOCUMENT-INGESTION.md) | Document Ingestion & Processing | ING |

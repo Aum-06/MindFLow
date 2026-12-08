@@ -1,8 +1,9 @@
 # ADR-010 — Application-Owned Authentication
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-12-06
-**Deciders:** (pending review)
+**Updated:** 2026-12-09 (accepted; consumer OAuth brought into scope)
+**Deciders:** Product owner (approved 2026-12-09)
 **Related:** [`TECH_STACK_AND_ENGINEERING.md`](../TECH_STACK_AND_ENGINEERING.md) §6, [PRD-01](../../prds/PRD-01-AUTH-AND-USER-MANAGEMENT.md), [PRD-11](../../prds/PRD-11-ADMINISTRATION-SECURITY-AND-GOVERNANCE.md), open decision **Q21**
 
 ---
@@ -48,7 +49,15 @@ Adopt **application-owned authentication** for the initial release. The applicat
 - Email verification (AUTH-003) and password reset.
 - Rate limiting on authentication endpoints (PRD-01 §15; PRD-11 SEC-007).
 
-Social/OAuth sign-in and enterprise SSO remain out of scope initially (PRD-01 §4).
+**Consumer OAuth sign-in (Google, GitHub) is in scope** (amended 2026-12-09): the application acts as an
+OAuth client for consumer identity providers, protected by state + PKCE, with account linking by verified
+email (PRD-01 AUTH-023/024). **Enterprise SSO/SCIM and arbitrary external identity providers remain out of
+scope** (PRD-01 §4).
+
+The concrete mechanics decided for the first release: argon2id password hashing; a short-lived stateless
+access credential plus a rotating, reuse-detected refresh credential (see the session/token ADR); refresh
+state persisted durably in the relational database; and configurable email delivery for verification/reset
+that can be disabled in production until a verified sending domain exists (PRD-01 AUTH-025).
 
 This **supersedes** the earlier Clerk direction (previously planned ADR-009/ADR-010 in different drafts;
 the authoritative index is [`../README.md`](../README.md)). Authorization is unaffected: membership, roles,
@@ -69,6 +78,21 @@ and tenant isolation remain application-owned per PRD-02/PRD-11.
   that a provider supplies.
 - Follow-up: define the concrete auth module (routes/service/repository), password-hashing choice, session
   strategy, and the exact limited set of PRD-01 requirements in scope in the Phase 1 feature spec.
+
+## Amendment — 2026-12-09
+
+On review and acceptance, the scope of this decision was extended and its implementation mechanics fixed:
+
+- **Consumer OAuth in scope.** Google (OpenID Connect) and GitHub (OAuth 2.0) sign-in are part of the
+  initial release, superseding the earlier "OAuth out of scope" line. Enterprise SSO/SCIM and arbitrary
+  external identity providers remain out of scope.
+- **Password hashing:** argon2id (salted, memory-hard).
+- **Sessions:** short-lived stateless access credential + rotating refresh credential with reuse
+  detection; refresh state persisted durably (see the accompanying session/token ADR).
+- **Email verification/reset delivery:** implementable and toggleable per environment so the product can
+  run without a verified sending domain; the development/test transport is refused in production.
+
+These were recorded in the module grilling session for PRD-01 (2026-12-09).
 
 ## Revisit conditions
 

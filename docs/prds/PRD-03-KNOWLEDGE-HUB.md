@@ -39,7 +39,7 @@ degrading into an unstructured pile of files.
 ## 5. Target users and personas
 
 Individual Knowledge Worker, Researcher/Analyst, Team Member. See
-[`../product/USER_PERSONAS.md`](../product/USER_PERSONAS.md).
+[`../product/PRODUCT.md`](../product/PRODUCT.md) §4.
 
 ## 6. User stories
 

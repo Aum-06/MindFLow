@@ -36,7 +36,8 @@ Recorded ADRs:
 | [ADR-001](./adr/ADR-001-modular-monolith.md) | Modular Monolith Architecture | Proposed |
 | [ADR-002](./adr/ADR-002-error-and-logging-contract.md) | Error Taxonomy and Structured Logging Contract | Proposed |
 | [ADR-003](./adr/ADR-003-production-gates.md) | Production Quality Gates from the Start | Proposed |
-| [ADR-010](./adr/ADR-010-application-owned-authentication.md) | Application-Owned Authentication (supersedes the earlier Clerk plan; Q21) | Proposed |
+| [ADR-010](./adr/ADR-010-application-owned-authentication.md) | Application-Owned Authentication (supersedes the earlier Clerk plan; Q21) | Accepted |
+| [ADR-019](./adr/ADR-019-session-and-token-strategy.md) | Session and Token Strategy (access/refresh, rotation, reuse detection) | Accepted |
 
 Planned ADRs (create when the decision is actually made — do not pre-fill decisions). Numbers are
 provisional until recorded:
