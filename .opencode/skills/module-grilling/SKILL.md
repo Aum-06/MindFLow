@@ -1,5 +1,5 @@
 ---
-name: nodule Grilling
+name: Module Grilling
 description: Use when starting implementation of a MindFlow module (auth, workspaces, knowledge hub,
   ingestion, search, assistant, research, workflows, analytics, integrations, security, notifications —
   identified by PRD-NN, module name, or a delivery-roadmap phase) — runs a structured grilling session
