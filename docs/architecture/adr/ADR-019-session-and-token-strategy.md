@@ -50,8 +50,10 @@ Adopt **option 3** (hybrid), with these concrete choices:
   secret, sent as `Authorization: Bearer` and held by the SPA in memory only (never `localStorage`).
 - **Refresh credential:** an opaque, high-entropy credential stored **hashed** in the relational
   database (Postgres via Prisma), delivered in a `Secure`, `HttpOnly` cookie scoped to the refresh
-  endpoint. It is **rotated on every renewal**, and **reuse of an already-rotated credential revokes the
-  entire session family** (theft detection).
+  endpoint. It is **rotated on every renewal**. A rotated credential reused **after a short grace window**
+  (~15 s) revokes the entire session family (theft detection); within the grace window it is accepted, so
+  ordinary concurrent refreshes (two tabs, a retried fetch) do not cause a false logout. The grace window
+  is a deliberate relaxation of strict single-use rotation (added 2026-12-13 — see Trade-offs).
 - **Revocation semantics:** logout invalidates the current session family; password reset (AUTH-021) and
   password change (AUTH-027) invalidate **all** of a user's sessions; account deletion
   (AUTH-013) revokes all sessions.
@@ -70,6 +72,11 @@ Adopt **option 3** (hybrid), with these concrete choices:
 - The refresh flow depends on the relational database; the database is already a hard dependency, so this
   adds no new failure domain.
 - Rejecting the BFF keeps the independent-deploy topology but forgoes its stronger XSS posture.
+- The **rotation grace window** slightly widens the interval in which a stolen *previous* token is
+  accepted; it is kept short (~15 s) to bound that, and is the standard mitigation for the
+  concurrent-refresh false-positive problem (added 2026-12-13).
+- The `SameSite=Lax` cookie requires web and API to share a registrable domain in production; if they are
+  on unrelated domains the refresh cookie silently fails cross-site (see PRD-01 slice S2).
 
 ## Consequences
 

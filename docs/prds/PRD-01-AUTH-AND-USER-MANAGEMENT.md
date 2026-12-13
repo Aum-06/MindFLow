@@ -68,7 +68,7 @@ All personas. Primarily the new user in the first-time journey and the individua
 | AUTH-012 | Users can manage account settings: change display name and change password. Email change is deferred. | Confirmed |
 | AUTH-013 | Users can request account deletion. | Confirmed |
 | AUTH-014 | Account deletion does not delete shared workspace information. | Confirmed |
-| AUTH-015 | A new user is guided through onboarding: create/join workspace → understand Hub → upload first document → discover assistant → understand capabilities. | Confirmed |
+| AUTH-015 | A new user is guided through onboarding: create/join workspace → understand Hub → upload first document → discover assistant → understand capabilities. **Spans modules:** PRD-01 owns only the auth-side handoff (authenticated user → workspace selection); the workspace step is PRD-02 and upload/assistant discovery are PRD-03/06. Never reported as a PRD-01 gap. | Confirmed |
 | AUTH-016 | A user identity is unique across the platform. | Confirmed |
 | AUTH-017 | A user may belong to multiple workspaces. | Confirmed |
 | AUTH-018 | Authentication never, by itself, grants access to workspace resources. | Confirmed |
@@ -77,7 +77,7 @@ All personas. Primarily the new user in the first-time journey and the individua
 | AUTH-021 | A user can reset a forgotten password through an emailed reset link. A successful reset revokes all active sessions. Reset links are single-use and expire. | Confirmed |
 | AUTH-022 | A session uses a short-lived access credential plus a longer-lived refresh credential: the refresh credential is rotated on every renewal, and reuse of an already-rotated refresh credential revokes the whole session family. Logout invalidates the current session; a password reset invalidates all of a user's sessions. | Confirmed |
 | AUTH-023 | A user can sign in with Google or GitHub (consumer OAuth). Sign-in callbacks are protected against forgery and replay; a new user signing in this way starts in the Active state from the provider's verified email, without a local password. | Confirmed |
-| AUTH-024 | An existing account and a provider identity are linked by verified email only: linking occurs automatically only when the existing account's email is verified (or verification is globally disabled); otherwise the user must sign in first and link deliberately. | Confirmed |
+| AUTH-024 | A provider identity is linked to an existing account **only when that account proves inbox control** — its email is verified, or the account is OAuth-only (created from a verified provider assertion). A password account whose email is unverified is **never** auto-linked; the user must sign in and link deliberately. | Confirmed |
 | AUTH-025 | Email delivery behavior is configurable: a development/test mode that surfaces verification and reset links for testing without a real sending domain, and a production mode that sends real email. The development mode must be refused in production. | Confirmed |
 | AUTH-026 | A user account can be Suspended: a defined administrative/security state in which the user cannot sign in. | Confirmed |
 | AUTH-027 | An authenticated user can change their password after re-authenticating; changing the password revokes other active sessions. | Confirmed |
@@ -90,8 +90,10 @@ All personas. Primarily the new user in the first-time journey and the individua
   own lifecycle (PRD-02, PRD-03).
 - Being authenticated is necessary but **not sufficient** to access a resource (AUTH-018).
 - Authorization is always evaluated server-side (AUTH-019).
-- A provider identity is never linked to an existing account unless that account's email is verified
-  (AUTH-024); this prevents account takeover via email pre-registration.
+- A provider identity is linked to an existing account only when that account proves inbox control — a
+  verified email, or an OAuth-only account (AUTH-024). A password account with an unverified email is
+  never auto-linked, even when the verification gate is off; this prevents account takeover via email
+  pre-registration.
 - Logout invalidates only the current session; a password reset invalidates all of the user's sessions
   (AUTH-021, AUTH-022).
 - Authentication responses do not reveal whether an account exists, except the "unverified" outcome,
@@ -167,7 +169,8 @@ verification is required.
 - A forgotten password can be reset through an emailed link; after reset, all prior sessions are invalid.
 - Reusing a rotated refresh credential revokes the session family and requires re-authentication.
 - A user can sign in with Google and with GitHub; a first-time provider sign-up produces an Active account.
-- A provider sign-in links to an existing account only when that account's email is verified.
+- A provider sign-in links to an existing account only when that account proves inbox control (verified
+  email, or an OAuth-only account); an unverified password account not auto-linked even with the gate off.
 - With the verification gate on, an unverified login is rejected with a distinct, actionable outcome and
   a resend option.
 - With the verification gate off, registration yields an immediately usable Active account without email
@@ -199,7 +202,9 @@ verification is required.
 - All protected operations require authentication and server-side authorization (AUTH-019).
 - Credentials and tokens remain server-side and are never logged (PRD-11). Passwords are stored only as
   a salted, memory-hard hash. Provider sign-in tokens are not retained beyond establishing identity.
-- Refresh credentials are single-use and rotated; reuse is treated as theft and revokes the session family.
+- Refresh credentials are rotated on use; a rotated credential reused **after a short grace window** is
+  treated as theft and revokes the session family. Within the grace window a rotated credential is
+  accepted, so ordinary concurrent refreshes (two tabs) do not log the user out (AUTH-022; ADR-019).
 - Account deletion respects retention and does not cascade into shared workspace data (AUTH-014).
 - Audit events for account lifecycle actions (PRD-11).
 
@@ -212,6 +217,11 @@ handoff (AUTH-001…010, AUTH-012…027). Authentication is application-owned (A
 
 Not in the first release: profile image (AUTH-011), email change, device/session-management UI, MFA,
 passkeys, and magic-link sign-in (see §19).
+
+**Launch limitation.** Email **verification** does not gate login while `AUTH_REQUIRE_EMAIL_VERIFICATION`
+is false (the default, until a sending domain is verified in Resend). **Password reset has no off-switch**
+and therefore does not work for real users until a sending domain exists — it is testable locally via the
+dev log transport only. Treat both as pending the sending-domain prerequisite, not as shipped guarantees.
 
 ## 19. Future enhancements
 
@@ -229,8 +239,16 @@ passkeys, and magic-link sign-in (see §19).
 | ID | Question | Decision | Approval |
 |---|---|---|---|
 | Q21 | Which authentication method(s) for the initial release? | **Decided (2026-12-06):** application-owned auth (self-managed credentials/sessions), superseding the managed-provider baseline. Recorded in `ADR-010`. **Extended (2026-12-09):** credentials are email + password with Google and GitHub consumer sign-in (AUTH-023/024). | Done |
-| Q15 | Retention/deletion policy for deactivated accounts? | **Defaulted for the first slice (2026-12-09):** identity is soft-deleted (set to deletion-requested, sessions revoked, login blocked) and hard-deleted on request; shared workspace data is never cascaded. Revisited at Phase 9. | Default recorded |
+| Q15 | Retention/deletion policy for deactivated accounts? | **Defaulted for the first slice (2026-12-09):** identity is soft-deleted (set to deletion-requested, sessions revoked, login blocked) and hard-deleted on request; shared workspace data is never cascaded. **Revisit trigger sharpened:** first real user or first production deploy (not "Phase 9"). | Default recorded |
 
 **Assumption superseded:** the earlier assumption that "the chosen auth method supplies session
 management and email verification" no longer applies — with application-owned auth the platform
 implements sessions, verification, and reset itself (covered by `ADR-010` and the session/token ADR).
+
+**Amendments (2026-12-13, spec debt review):** four corrections made after reviewing the interaction
+between slices — (1) refresh-credential rotation now defines a **concurrency grace window** so two tabs do
+not trigger a false reuse-detection logout (AUTH-022, §17); (2) **OAuth auto-link** no longer consults the
+global verification gate — it links only when the existing account proves inbox control (AUTH-024, §8);
+(3) the **same-site production-domain constraint** for the refresh cookie is recorded as a build-time
+requirement (S2 slice); (4) **password reset is unusable until a sending domain exists** — noted as a
+launch limitation. Details in `docs/prds/prd-01-slices/` (S1/S2/S5).

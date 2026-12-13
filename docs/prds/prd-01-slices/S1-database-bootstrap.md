@@ -117,17 +117,19 @@ model User {
 }
 
 model Session {
-  id                 String    @id @default(uuid())      // session family id (access/refresh) — ADR-019
-  userId             String
-  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  refreshTokenHash   String    @unique                   // store a HASH, never the raw token
-  previousTokenHash  String?                             // for reuse detection — AUTH-022
-  userAgent          String?
-  ipAddress          String?
-  expiresAt          DateTime
-  revokedAt          DateTime?
-  createdAt          DateTime  @default(now())
-  lastUsedAt         DateTime?
+  id                        String    @id @default(uuid())  // session family id (access/refresh) — ADR-019
+  userId                    String
+  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokenHash          String    @unique               // store a HASH, never the raw token
+  previousTokenHash         String?                         // prior token, kept briefly — AUTH-022
+  previousTokenReplacedAt   DateTime?                       // when previousTokenHash was rotated out
+                                                            // → defines the concurrency grace window (S2 §5)
+  userAgent                 String?
+  ipAddress                 String?
+  expiresAt                 DateTime
+  revokedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  lastUsedAt                DateTime?
 
   @@index([userId])
   @@map("sessions")

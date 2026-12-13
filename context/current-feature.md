@@ -112,3 +112,27 @@ _When a feature is selected, load its spec here and reference the relevant PRD r
   "expected documentation outputs" list; no product intent changed.
 - **Known limitations:** None functional — this is a documentation restructure. Original docs recoverable
   from `docs/_archive/`.
+
+### 2026-12-13 — PRD-01 spec debt review (four corrections)
+
+- **Branch:** `fix/prd01-spec-hardening` (documentation only; no code).
+- **What shipped:** A cross-slice review of PRD-01 surfaced four issues that are cheap to fix now and
+  expensive in production; all four are corrected in the specs.
+  1. **Concurrent-refresh false logout** (S2 / S1 / ADR-019): rotation + strict reuse detection would log a
+     user out of everything when two tabs refreshed within the same instant. Added a
+     `REFRESH_ROTATION_GRACE_MS` (~15 s) window; a rotated token reused inside it is accepted, outside it
+     revokes the family. Added `previousTokenReplacedAt` to the S1 `Session` model; tests for both sides.
+  2. **OAuth auto-link takeover** (S5 / PRD-01 §8, AUTH-024): the prior rule auto-linked when "verification
+     is globally disabled" — which is the default, making pre-registration takeover exploitable. Now links
+     only when the account proves inbox control (verified email **or** OAuth-only); never auto-links an
+     unverified password account, regardless of the gate. Added a four-case linking test matrix.
+  3. **Same-site production constraint** (S2): the `SameSite=Lax` refresh cookie requires web + API on one
+     registrable domain; recorded as a build-time requirement with the `SameSite=None` fallback named.
+  4. **Password reset unusable pre-domain** (S3 / PRD-01 §18, §15): reset has no off-switch; documented as a
+     launch limitation pending a verified sending domain.
+  - Also hardened: the dev-email transport guard (multi-signal + explicit ack), argon2 cost vs. load
+    guidance, token `alg`/`iss`/`aud` pinning test, and AUTH-015 marked "spans modules" in the PRD.
+- **Verification:** Documentation only; code gate not applicable. Agreed changes recorded in PRD-01 §20 and
+  the decision log (Part C). `prettier --check` run on touched files.
+- **Deviations:** None to product intent; these tighten existing decisions.
+- **Known limitations:** PRD-01 remains unimplemented; the four fixes are in specs, not code.
