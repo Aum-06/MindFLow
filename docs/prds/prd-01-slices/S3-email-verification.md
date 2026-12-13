@@ -17,7 +17,12 @@ domain exists.**
 - **Transport** `AUTH_EMAIL_TRANSPORT = log | resend` (dev = `log`, prod = `resend`).
 - **Resend reality:** without a verified domain, `onboarding@resend.dev` delivers **only to your own**
   account email; everyone else gets 403. Hence: gate off in production pre-domain; `log` transport in
-  dev/test; **`log` must throw at startup when `NODE_ENV=production`**.
+  dev/test; **`log` must refuse to run in production**.
+- **Transport guard (hardened):** refuse `log` if **any** production signal is present — not only
+  `NODE_ENV=production`, but also a non-local `DATABASE_URL` host, or `RESEND_API_KEY` set with a
+  non-test `AUTH_EMAIL_FROM`. Additionally, require an explicit `AUTH_DEV_EMAIL_ACK=true` to *enable* the
+  log transport at all (opt-in, not opt-out). Log lines use a clear `[DEV-EMAIL]` marker. This is a
+  sanctioned, documented deviation from PRD-01 §15 (tokens not in logs), scoped to non-production only.
 - When gate is on: verify-**before-first-login** + resend endpoint; unverified login → `EMAIL_NOT_VERIFIED`
   **only after a correct password**.
 - Verification tokens: high-entropy, **hashed at rest**, single-use, expiring (default 24h); one active
@@ -32,5 +37,10 @@ domain exists.**
 ## Done when (expand into tests)
 
 - Gate off → registration is immediately usable, no email needed. Gate on → verify required + resend works.
-- Expired/reused tokens rejected safely. `log` transport never runs in production.
+- Expired/reused tokens rejected safely. `log` transport never runs in production (multi-signal guard +
+  explicit ack), and refuses to start otherwise.
 - No raw token in logs (prod) or API responses. Gate: `lint + format:check + typecheck + test + build`.
+- **Launch limitation (documented, not a bug):** while no sending domain exists, email **verification** is
+  gated behind the (default-off) flag, but **password reset has no off-switch and therefore does not work
+  for real users** until a domain is verified in Resend. Note this in the PRD/History; do not present reset
+  as production-ready pre-domain.

@@ -115,14 +115,32 @@ plus the refresh cookie set (see §5) and the access token in the body:
 - Set as an **HttpOnly cookie** scoped to `/api/auth`: `HttpOnly; Secure` (in production);
   `SameSite=Lax`; `Path=/api/auth`; `Max-Age = AUTH_REFRESH_TOKEN_TTL`.
 
-**Rotation + reuse detection (AUTH-022)** — implement in `session.service.ts`:
-1. On `/refresh`, look up the session by the presented token's hash.
-2. If it matches the **current** `refreshTokenHash` and is unexpired/unrevoked: issue a new refresh token,
-   move the old hash into `previousTokenHash`, store the new hash, update `lastUsedAt`, and return a new
-   access token.
-3. If the presented hash matches **`previousTokenHash`** (an already-rotated token) → **reuse detected**:
-   revoke the whole session (`revokedAt = now`) and return `401`. A rotated token must never be usable.
-4. Unknown/expired/revoked token → `401`, no session leak.
+**Rotation + reuse detection (AUTH-022)** — implement in `session.service.ts`.
+
+> **Concurrency grace window (required).** Naive rotation breaks real users: two tabs (or a retried
+> fetch) can both present the *same* pre-rotation token within a few hundred ms, and the second would be
+> misread as theft — logging the user out of everything. To avoid this, a rotated token remains usable for
+> a short **grace window** (`REFRESH_ROTATION_GRACE_MS`, default **15 000 ms**) after rotation. Reuse after
+> the grace window is treated as real theft. This is a deliberate, documented relaxation of strict
+> single-use rotation (see ADR-019).
+
+On `/refresh`, look up the session by the hash of the presented token, then:
+
+1. **Unknown / expired / revoked** → `401`, no session leak.
+2. **Matches the current `refreshTokenHash`** → normal rotation:
+   - `previousTokenHash = refreshTokenHash`; `previousTokenReplacedAt = now()`
+   - `refreshTokenHash = hash(newToken)`; `lastUsedAt = now()`; save.
+   - set the new refresh cookie; return a new access token (`200`).
+3. **Matches `previousTokenHash`, AND `now() - previousTokenReplacedAt ≤ REFRESH_ROTATION_GRACE_MS`** →
+   benign concurrent refresh: rotate again exactly as in step 2 (issue a fresh token pair) but **do not**
+   revoke the family. (Both tabs end up with valid sessions.)
+4. **Matches `previousTokenHash`, AND `now() - previousTokenReplacedAt > REFRESH_ROTATION_GRACE_MS`** →
+   **reuse detected (theft)**: revoke the whole family (`revokedAt = now()`), clear the cookie, `401`.
+5. Any other hash → `401`.
+
+> Keep `REFRESH_ROTATION_GRACE_MS` a named constant and record it (with a one-line rationale) in the
+> History entry when S2 ships. 15 s is longer than any realistic concurrent-refresh gap and far shorter
+> than a real theft-then-reuse interval.
 
 **Logout (AUTH-007):** revoke the **current** session (`revokedAt = now`) and clear the cookie. Do not
 revoke other sessions (that is reset/change, S4).
@@ -172,12 +190,18 @@ Colocate `*.test.ts`. Required coverage:
 - Register: success; duplicate email → 409; weak password → 422; invalid email → 422.
 - Login: success; wrong password → 401 generic; unknown email → 401 generic **and** same code path
   (dummy verify); unverified + gate on → 403 `EMAIL_NOT_VERIFIED` **only after correct password**.
-- Sessions: refresh rotates and returns a new access token; **reusing a rotated token revokes the family
-  and returns 401**; logout revokes the current session so `/me` with its access token still works until
-  expiry but refresh fails.
+- Sessions: refresh rotates and returns a new access token; logout revokes the current session so `/me`
+  with its access token still works until expiry but refresh fails.
+- **Reuse detection + grace window (both sides):**
+  - presenting a rotated token **within** `REFRESH_ROTATION_GRACE_MS` succeeds and keeps the family alive
+    (simulates two tabs / a retried fetch) — both sessions stay valid;
+  - presenting a rotated token **after** the grace window revokes the family and returns `401`.
+  Use a fake clock so both cases are deterministic.
 - Middleware: missing/invalid/expired access token → 401; valid token → user resolved server-side.
+- Token hardening: a token with a wrong `iss`/`aud`, or an `alg` other than `HS256`, is rejected.
 - Enumeration/timing: unknown-email and wrong-password login responses are indistinguishable in shape.
-- Unit: `password.ts` hash/verify; `token.service.ts` sign/verify round-trip.
+- Unit: `password.ts` hash/verify; `token.service.ts` sign/verify round-trip; a hashing smoke test that
+  fails loudly if the native `node-argon2` module cannot load in CI.
 
 Use a test database or transaction rollback strategy; do not point tests at a shared environment
 (`WORKFLOW.md` §12). Keep tests deterministic (fake clocks for TTL where needed).
@@ -186,10 +210,11 @@ Use a test database or transaction rollback strategy; do not point tests at a sh
 
 - [ ] A new user can register and immediately log in (gate off) and reach an authenticated state.
 - [ ] Login returns a short-lived access token and sets an HttpOnly refresh cookie.
-- [ ] `/refresh` rotates the refresh credential; a **reused** rotated credential revokes the session and
-  returns 401.
+- [ ] `/refresh` rotates the refresh credential; a rotated credential reused **within the grace window**
+  succeeds (no false logout), and reused **after the grace window** revokes the session and returns 401.
 - [ ] Logout invalidates the current session; other sessions are unaffected.
-- [ ] Protected endpoints reject requests without a valid access token (`401`).
+- [ ] Protected endpoints reject requests without a valid access token (`401`); tokens with wrong
+  `iss`/`aud` or a non-`HS256` `alg` are rejected.
 - [ ] Login responses do not reveal whether an account exists, except the post-correct-password
   `EMAIL_NOT_VERIFIED` case.
 - [ ] Passwords are stored as argon2id hashes; no plaintext or hash is ever logged.
@@ -203,3 +228,16 @@ Use a test database or transaction rollback strategy; do not point tests at a sh
   them as named constants and note them in the History entry.
 - Cookie is `Secure` only outside development; ensure local dev uses the Vite proxy (S7 wires the web
   side) so the cookie is first-party.
+- **Same-site deployment constraint (must be honored).** The `SameSite=Lax` refresh cookie requires the
+  web app and the API to share a **registrable domain** in production (e.g. `app.example.com` +
+  `api.example.com`, or one host serving both). If they are deployed to unrelated domains (e.g.
+  `*.vercel.app` + `*.up.railway.app`), the browser will not send the cookie cross-site and refresh will
+  silently fail in production while working fine locally. Decide the production domain topology **before
+  this slice ships**, and put the API behind the web app's domain (a path or subdomain). If unrelated
+  domains are unavoidable, switch to `SameSite=None; Secure` + credentialed CORS and add explicit CSRF
+  protection — do not leave this to chance.
+- **argon2 memory cost vs. load.** The 64 MiB cost is a memory amplifier: bound it with the per-endpoint
+  login rate limit (§8) and consider capping concurrent hashing. If the instance is small, 19 MiB
+  (`memoryCost: 19456`, the OWASP floor) is an acceptable alternative — record whichever is chosen.
+- **Signing-secret rotation** invalidates all access tokens; acceptable pre-launch. Note it as an
+  operational trade-off (a dual-key scheme is the upgrade path if zero-downtime rotation is ever needed).
