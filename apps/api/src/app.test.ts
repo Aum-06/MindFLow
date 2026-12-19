@@ -5,8 +5,12 @@ import { createApp } from "./app.js";
 
 const silentLogger = createSilentLogger();
 
-function buildApp() {
-  return createApp({ logger: silentLogger, corsOrigins: ["http://localhost:5173"] });
+function buildApp(checkDatabase?: () => Promise<void>) {
+  return createApp({
+    logger: silentLogger,
+    corsOrigins: ["http://localhost:5173"],
+    checkDatabase,
+  });
 }
 
 describe("health endpoints", () => {
@@ -17,10 +21,20 @@ describe("health endpoints", () => {
     expect(res.headers["x-request-id"]).toBeDefined();
   });
 
-  it("GET /ready reports readiness", async () => {
-    const res = await request(buildApp()).get("/ready");
+  it("GET /ready reports ready when the database is reachable", async () => {
+    const res = await request(buildApp(async () => {})).get("/ready");
     expect(res.status).toBe(200);
-    expect(res.body.status).toBe("ready");
+    expect(res.body).toEqual({ status: "ready", dependencies: { database: "up" } });
+  });
+
+  it("GET /ready reports 503 when the database is down", async () => {
+    const res = await request(
+      buildApp(async () => {
+        throw new Error("connection refused");
+      }),
+    ).get("/ready");
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ status: "not_ready", dependencies: { database: "down" } });
   });
 });
 
