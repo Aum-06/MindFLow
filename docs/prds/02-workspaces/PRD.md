@@ -17,7 +17,7 @@ clear workspace-level isolation and authorization, so the held features are addi
 |---|---|---|
 | WS-001 | Users can create a workspace with a name and optional description. | Confirmed |
 | WS-002 | Workspace creation assigns an owner and initializes settings. | Confirmed |
-| WS-003 | Users can be provided a default workspace experience. | Confirmed |
+| WS-003 | A user with no workspaces is prompted to name and create their first personal workspace. Creation assigns the user as Owner. | Decided (Q1) |
 | WS-004 | Users belonging to multiple workspaces can switch the active workspace. | Confirmed |
 | WS-005 | The active workspace determines the authorization context for subsequent operations. | Confirmed |
 | WS-006 | Workspace settings include name, description, preferences, member management, default access settings, and usage info. | Confirmed |
@@ -53,10 +53,16 @@ clear workspace-level isolation and authorization, so the held features are addi
 ## Acceptance cases
 
 - A user can create a workspace and is recorded as owner.
-- Another user can be invited, accept, and gain role-appropriate access.
-- Removing a member revokes access to all workspace resources.
+- A newly authenticated user has no automatically created workspace. After submitting a valid
+  workspace name, the workspace is created with that user as its owner.
+- Only Owner is reachable through the demo. Use test memberships to verify server-side permissions for all four roles, including denial of writes by a Viewer.
 - A user in two workspaces sees only the active workspace's resources after switching.
 - A non-member cannot access a workspace resource even with a valid resource ID.
+
+### After the individual demo (Q1)
+
+- Another user can be invited, accept, and gain role-appropriate access.
+- Removing a member revokes access to all workspace resources.
 - The last owner cannot be removed without a transfer.
 
 ## Security and privacy

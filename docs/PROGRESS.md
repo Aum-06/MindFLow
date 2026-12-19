@@ -1,12 +1,12 @@
 # MindFlow progress
 
-**Baseline** PR 10 (`abb2e77`). Web, API, worker, validation, observability and CI scaffolding exist. No product slice has merged into this baseline.
+**Baseline** Main at `d8351e0` (PR 21). Web, API, worker, validation, observability and CI scaffolding exist. The earlier database bootstrap was reverted. No product slice remains implemented.
 
-**Active slice** None. Next, review PRD-01 with `$grill-module` and confirm scope before approving S01. Check the current branch against this baseline before resuming.
+**Active slice** None. PRD-01 scope approved on 2026-12-19; module plan reconciled. Next, use `$plan-slice` on [S01 — Database foundation](prds/01-authentication/slices/S01-database.md) against current main. Slice approval and implementation are pending.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
-| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Draft plan](prds/01-authentication/PLAN.md) · 0/7 merged |
+| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 0/7 merged |
 | 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | Planned |
 | 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
