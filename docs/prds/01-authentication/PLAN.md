@@ -10,7 +10,7 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 
 | Slice | Outcome | IDs | Needs | State | PR / evidence |
 | --- | --- | --- | --- | --- | --- |
-| [S01](slices/S01-database.md) | Migrate an empty development PostgreSQL database and verify durable identity/session foundations and readiness. | 002, 006, 007, 013, 016, 017, 022, 026, 027 foundations | Development database | In review | Local verification; PR pending |
+| [S01](slices/S01-database.md) | Migrate an empty development PostgreSQL database and verify durable identity/session foundations and readiness. | 002, 006, 007, 013, 016, 017, 022, 026, 027 foundations | Development database | In review | [Draft PR #24](https://github.com/Aum-06/MindFLow/pull/24); local verification passed |
 | S02 | Register with email/password, sign in, renew and sign out. Validate cookies, CSRF, revocation, expiry, refresh history, session cap and abuse controls. | 001 partial, 002, 004–007, 016, 018–020 foundations, 022 | S01, Redis for rate limiting, reviewed UI prototype for browser flows | Planned | — |
 | S06 | Manage profile and preferences, sign out all other sessions, accept deletion requests, suspend/restore through an audited internal command. | 008–010, 012 partial, 013–014, 026 | S02, reviewed settings UI | Planned | — |
 | S07 | Authenticated handoff to workspace selection, prompt users with no workspaces to create one. | 015 partial | S02, S06, reviewed onboarding UI | Planned | — |
