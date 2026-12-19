@@ -115,7 +115,7 @@ major technology.
 ### R-12 — Proceeding on unresolved decisions
 **Description:** Building against Q1–Q20 answers that were never confirmed.
 **Impact:** Rework; incorrect scope.
-**Mitigation:** This register; ask before building against any open question (AGENTS.md §7).
+**Mitigation:** Check the decision register and resolve blocking product questions before implementation.
 **Early warning:** A PRD/requirement that assumes an answer to an open question.
 
 ### R-13 — Embedding model change

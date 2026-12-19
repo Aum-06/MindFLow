@@ -1,69 +1,50 @@
 # MindFlow AI
 
-An integrated knowledge workspace: collect, organize, process, retrieve, understand, research, act, and
-automate — over your own knowledge, with grounded AI and traceable citations.
+MindFlow is a workspace for collecting knowledge, searching it, and using retrieved sources in an assistant, research tasks, and workflows. This checkout contains the TypeScript app skeleton. The product modules are planned.
 
-**Status:** Pre-implementation skeleton. An empty React frontend, Express API, and BullMQ worker exist;
-no product features are wired up yet.
+## Local development
 
-> Source of truth for how we work: [`WORKFLOW.md`](./WORKFLOW.md) and [`AGENTS.md`](./AGENTS.md).
-> Product intent: [`docs/product/MINDFLOW_PRODUCT_KNOWLEDGE.md`](./docs/product/MINDFLOW_PRODUCT_KNOWLEDGE.md).
-> Technical baseline: [`docs/architecture/TECH_STACK_AND_ENGINEERING.md`](./docs/architecture/TECH_STACK_AND_ENGINEERING.md).
+Use Node 22.12 or later and pnpm 9.11.0 (pinned in package.json). On first setup, copy `.env.example` to `.env` and fill in development values. Run from the repository root:
 
-## Structure
-
-```
-apps/
-  web/       React + Vite + Tailwind v4 frontend        (@mindflow/web)
-  api/       Express REST API (modular monolith)        (@mindflow/api)
-  worker/    BullMQ background worker                   (@mindflow/worker)
-packages/
-  database/  Prisma schema + client (not yet created)
-  shared/    Shared domain types/utilities (not yet created)
-  validation/ Shared Zod schemas (not yet created)
-  ai/        AI adapters, prompts, RAG (not yet created)
-  observability/ (not yet created)
-  config/    (not yet created)
-docs/        Product, PRDs, planning, architecture
-context/     Coding standards, AI interaction, current feature, research prompts
-.opencode/   Project agents, commands, skills, config
+```sh
+pnpm install --frozen-lockfile
+docker compose up -d
+pnpm dev
 ```
 
-## Requirements
+To run one app, use `pnpm --filter @mindflow/web dev`, `pnpm --filter @mindflow/api dev`, or `pnpm --filter @mindflow/worker dev`. Shared packages live under `packages/`.
 
-- Node.js >= 22.12.0
-- pnpm 9
+## Deliver a feature
 
-## Getting started
+Start at [progress](docs/PROGRESS.md). The [roadmap](docs/planning/README.md) links release phases, dependencies and open decisions. The [architecture overview](docs/architecture/OVERVIEW.md) indexes technical decisions.
 
-```bash
-pnpm install
-cp .env.example .env          # fill in real values locally (never commit .env)
-docker compose up -d          # local PostgreSQL (pgvector) + Redis
-pnpm dev                      # run web, api, and worker
+```mermaid
+flowchart TD
+  A[Product knowledge and roadmap] --> B[Review module PRD]
+  B --> C[Resolve decisions and design]
+  C --> D[Plan slices]
+  D --> E[Approve next slice]
+  E --> F[Implement and test]
+  F --> G[Verify]
+  G -->|Fail| F
+  G -->|Pass| H[Independent review]
+  H -->|Changes needed| F
+  H -->|Ready| I[PR and approved merge]
+  I --> J[Record evidence and progress]
+  J -->|Next slice| E
+  J -->|Next module| B
 ```
 
-Run an individual app:
+| Codex skill | Result |
+| --- | --- |
+| `$write-prd` | Draft or update one module with stable requirement IDs |
+| `$grill-module` | Resolve product choices one at a time |
+| `$plan-module` | Map requirements and prerequisites to PLAN.md |
+| `$plan-slice` | Prepare the next brief for approval |
+| `$implement-slice` | Build one approved change and run focused tests |
+| `$verify-slice` | Check acceptance cases, run `pnpm verify` and request independent review |
+| `$close-slice` | Prepare the PR, then reconcile the plan and progress after merge |
 
-```bash
-pnpm --filter @mindflow/web dev
-pnpm --filter @mindflow/api dev
-pnpm --filter @mindflow/worker dev
-```
+For a small fix start with the failing test. The main agent owns edits. Use `requirements_reader` for a disputed requirement, `architect` for design alternatives, `change_reviewer` for independent review and `security_reviewer` for sensitive changes. Definitions live in `.codex/agents/` and `.agents/skills/`.
 
-## Verification gate (run before any commit)
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-```
-
-See [`WORKFLOW.md`](./WORKFLOW.md) §7 for the full gate and Definition of Done.
-
-## Packages not yet created
-
-`packages/database`, `packages/shared`, `packages/validation`, `packages/ai`, `packages/observability`,
-and `packages/config` are empty placeholders. Per the architecture, create a package only when there is a
-real shared responsibility — do not fill them speculatively.
+To resume in a fresh session, ask “Read progress and continue the active slice from its recorded base.” Check Git and test evidence before trusting a status. Keep detailed history in the linked PR. Push and merge require approval.

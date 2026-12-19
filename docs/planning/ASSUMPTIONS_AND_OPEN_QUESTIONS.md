@@ -258,15 +258,13 @@ option is viable provided authorization stays application-owned.
 **Provisional lean recorded:** the architecture baseline selected Clerk (planned ADR, never recorded).
 **Approval required:** Yes.
 **Decision (2026-12-06):** Option **(b) application-owned (roll your own) authentication**, chosen for its
-learning value in the initial project. This **supersedes the Clerk baseline** in
-`../architecture/TECH_STACK_AND_ENGINEERING.md` §6.1 and is recorded in
-`../architecture/adr/ADR-010-application-owned-authentication.md` (status: Accepted, 2026-12-09).
+learning value in the initial project. This **supersedes the Clerk baseline**.
+See [ADR-002](../architecture/adr/ADR-002-application-owned-authentication.md) (accepted 2026-12-09).
 Authorization remains application-owned and unchanged. See Part C. Affected: PRD-01 (AUTH-020),
-PRD-10 (INT-008), TECH_STACK_AND_ENGINEERING §6.
+PRD-10 (INT-008).
 **Amendment (2026-12-09):** credentials are **email + password with Google and GitHub consumer sign-in**
 (OAuth), superseding the earlier "OAuth out of scope" line. Session/token mechanics are recorded in
-`../architecture/adr/ADR-019-session-and-token-strategy.md`. Affected: PRD-01 (AUTH-021…027), ADR-010
-(amended), ADR-019 (new).
+[ADR-003](../architecture/adr/ADR-003-session-and-token-strategy.md). Affected: PRD-01 (AUTH-021…027).
 **Note:** AUTH-020 in PRD-01 and INT-008 in PRD-10 previously referenced this question by the Q16 label; Q16
 is the "initial integrations" question. This entry (Q21) is the auth-method question; affected PRDs have
 been re-pointed.
@@ -291,6 +289,8 @@ been re-pointed.
 ---
 
 ## Part C — Decision log (append-only)
+
+Historical IDs follow the [PR 10 numbering](../architecture/OVERVIEW.md). ADR-010 maps to ADR-002 and ADR-019 maps to ADR-003.
 
 _Append-only. When a decision is made, append a dated entry here (ID, decision, rationale, affected PRDs)
 and update the corresponding question's status above. Never erase prior entries._
