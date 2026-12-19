@@ -27,6 +27,12 @@ playwright-report/
 test-results/
 blob-report/
 
+# AI eval run output (keep datasets/prompts; ignore local results)
+evals/results/
+
+# Playwright MCP runtime artifacts (snapshots, screenshots)
+.playwright-mcp/
+
 # Logs
 logs/
 *.log

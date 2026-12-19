@@ -136,3 +136,38 @@ _When a feature is selected, load its spec here and reference the relevant PRD r
   the decision log (Part C). `prettier --check` run on touched files.
 - **Deviations:** None to product intent; these tighten existing decisions.
 - **Known limitations:** PRD-01 remains unimplemented; the four fixes are in specs, not code.
+
+### 2026-12-19 — Process simplification + AI-harness re-layering (documentation & tooling)
+
+- **Branch:** local work on `main` (docs + tooling only; no product code, no branch yet).
+- **What shipped:** A cross-cutting simplification of the AI-assisted development setup, a ChatGPT/Codex
+  playbook mirror, and two automation scripts.
+  - **Context re-layering.** `AGENTS.md` rewritten as a small entry point + authority map (one canonical
+    home per rule, restated nowhere else). `context/ai-interaction.md` trimmed to the collaboration
+    posture and a "when to ask vs. proceed" table (the module-grilling Defaulted/Deferred/Blocking
+    posture, promoted to a global rule). `.opencode/opencode.jsonc` now loads **only** `AGENTS.md` as
+    standing instructions; everything else is pulled in on demand.
+  - **Dedup.** `mindflow-conventions`, `background-jobs`, and `rag-quality` skills converted to concise
+    checklists that point at the canonical `WORKFLOW.md` sections; duplicated rule text removed.
+  - **Workflow right-sizing.** `WORKFLOW.md` §4 lifecycle collapsed 12 → 6 steps (Specify · Branch ·
+    Implement · Verify · Review · Close out); §18.2 History now distinguishes a one-line routine entry
+    from a full milestone entry.
+  - **Automation.** New `pnpm verify` (lint → format → typecheck → test → build) and `pnpm docs:check`
+    (`scripts/docs-check.mjs` — link resolution, ADR index sync, stale archived-path scan, requirement-ID
+    uniqueness). CI now calls `pnpm verify` and `pnpm docs:check`; the duplicate API test run was removed.
+    Added `.github/PULL_REQUEST_TEMPLATE.md` carrying the Definition-of-Done checklist.
+  - **ChatGPT/Codex mirror.** New `.codex/` folder with harness-native entry points (skills, agents,
+    commands) that point at the canonical `.opencode/` playbooks so the two cannot drift.
+  - **Eval seam.** New `evals/README.md` (datasets/ + runners/ + prompts/ + results/) and a `.gitignore`
+    entry, so retrieval/faithfulness/citation evaluation has a home before PRD-05/06/07 are built.
+  - **Drift fixes.** `README.md` status and package list corrected (observability/validation exist);
+    `TECH_STACK_AND_ENGINEERING.md` §30 no longer keeps a second ADR list that collides with the real
+    ADR-019; `CI_PIPELINE.md` updated to the new CI steps; `eslint.config.js` gained a Node-globals block
+    for repo scripts.
+- **Verification:** `pnpm verify` passed (lint · format:check · typecheck · test 19 passed · build);
+  `pnpm docs:check` passed (72 markdown files). `prettier --write` applied to touched files.
+- **Deviations:** None to product intent. Process rules were consolidated, not changed in substance
+  (approval policy, workspace scoping, idempotency, and citation rules are unchanged; they simply have
+  one home each now).
+- **Known limitations:** The eleven unbuilt PRDs and the long tech-stack sections were left at full depth
+  (JIT-thinning of PRDs is a separate, opinionated pass). The `.codex/` skills are wrapper entry points.

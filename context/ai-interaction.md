@@ -1,63 +1,56 @@
 # AI Interaction — MindFlow AI
 
-Rules for how the human developer and AI coding agents collaborate in this repository.
-The full engineering workflow lives in `WORKFLOW.md`; this file is the concise collaboration contract.
+The collaboration contract between the human developer and AI coding agents. Keep this short: the
+engineering workflow lives in `WORKFLOW.md`, and each rule has one canonical home — see the authority
+map in `AGENTS.md` §3.
 
 ---
 
 ## 1. Operating principles
 
 - The repository is the source of truth; chat history is not.
-- Ask before large refactors, architectural changes, or resolving product decisions.
 - Make the smallest change that satisfies the approved spec.
-- Never invent product decisions — open questions stay open (see
-  `docs/planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md`).
 - Prefer precise, testable requirements over vague intent.
 - Separate confirmed facts from assumptions; label uncertainty.
+- Point at exact file paths, not "the ingestion file".
 
-## 2. The feature lifecycle
+## 2. When to ask vs. when to proceed
 
-1. **Understand** — read `AGENTS.md`, `context/current-feature.md`, the relevant PRD.
-2. **Specify** — write the spec into `context/current-feature.md`.
-3. **Inspect** — examine existing code, patterns, and tests before editing.
-4. **Branch** — `feature/[name]` or `fix/[name]` from latest `main`.
-5. **Implement** — exactly the spec; no scope creep.
-6. **Verify** — run the gate (`WORKFLOW.md` §7); verify UI in the browser.
-7. **Iterate** — fix until it matches the spec and works.
-8. **Commit** — only after the gate passes and with explicit permission.
-9. **Merge** — to `main` after approval.
-10. **Close out** — append a History entry.
+Default posture: **discuss, decide or default, leave a written trace — never stall.** A question stops
+work only when the current unit of work literally cannot be written without its answer. Classify every
+question:
 
-## 3. Hard boundaries
+| Class | Meaning | Action |
+|---|---|---|
+| **Resolved** | Answered now (by the user or an approved decision). | Proceed. |
+| **Defaulted** | No strong opinion; a documented default is agreed with a revisit point. | Proceed; log the default in the decision register. |
+| **Deferred** | Real, but outside the current unit of work. | Note it; proceed. |
+| **Blocking** | The spec cannot be written without it. | Ask the user; pause only this unit of work — other work continues. |
 
-- Never commit, push, merge, or delete a branch without explicit permission.
-- Never delete files without clarification.
-- Never run destructive or production commands without approval.
-- Never touch production resources unless explicitly told.
-- Never put technology-specific decisions in product PRDs.
-- Never fabricate citations or invent product decisions.
-- Do not modify application source code while producing documentation-only tasks.
+Ask before: large refactors, architectural changes, resolving a listed open product decision, or any
+approval-gated action (§3).
 
-## 4. Approval requirements
+## 3. Approval boundary
 
-Requires explicit human approval before proceeding:
+Full policy and rationale: `WORKFLOW.md` §8.4. In one line: approval is for **irreversible, shared, or
+paid** actions — push, merge, branch deletion, migrations on shared environments, new
+infrastructure/paid services. Local commits on your own `feature/*` / `fix/*` branch are free once the
+verification gate passes. Never delete files without clarification — archive under `docs/_archive/`.
 
-- Committing, pushing, merging, deleting a branch.
-- Running migrations against shared or production environments.
-- Creating paid services, production resources, or external accounts.
-- Changing the architecture baseline (new database, queue, framework, service).
-- Resolving a listed open product decision.
+## 4. The change lifecycle
+
+Six steps, defined in `WORKFLOW.md` §4: **Specify → Branch → Implement → Verify → Review → Close out.**
+One unit of work = one branch = one reviewable diff.
 
 ## 5. Context management
 
-- One feature per session/branch; start fresh for unrelated work.
-- Load only the context a task needs (see `WORKFLOW.md` §15).
+- Load only the context a task needs (`WORKFLOW.md` §15). The always-on layer is `AGENTS.md`.
+- One unit of work per session/branch; start fresh for unrelated work.
 - Save durable decisions in repository files, not only in chat.
 - Update `current-feature.md` with exact progress before ending a session.
 
 ## 6. Communication
 
 - Be concise; explain non-obvious decisions briefly.
-- Point at exact file paths.
 - Report what actually ran and what remains unverified — never claim a check passed unless it did.
 - Surface conflicts between spec and implementation instead of silently resolving them.

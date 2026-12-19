@@ -57,7 +57,8 @@ project documentation.
 | `context/ai-interaction.md` | AI/human collaboration rules and the feature lifecycle. |
 | `context/current-feature.md` | The active feature spec, progress, and append-only **History**. |
 | `context/research/*.md` | Research prompt templates consumed by `/research`. |
-| `.opencode/` | Project-scoped agents, commands, skills, and OpenCode config. |
+| `evals/` | Versioned AI evaluation datasets and prompt-version conventions (`evals/README.md`). |
+| `.opencode/` · `.codex/` | Project-scoped agents, commands, skills, and config — OpenCode and the Codex/ChatGPT mirror. |
 
 Do not create duplicate documentation systems. If new documentation is introduced, register it here
 and in `AGENTS.md`.
@@ -137,26 +138,24 @@ Full detail: `docs/architecture/TECH_STACK_AND_ENGINEERING.md`.
 
 ## 4. Feature Lifecycle
 
-Every feature, bug fix, or meaningful change follows this lifecycle:
+Every feature, bug fix, or meaningful change follows six steps. One unit of work = one branch = one
+reviewable diff. (Inspecting existing code, patterns, and tests happens inside **Implement**, not as a
+separate ceremony.)
 
-1. **Understand** — Read `AGENTS.md` and the relevant context and PRD files. For a large module, start
-   from its slice specs (`docs/prds/prd-NN-slices/`, §5.3); a slice may already be pre-written.
-2. **Specify** — Write/load the spec into `context/current-feature.md` (reference the relevant PRD and, if
-   pre-written, the slice file).
-3. **Inspect** — Examine existing implementation, patterns, and tests before editing.
-4. **Branch** — Create a short-lived branch: `feature/[feature]` or `fix/[fix]`.
-5. **Implement** — Build exactly what the spec describes. No scope creep.
-6. **Verify** — Run the verification gate; verify live in the browser where UI is involved.
-7. **Iterate** — Fix and refine until it matches the spec and works.
-8. **Commit** — Once the gate passes (local branch commits need no separate approval — §8.4).
-9. **Merge** — Merge to `main` after approval.
-10. **Delete branch** — Ask first, then delete after merge is verified.
-11. **Close out** — Mark the feature complete and append a History entry (see §18).
-12. **Review** — Review AI-generated code periodically and on demand.
+1. **Specify** — Read `AGENTS.md` and the relevant context, PRD, and slice files; then write/load the
+   spec into `context/current-feature.md` (reference the PRD and, if pre-written, the slice file).
+2. **Branch** — Create a short-lived branch from the latest `main`: `feature/[feature]` or `fix/[fix]`.
+3. **Implement** — Inspect existing implementation/patterns/tests, then build exactly what the spec
+   describes. No scope creep.
+4. **Verify** — Run `pnpm verify` (§7); verify live in the browser where UI is involved. Iterate until it
+   matches the spec and works.
+5. **Review** — Check the diff against §16; review AI-generated code on demand.
+6. **Close out** — Commit on your branch, then merge after approval, delete the branch after approval, and
+   append a History entry (§18).
 
-> Never start implementation before understanding the contract. Get explicit permission before push,
-> merge, branch deletion, and anything production or shared (local branch commits are fine once the gate
-> passes — §8.4). Never merge while the build or tests are failing.
+> Never start implementation before understanding the contract. Approval is only for irreversible,
+> shared, or paid actions (push, merge, branch deletion, production/shared) — §8.4. Never merge while the
+> gate is failing.
 
 ---
 
@@ -304,26 +303,26 @@ A feature is complete only when its requirements are met and verification has pa
 
 | Check | Command | When |
 |---|---|---|
-| Lint | `pnpm lint` | Every change |
-| Type check | `pnpm typecheck` | Every change |
-| Unit/integration tests | `pnpm test` | Every change |
-| API tests | `pnpm --filter api test` | API changes |
-| Build | `pnpm build` | Before commit |
-| DB / migrations | `pnpm --filter database prisma:validate` + migrate status | When schema changed |
-| Worker/job tests | `pnpm --filter worker test` | When jobs changed |
+| **The gate** | `pnpm verify` | Every change (runs lint → format → typecheck → test → build) |
+| Lint | `pnpm lint` | Individual step, when you need just this |
+| Type check | `pnpm typecheck` | Individual step |
+| Unit/integration tests | `pnpm test` | Individual step |
+| API tests | `pnpm --filter @mindflow/api test` | API changes |
+| Build | `pnpm build` | Individual step |
+| Docs consistency | `pnpm docs:check` | When docs/links/ADRs changed |
+| DB / migrations | `pnpm --filter @mindflow/database prisma:validate` + migrate status | When schema changed |
+| Worker/job tests | `pnpm --filter @mindflow/worker test` | When jobs changed |
 | Live browser | manual / Playwright | UI changes — round-trip + zero console errors |
 
 ### 7.2 Minimum gates
 
-1. Lint passes.
-2. Format check passes (`pnpm format:check`).
-3. Type checks pass.
-4. Relevant tests pass.
-5. Build passes.
+`pnpm verify` is the single entry point: it runs **lint → format check → typecheck → test → build** in
+order and fails on the first failure. Use it before every commit; CI runs the same command. The
+individual steps remain available for targeted runs.
 
 For a database change, also validate the schema and check migration status. For a UI change, verify the
-journey in a browser with zero console errors. CI enforces the same gates on every PR and on `main`
-(blocking), plus security scanning (CodeQL, Gitleaks).
+journey in a browser with zero console errors. CI enforces the same gate on every PR and on `main`
+(blocking), plus security scanning (CodeQL, GitLeaks) and `pnpm docs:check`.
 
 The concrete production-grade patterns every app must follow are defined in
 [`docs/architecture/ENGINEERING_STANDARDS.md`](docs/architecture/ENGINEERING_STANDARDS.md). When this
@@ -337,7 +336,7 @@ security middleware, health, testing, CI, Docker).
 - [ ] Retried operations produce no duplicate side effects (jobs/workflows).
 - [ ] Grounded AI output carries traceable citations (where applicable).
 - [ ] Tests added or updated where the logic warrants it.
-- [ ] `lint + typecheck + test + build` all pass.
+- [ ] `pnpm verify` passes (lint + format + typecheck + test + build).
 - [ ] No unrelated changes; no secrets or sensitive data exposed.
 - [ ] Spec and History updated (see §18).
 
@@ -427,7 +426,7 @@ Database changes carry extra risk — treat them with extra discipline.
 
 - **Never** use `prisma db push` as the schema-change workflow; never make untracked manual schema changes.
 - Every schema change is a **versioned migration**, created and tested in development first:
-  `pnpm --filter database prisma migrate dev --name <name>`.
+  `pnpm --filter @mindflow/database prisma migrate dev --name <name>`.
 - Promote to production with `prisma migrate deploy` (run before the app starts). Never run production
   migrations without explicit approval.
 - Never edit or delete an applied migration; create a follow-up migration instead.
@@ -585,33 +584,34 @@ Apps are named `@mindflow/web`, `@mindflow/api`, `@mindflow/worker`, `@mindflow/
 
 | Command | What it does |
 |---|---|
+| `pnpm verify` | **The gate** — lint → format check → typecheck → test → build, in order |
 | `pnpm lint` | ESLint across workspaces |
 | `pnpm format:check` | Prettier format check |
 | `pnpm typecheck` | Build packages, then TypeScript checks across workspaces |
 | `pnpm test` | Vitest across workspaces |
 | `pnpm test:coverage` | Coverage run with enforced thresholds (API) |
 | `pnpm build` | Build all packages and apps |
+| `pnpm docs:check` | Docs consistency: markdown links, ADR index sync, stale paths, requirement-ID uniqueness |
 | `pnpm --filter @mindflow/api test` | API tests (Supertest) |
 
 ### 13.3 Database
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter database prisma:validate` | Validate `schema.prisma` |
-| `pnpm --filter database prisma:generate` | Regenerate the Prisma client |
-| `pnpm --filter database prisma migrate dev --name <name>` | Create + apply a migration (**never `db push`**) |
-| `pnpm --filter database prisma migrate status` | Check migration sync |
-| `pnpm --filter database prisma migrate deploy` | Apply pending migrations (staging/production) |
+| `pnpm --filter @mindflow/database prisma:validate` | Validate `schema.prisma` |
+| `pnpm --filter @mindflow/database prisma:generate` | Regenerate the Prisma client |
+| `pnpm --filter @mindflow/database prisma migrate dev --name <name>` | Create + apply a migration (**never `db push`**) |
+| `pnpm --filter @mindflow/database prisma migrate status` | Check migration sync |
+| `pnpm --filter @mindflow/database prisma migrate deploy` | Apply pending migrations (staging/production) |
 
 ### 13.4 The standard verification gate (run in order before commit)
 
 ```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+pnpm verify        # lint → format check → typecheck → test → build
 # plus, when schema touched:
-pnpm --filter database prisma:validate && pnpm --filter database prisma migrate status
+pnpm --filter @mindflow/database prisma:validate && pnpm --filter @mindflow/database prisma migrate status
+# plus, when docs/links changed:
+pnpm docs:check
 ```
 
 ---
@@ -656,6 +656,13 @@ Files consumed by `/research`. See `context/research/README.md` for the format.
 
 Project-scoped agent/command/skill behavior is configured in `.opencode/opencode.jsonc`.
 
+### 14.4 The Codex/ChatGPT mirror (`.codex/`)
+
+The same playbooks are mirrored under `.codex/` so they work when driving the repository from
+Codex/ChatGPT as well as OpenCode. Skills carry a `SKILL.md`; agents and commands mirror their
+OpenCode counterparts. Keep the two in sync when you change a playbook — they are the same content for
+different harnesses.
+
 ---
 
 ## 15. Context Management and AI-Assisted Development
@@ -666,14 +673,20 @@ Give the AI the right context at the right time — not the whole repository in 
 
 | Layer | Contents | When to load |
 |---|---|---|
-| Always-on | `AGENTS.md` + `context/*` | Every task |
+| Always-on | `AGENTS.md` (the entry point and authority map) | Every task |
+| Collaboration posture | `context/ai-interaction.md` | When unsure whether to ask or proceed |
 | Product context | `docs/product/`, relevant `docs/prds/*` | Start of a feature |
 | Slice context | `docs/prds/prd-NN-slices/*` for the module | Before/while building a module slice (§5.3) |
 | Architecture context | `docs/architecture/*` + relevant ADRs | When touching structure/infra |
+| Standards | `context/coding-standards.md` | Before writing/editing code |
+| Task playbook | `.opencode/skills/*` (or `.codex/skills/*`) | When the task matches one (jobs, RAG, PRD authoring, …) |
 | Feature context | `context/current-feature.md` | Every feature task |
 | State/history | `current-feature.md` History | Before changing existing behavior |
 | Code context | Relevant source files, tests, migrations | Before implementation |
 | External reference | Official docs for the exact library/version | For unfamiliar/version-sensitive APIs |
+
+Only `AGENTS.md` loads automatically. Everything else is pulled in on demand, so a small task does not
+pay for the whole workflow. See `AGENTS.md` §2 (read order) and §3 (authority map).
 
 **Priority order:** user instruction > product docs > codebase patterns > general knowledge. When they
 conflict, fix the lower layer (e.g. update the spec) rather than silently deviating.
@@ -782,14 +795,21 @@ returns to `# Current Feature`.
 
 ### 18.2 Append to History
 
-Add a dated entry at the **end** of the History section (append-only — never replace previous entries):
+History is **append-only** — never replace previous entries. Match the entry to the size of the change:
 
-- Date and feature name.
-- Branch and merge reference (commit hash when available).
-- What shipped — the meaningful changes and files.
-- Verification results (lint/typecheck/test/build; browser round-trip).
-- Deviations from the spec and their reasons.
-- Known limitations or deferred work.
+- **Routine change** (small fix, tweak, single slice of an established pattern): one line —
+  `- YYYY-MM-DD · <branch> · <what shipped> · verify: pass`. That is enough.
+- **Milestone** (a module or slice lands, a decision changes, the technical baseline moves): a full
+  dated entry with:
+  - Date and feature name.
+  - Branch and merge reference (commit hash when available).
+  - What shipped — the meaningful changes and files.
+  - Verification results (`pnpm verify` outcome; browser round-trip where UI was involved).
+  - Deviations from the spec and their reasons.
+  - Known limitations or deferred work.
+
+Do not pad every commit into a milestone narrative — the git log is the fine-grained record; History
+records the milestones and the reasoning worth preserving.
 
 ### 18.3 Update related records
 
@@ -820,7 +840,7 @@ At the end of a task, report:
 | Requirement defined | `docs/prds/[module].md` + `context/current-feature.md` |
 | Work started | Short-lived `feature/*` or `fix/*` branch |
 | Implementation changed | Focused source changes + colocated tests |
-| Verification completed | `lint + typecheck + test + build` clean, browser round-trip noted |
+| Verification completed | `pnpm verify` clean, browser round-trip noted |
 | Feature merged | Merge commit (`--no-ff`) on `main` |
 | Feature closed | Dated History entry in `context/current-feature.md` |
 | Follow-up discovered | Note in History or a new spec |
