@@ -20,3 +20,6 @@
 
 # Lockfiles: keep them out of language-stat diffs.
 pnpm-lock.yaml -diff linguist-generated
+
+# Preserve the bytes and checksum of the already applied S01 migration.
+packages/database/prisma/migrations/20261219000000_auth_foundation/migration.sql -text whitespace=cr-at-eol,-blank-at-eof

@@ -2,7 +2,7 @@
 
 **Baseline** Main at `d8351e0` (PR 21). Web, API, worker, validation, observability and CI scaffolding exist. The earlier database bootstrap was reverted. No product slice remains implemented.
 
-**Active slice** None. PRD-01 scope approved on 2026-12-19; module plan reconciled. Next, use `$plan-slice` on [S01 — Database foundation](prds/01-authentication/slices/S01-database.md) against current main. Slice approval and implementation are pending.
+**Active slice** [S01 — Database foundation](prds/01-authentication/slices/S01-database.md) on `codex/s01-database-foundation`, based on `ed3472c`, is in review in [draft PR #24](https://github.com/Aum-06/MindFLow/pull/24). PostgreSQL and Neon development migration and integration tests, a live readiness outage check, independent reviews and `pnpm verify` passed. Neon production exists but is not migrated. CI and PR review are pending.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |

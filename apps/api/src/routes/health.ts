@@ -1,19 +1,30 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 
-export const healthRouter = Router();
-
-/**
- * Liveness: is the process running? (architecture §26.1)
- * Readiness and dependency checks are added when those dependencies exist.
- */
-healthRouter.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
-
-/**
- * Readiness: can the process serve its intended workload?
- * Currently has no external dependencies; extend when the database/queue are wired in.
- */
-healthRouter.get("/ready", (_req, res) => {
-  res.json({ status: "ready", dependencies: {} });
-});
+export function createHealthRouter(checkDatabase: () => Promise<void>): Router {
+  const router = Router();
+  const readinessLimiter = rateLimit({
+    windowMs: 60_000,
+    limit: 120,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+  });
+  let probe: Promise<void> | undefined;
+  router.get("/health", (_req, res) => {
+    res.json({ status: "ok" });
+  });
+  router.get("/ready", readinessLimiter, async (_req, res) => {
+    try {
+      probe ??= Promise.resolve()
+        .then(checkDatabase)
+        .finally(() => {
+          probe = undefined;
+        });
+      await probe;
+      res.json({ status: "ready", dependencies: { database: "up" } });
+    } catch {
+      res.status(503).json({ status: "not_ready", dependencies: { database: "down" } });
+    }
+  });
+  return router;
+}
