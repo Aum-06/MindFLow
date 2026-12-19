@@ -5,8 +5,8 @@ import { createApp } from "./app.js";
 
 const silentLogger = createSilentLogger();
 
-function buildApp() {
-  return createApp({ logger: silentLogger, corsOrigins: ["http://localhost:5173"] });
+function buildApp(checkDatabase: () => Promise<void> = async () => {}) {
+  return createApp({ logger: silentLogger, corsOrigins: ["http://localhost:5173"], checkDatabase });
 }
 
 describe("health endpoints", () => {
@@ -21,6 +21,26 @@ describe("health endpoints", () => {
     const res = await request(buildApp()).get("/ready");
     expect(res.status).toBe(200);
     expect(res.body.status).toBe("ready");
+  });
+
+  it("reports database failure without exposing details and keeps liveness independent", async () => {
+    const app = buildApp(async () => {
+      throw new Error("secret connection detail");
+    });
+    const res = await request(app).get("/ready");
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ status: "not_ready", dependencies: { database: "down" } });
+    expect(JSON.stringify(res.body)).not.toContain("secret");
+    expect((await request(app).get("/health")).status).toBe(200);
+  });
+
+  it("keeps readiness and application rate limits separate", async () => {
+    const app = buildApp();
+    for (let count = 0; count < 120; count++) {
+      expect((await request(app).get("/ready")).status).toBe(200);
+    }
+    expect((await request(app).get("/ready")).status).toBe(429);
+    expect((await request(app).get("/does-not-exist")).status).toBe(404);
   });
 });
 

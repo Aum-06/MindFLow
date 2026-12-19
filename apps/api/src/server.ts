@@ -1,21 +1,34 @@
 import { createLogger } from "@mindflow/observability";
+import { createDatabase } from "@mindflow/database";
 import { createApp } from "./app.js";
-import { env } from "./config/env.js";
+import { loadEnv } from "./config/env.js";
+
+const env = loadEnv();
+const database = createDatabase(env.DATABASE_URL);
 
 const logger = createLogger({
   service: "api",
   environment: env.NODE_ENV,
 });
 
-const app = createApp({ logger, corsOrigins: env.CORS_ORIGINS });
+const app = createApp({
+  logger,
+  corsOrigins: env.CORS_ORIGINS,
+  checkDatabase: async () => {
+    await database.$queryRaw`SELECT 1`;
+  },
+});
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "api listening");
 });
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+let shuttingDown = false;
 
 function shutdown(signal: string): void {
+  if (shuttingDown) return;
+  shuttingDown = true;
   logger.info({ signal }, "shutting down");
 
   const forceExit = setTimeout(() => {
@@ -24,13 +37,18 @@ function shutdown(signal: string): void {
   }, SHUTDOWN_TIMEOUT_MS);
   forceExit.unref();
 
-  server.close((err) => {
+  server.close(async (err) => {
     if (err) {
       logger.error({ err }, "error during shutdown");
+    }
+    try {
+      await database.$disconnect();
+      logger.info("shutdown complete");
+      process.exit(err ? 1 : 0);
+    } catch {
+      logger.error("database disconnect failed");
       process.exit(1);
     }
-    logger.info("shutdown complete");
-    process.exit(0);
   });
 }
 

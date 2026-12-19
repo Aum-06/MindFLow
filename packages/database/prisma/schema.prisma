@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  active
+  suspended
+  deletion_requested
+}
+
+enum OAuthProvider {
+  google
+  github
+}
+
+model User {
+  id                  String   @id @default(uuid()) @db.Uuid
+  email               String
+  emailNormalized     String   @unique @default(dbgenerated())
+  emailVerifiedAt     DateTime? @db.Timestamptz(3)
+  passwordHash        String?
+  displayName         String?
+  status              UserStatus @default(active)
+  deletionRequestedAt DateTime? @db.Timestamptz(3)
+  createdAt           DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @db.Timestamptz(3)
+  providerAccounts    ProviderAccount[]
+  sessions            Session[]
+  verificationTokens  EmailVerificationToken[]
+  resetTokens         PasswordResetToken[]
+}
+
+model ProviderAccount {
+  id             String @id @default(uuid()) @db.Uuid
+  userId         String @db.Uuid
+  user           User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  provider       OAuthProvider
+  providerUserId String
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  @@unique([provider, providerUserId])
+  @@index([userId])
+}
+
+model Session {
+  id                String @id @default(uuid()) @db.Uuid
+  userId            String @db.Uuid
+  user              User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  credentialVersion Int @default(1)
+  lastActivityAt    DateTime @db.Timestamptz(3)
+  expiresAt         DateTime @db.Timestamptz(3)
+  revokedAt         DateTime? @db.Timestamptz(3)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  refreshTokens     RefreshToken[]
+  @@index([userId])
+}
+
+model RefreshToken {
+  id                String @id @default(uuid()) @db.Uuid
+  sessionId         String @db.Uuid
+  session           Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  tokenHash         String @unique
+  credentialVersion Int
+  rotatedAt         DateTime? @db.Timestamptz(3)
+  @@index([sessionId])
+}
+
+model EmailVerificationToken {
+  id         String @id @default(uuid()) @db.Uuid
+  userId     String @db.Uuid
+  user       User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tokenHash  String @unique
+  expiresAt  DateTime @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id         String @id @default(uuid()) @db.Uuid
+  userId     String @db.Uuid
+  user       User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tokenHash  String @unique
+  expiresAt  DateTime @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  @@index([userId])
+}
