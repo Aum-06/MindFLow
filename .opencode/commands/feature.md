@@ -6,6 +6,9 @@ You are running a MindFlow AI **feature-lifecycle** action. The process is `WORK
 §5.3 slices, §7 gate, §8.4 approval, §18 closeout); the active task lives in `context/current-feature.md`.
 **Read both before acting.** Also load the `mindflow-conventions` skill on `start`.
 
+The lifecycle is six steps: **Specify → Branch → Implement → Verify → Review → Close out**. **Verify** runs
+`pnpm verify` (lint → format → typecheck → test → build).
+
 Requested action: **$1**
 Additional input: **$ARGUMENTS**
 

@@ -27,8 +27,13 @@ A red check on GitHub almost always maps to exactly one of these three.
 Runs the standard verification gate (`WORKFLOW.md` §7) on a clean Ubuntu runner:
 
 ```
-pnpm install --frozen-lockfile → lint → format:check → typecheck → test → test:coverage → build
+pnpm install --frozen-lockfile → pnpm verify (lint → format:check → typecheck → test → build)
+  → docs:check → test:coverage
 ```
+
+`pnpm verify` is the **single entry point** for the code gate — run the same command locally. `docs:check`
+validates documentation consistency (link resolution, ADR index sync, stale archived-path references,
+requirement-ID uniqueness); see `scripts/docs-check.mjs`.
 
 **Reading a failure:**
 

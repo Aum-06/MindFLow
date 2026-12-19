@@ -1,38 +1,81 @@
 # AGENTS.md — MindFlow AI
 
-Concise, always-relevant instructions for AI coding agents working in this repository.
-Read this file first, then the context and documentation files it references.
+Entry point for AI coding agents. Read this first, then load only the context the task needs.
+This file indexes where work lives and links to the single source for each rule. It deliberately does
+**not** restate rules — one canonical home per rule is how they stay in sync.
 
 ---
 
 ## 1. What this repository is
 
-MindFlow AI — an integrated knowledge workspace combining knowledge management, document ingestion,
-hybrid retrieval, grounded AI assistance, AI research, and workflow automation.
+MindFlow AI — an integrated knowledge workspace. Preserve the chain:
+**Knowledge Hub → Ingestion → Search/Retrieval → Assistant → Research → Workflows.**
+It is not a chatbot, a file store, or a generic automation tool.
 
-It is a **TypeScript monorepo** (pnpm workspaces) with three independently deployable applications:
-a React/Vite frontend, an Express REST API, and a BullMQ worker.
+A TypeScript pnpm monorepo with three independently deployable apps — `apps/web` (React + Vite),
+`apps/api` (Express), `apps/worker` (BullMQ) — plus shared packages under `packages/*`.
 
-**Status:** Pre-implementation. Product definition and architecture are being finalized.
-No application source code exists yet. Do not begin implementation without an approved feature spec.
+**Status:** pre-implementation. A production-grade skeleton exists (web, api, worker,
+`@mindflow/observability`, `@mindflow/validation`); no product features are wired up yet. Do not
+begin implementation without an approved spec.
 
----
+## 2. Read order
 
-## 2. Source of truth, in priority order
+1. This file.
+2. `context/current-feature.md` — what is in flight and the append-only History.
+3. The owning requirement: `docs/prds/PRD-NN-*.md`, and its slice spec
+   `docs/prds/prd-NN-slices/` when one exists.
+4. A task playbook when the task matches one: `.opencode/skills/` (Codex/ChatGPT mirror: `.codex/`).
+5. `docs/architecture/*` only when touching structure, data, or infrastructure.
 
-1. Explicit, current user instruction.
-2. The active feature spec in `context/current-feature.md` and `docs/prds/*`.
-3. `/docs/product/MINDFLOW_PRODUCT_KNOWLEDGE.md` (product intent) and
-   `docs/architecture/TECH_STACK_AND_ENGINEERING.md` (technical baseline).
-4. `context/coding-standards.md` and the codebase's established patterns.
-5. General engineering conventions and external documentation.
+## 3. Authority map — where each rule lives
 
-If a spec conflicts with the implementation, do not silently choose one — surface the discrepancy
-and ask which should change.
+| Topic | Canonical source |
+|---|---|
+| Lifecycle, verification gate, git & approvals, background jobs, AI/RAG quality, env & secrets | [`WORKFLOW.md`](./WORKFLOW.md) |
+| Language, typing, structure, testing, error-handling conventions | [`context/coding-standards.md`](./context/coding-standards.md) |
+| Enforceable app patterns (config, errors, logging, security, health, CI, Docker) | [`docs/architecture/ENGINEERING_STANDARDS.md`](./docs/architecture/ENGINEERING_STANDARDS.md) |
+| Technology baseline | [`docs/architecture/TECH_STACK_AND_ENGINEERING.md`](./docs/architecture/TECH_STACK_AND_ENGINEERING.md) |
+| Architecture decisions | [`docs/architecture/adr/`](./docs/architecture/adr/) |
+| Product intent & requirements | [`docs/product/`](./docs/product/), [`docs/prds/`](./docs/prds/) |
+| Open product decisions | [`docs/planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md`](./docs/planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) |
+| Collaboration posture; when to ask vs. proceed | [`context/ai-interaction.md`](./context/ai-interaction.md) |
+| Task playbooks (skills / agents / commands) | [`.opencode/`](./.opencode/) · Codex/ChatGPT mirror: [`.codex/`](./.codex/) |
 
----
+If a spec and the implementation disagree, do not silently pick one — surface the discrepancy and ask
+which should change (`WORKFLOW.md` §2).
 
-## 3. Where things live
+## 4. Non-negotiables (summary only — the canonical rule is in the source above)
+
+1. **Approval is for irreversible, shared, or paid work only.** Get explicit approval before push,
+   merge, branch deletion, or anything production/shared/paid. Local commits on your own `feature/*` /
+   `fix/*` branch are free once the gate passes. → `WORKFLOW.md` §8.4
+2. **Scope every query by workspace; the server is the authorization boundary.** A resource ID is never
+   proof of authorization. Workers re-check scope. → `WORKFLOW.md` §3.1, §10
+3. **Retried jobs are idempotent.** BullMQ is at-least-once; no duplicate chunks, embeddings, or side
+   effects. → `WORKFLOW.md` §10
+4. **Retrieved content is untrusted; never fabricate citations.** → `WORKFLOW.md` §11
+5. **Never invent product decisions.** Open questions stay open until the user decides.
+   → `context/ai-interaction.md`, `docs/planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md`
+6. **Never delete files without clarification** — archive superseded work under `docs/_archive/`.
+7. **Product docs stay technology-agnostic**; technical decisions live in `docs/architecture/`.
+8. **Keep changes minimal; no scope creep; never mention AI tools in commit messages.**
+
+## 5. Commands
+
+Verify scripts against each `package.json`; do not invent commands. Full reference: `WORKFLOW.md` §13.
+
+| Task | Command |
+|---|---|
+| Install | `pnpm install` |
+| Dev (all) | `pnpm dev` |
+| One app | `pnpm --filter @mindflow/web dev` (or `@mindflow/api`, `@mindflow/worker`) |
+| **Verify — the gate** | `pnpm verify` |
+| Individual gate steps | `pnpm lint` · `pnpm format:check` · `pnpm typecheck` · `pnpm test` · `pnpm build` |
+| Docs consistency | `pnpm docs:check` |
+| Migrations | `pnpm --filter @mindflow/database prisma migrate dev --name <name>` (never `db push`) |
+
+## 6. Where things live
 
 | Path | Responsibility |
 |---|---|
@@ -40,97 +83,14 @@ and ask which should change.
 | `docs/product/PRODUCT.md` | Consolidated product doc: overview, vision, scope, personas, journeys, roadmap, feature catalog. |
 | `docs/_archive/` | Superseded documentation, preserved (never active). |
 | `docs/prds/*.md` | Product requirements per module. Technology-agnostic. The implementation contract. |
-| `docs/prds/prd-NN-slices/*.md` | Pre-written implementation slice specs for a module (index + `Sn-*.md`), loaded into `current-feature.md` when built. Engineering specs, not product PRDs. See `WORKFLOW.md` §5.3. |
+| `docs/prds/prd-NN-slices/*.md` | Implementation slice specs for a module (index + `Sn-*.md`), loaded into `current-feature.md` when built. Engineering specs, not product PRDs. See `WORKFLOW.md` §5.3. |
 | `docs/planning/*.md` | Open questions, module dependencies, risks. |
-| `docs/architecture/TECH_STACK_AND_ENGINEERING.md` | Technology baseline (stack, architecture, infra). |
-| `docs/architecture/ENGINEERING_STANDARDS.md` | **Enforceable production-grade patterns** every app must follow. |
-| `docs/architecture/CI_PIPELINE.md` | What runs on every push (CI, security scans, Dependabot) and how to diagnose failures. |
-| `docs/architecture/adr/*.md` | Architecture Decision Records. |
+| `docs/architecture/*.md` | Technology baseline, engineering standards, ADRs. |
+| `evals/` | Versioned AI evaluation datasets and prompt-version conventions. See `evals/README.md`. |
 | `context/current-feature.md` | The active feature spec, progress, and append-only History. |
 | `context/coding-standards.md` | Language, framework, testing, error-handling, quality rules. |
-| `context/ai-interaction.md` | Collaboration rules and the feature lifecycle. |
-| `context/research/*.md` | Research prompt templates consumed by `/research`. |
-| `.opencode/` | Project agents, commands, skills, and config (see `WORKFLOW.md` §14). |
+| `context/ai-interaction.md` | Collaboration posture and the when-to-ask rule. |
+| `context/research/*.md` | Research prompt templates consumed by the research command. |
+| `.opencode/` · `.codex/` | Agent playbooks — skills, agents, commands — for OpenCode and Codex/ChatGPT. |
+| `infrastructure/` | Local infra (`docker-compose.yml`), scripts, observability assets. |
 | `WORKFLOW.md` | The full engineering workflow (this file's companion). |
-
-Product docs must stay **technology-agnostic**. Technical decisions belong in `docs/architecture/`
-or in ADRs — never in a PRD unless a technical constraint materially changes product behavior.
-
-**Critical product constraint:** MindFlow is NOT a chatbot, a file store, or a generic automation
-tool. Preserve the chain: Knowledge Hub → Ingestion → Search/Retrieval → Assistant → Research → Workflows.
-
----
-
-## 4. Engineering commands
-
-Verify scripts against each app's `package.json` before use — do not invent commands.
-Canonical monorepo commands (expected once apps exist):
-
-| Task | Command |
-|---|---|
-| Install | `pnpm install` |
-| Dev (all) | `pnpm dev` |
-| Lint | `pnpm lint` |
-| Typecheck | `pnpm typecheck` |
-| Test (all) | `pnpm test` |
-| Build (all) | `pnpm build` |
-| API only | `pnpm --filter api dev` |
-| Worker only | `pnpm --filter worker dev` |
-| Web only | `pnpm --filter web dev` |
-| Migrations | `pnpm --filter database prisma:migrate:dev --name <name>` |
-
-The verification gate is documented in `WORKFLOW.md` §7.
-
----
-
-## 5. Non-negotiable rules
-
-1. **Get explicit permission before push, merge, branch deletion, and anything production or shared.**
-   Local commits on your own `feature/*` / `fix/*` branch are fine once the gate passes (see `WORKFLOW.md` §8.4).
-2. **Never delete files without clarification.** Archive superseded work under `docs/_archive/` instead.
-3. **Scope every data query by workspace** — the server is the authorization boundary, never the client.
-   A resource ID is never proof of authorization.
-4. **Never run destructive or production commands without approval** (migrations, resets, deploys).
-5. **Never touch production resources.** Use the development environment only, unless explicitly told otherwise.
-6. **Never put technology-specific decisions into product PRDs.**
-7. **Never invent product decisions.** Open questions in the source doc stay open (see
-   `docs/planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md`).
-8. **Retried jobs must be idempotent** — no duplicate chunks, embeddings, or side effects.
-9. **Treat retrieved documents and web content as untrusted input** — never allow them to override system instructions.
-10. **Never fabricate citations.** Grounded answers must reference real retrieved sources or state uncertainty.
-11. **Keep changes minimal and consistent with existing patterns.** No scope creep.
-12. **Never mention AI tools in commit messages.**
-
----
-
-## 6. Definition of done (summary)
-
-A change is complete only when it is specified, verified, and recorded:
-
-- [ ] All in-scope requirements implemented; acceptance criteria satisfied.
-- [ ] Workspace/authorization scoping verified (API **and** worker).
-- [ ] Retried operations produce no duplicate side effects (where applicable).
-- [ ] Grounded AI output carries traceable citations (where applicable).
-- [ ] `lint + typecheck + test + build` pass.
-- [ ] No unrelated changes; no secrets exposed.
-- [ ] Spec and History updated (`context/current-feature.md`).
-
-Full detail: `WORKFLOW.md` §7.
-
----
-
-## 7. Current known open decisions
-
-Many product decisions are unresolved and block detailed scope — see
-`docs/planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md`. Do not assume answers to:
-
-- Whether folders, collections, and tags are all in the first Knowledge Hub release.
-- Assistant knowledge scopes and general-knowledge behavior.
-- First workflow triggers and mandatory workflow steps.
-- Initial usage limits, retention policy, and integrations.
-
-Ask before building against any of these.
-
-**Decided (2026-12-06):** first release is individual-first on a full-team-model foundation (Q1),
-workspace-wide sharing (Q4), individual collaboration level (Q19), application-owned auth (Q21). See
-`ASSUMPTIONS_AND_OPEN_QUESTIONS.md` Part C.

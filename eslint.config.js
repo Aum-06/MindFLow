@@ -25,4 +25,11 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Repository tooling scripts run on Node and are plain ESM (no TS).
+    files: ["scripts/**/*.mjs", "scripts/**/*.js"],
+    languageOptions: {
+      globals: { ...globals.node },
+    },
+  },
 );

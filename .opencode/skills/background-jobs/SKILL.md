@@ -5,45 +5,31 @@ description: Use when writing or reviewing MindFlow background work — BullMQ p
 
 # MindFlow AI — Background Jobs and Idempotency
 
-MindFlow runs long operations asynchronously (ingestion, embedding, research, workflows). Async work is
-where MVPs break. Follow these rules.
+The canonical rule is **`WORKFLOW.md` §10**. Read it. This skill is the quick checklist, not a second
+copy of the standard.
 
-## 1. Assume at-least-once
+## Assume at-least-once
 
-BullMQ can re-run a job after a worker crash. Processors **must be idempotent** — never assume exactly-once.
+BullMQ can re-run a job after a worker crash. Processors **must be idempotent**.
 
-## 2. Core rules
+## Checklist per processor
 
-- Use **stable job IDs** (e.g. `ingest:<documentId>:<version>`) to prevent duplicate enqueues.
-- **Validate job payloads with Zod** inside the worker; never trust the payload.
-- **Re-check workspace and resource scope inside the worker** — the enqueue-time check is not enough.
-- Bound retries with exponential backoff; classify **retryable** vs **non-retryable**. Never retry
-  authorization failures or permanently malformed data.
-- Every stage: explicit status, error classification, timeout, correlation ID, structured logs.
-- Set concurrency limits per queue; respect provider rate limits.
+- [ ] **Stable job id** (e.g. `ingest:<documentId>:<version>`) to prevent duplicate enqueues.
+- [ ] **Zod-validate the payload** inside the worker; never trust it.
+- [ ] **Re-check workspace and resource scope** in the worker — the enqueue-time check is not enough.
+- [ ] **Bounded retries** with exponential backoff; classify retryable vs. non-retryable. Never retry
+      authorization failures or permanently malformed data.
+- [ ] Explicit **status**, error classification, **timeout**, correlation id, structured logs.
+- [ ] **Concurrency limit** per queue; respect provider rate limits.
 
-## 3. Ingestion idempotency (the critical case)
-
-Repeated retries must not create duplicate chunks or embeddings:
+## Ingestion idempotency (the critical case)
 
 - Chunks keyed by `(documentId, version, chunkIndex)` with a unique constraint.
 - Embeddings keyed by `(chunkId, modelId)` — **upsert**, never blind insert.
 - The document moves through an explicit state machine; a completed stage is not repeated.
 - Reprocessing clears/supersedes prior derived rows in the same transaction as the new write.
 
-## 4. Queues (initial candidates)
+## Testing
 
-`document-ingestion`, `document-reprocessing`, `document-deletion`, `embedding-generation`,
-`research-execution`, `workflow-execution`, `notifications`.
-
-## 5. Testing
-
-Test each processor for: successful processing, retry behavior, **duplicate delivery**, idempotency,
-timeout behavior, and permanent failure handling. A duplicate run must yield the same result.
-
-## 6. Observability
-
-Track waiting/active/completed/failed/stalled jobs, retry counts, waiting time, processing duration,
-worker concurrency, and failure reasons. Surface queue health on protected operational dashboards.
-
-See `WORKFLOW.md` §10 for the full standard.
+Each processor: successful processing, retry behavior, **duplicate delivery**, idempotency, timeout
+behavior, and permanent failure handling. A duplicate run must yield the same result.

@@ -747,15 +747,9 @@ gateway, service mesh, event sourcing, CQRS as default, a knowledge-graph databa
 
 # 30. Architecture Decision Records
 
-Create an ADR for each significant decision. Suggested: ADR-001 Modular Monolith; ADR-002 TypeScript
-Monorepo; ADR-003 React + Vite Frontend; ADR-004 Express API + Separate Worker; ADR-005 Neon PostgreSQL;
-ADR-006 Prisma + pgvector; ADR-007 BullMQ + Redis; ADR-008 Cloudflare R2; **ADR-010 Application-Owned
-Authentication (supersedes the earlier Clerk plan; Q21)**; ADR-011 Vercel AI SDK; ADR-012 LangGraph for
-Research; ADR-013 Langfuse; ADR-014 OpenTelemetry; ADR-015 Sentry; ADR-016 Pino; ADR-017 Grafana Strategy;
-ADR-018 Deployment Architecture; ADR-019 AI Data Privacy and Retention.
-
-> Note: this suggested list is illustrative and its numbering may differ from the authoritative index in
-> [`README.md`](./README.md); recorded ADRs and that index take precedence.
+Create an ADR for each significant decision. The **authoritative list and numbering live in the ADR index**
+([`adr/`](./adr/) and [`README.md`](./README.md)) — do not keep a second copy of the list here, because
+the two drift. Numbers are assigned when a decision is actually made; unrecorded numbers stay planned.
 
 Each ADR documents Context, Problem, Options, Decision, Trade-offs, Consequences, Revisit conditions.
 

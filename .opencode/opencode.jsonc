@@ -3,13 +3,11 @@
   // Docs: https://opencode.ai/docs/config
   "$schema": "https://opencode.ai/config.json",
 
-  // Keep the documentation and planning docs as standing instructions.
-  "instructions": [
-    "AGENTS.md",
-    "WORKFLOW.md",
-    "context/coding-standards.md",
-    "context/ai-interaction.md",
-  ],
+  // Always-on context is the entry point only. Everything else (WORKFLOW.md, coding standards,
+  // collaboration posture) is loaded on demand via the skills/commands that already reference it —
+  // this keeps standing context small so a task is not paying for the whole workflow.
+  // See AGENTS.md 2 (read order) and WORKFLOW.md 15.1 (context layers).
+  "instructions": ["AGENTS.md"],
 
   // MCP servers for this project. Config changes apply live — no restart needed.
   // Run `/mcps` in OpenCode to view status, connect, or sign in (OAuth servers).
@@ -63,9 +61,25 @@
 
       // --- Playwright (browser automation / E2E checks) --------------------
       // Local server launched over stdio.
+      //
+      // Runs the pinned devDependency from the repo (node_modules) instead of
+      // `npx @playwright/mcp@latest`. Rationale: `npx` resolves the dist-tag
+      // against the npm registry on every launch, so startup depended on
+      // network reachability and could exceed the MCP startup timeout
+      // ("Request timed out"). The local pinned copy starts in ~1s offline.
+      //
+      // The package is pinned in package.json devDependencies; upgrade it
+      // deliberately (pnpm add -D -w @playwright/mcp@<version>) rather than
+      // tracking "latest" at launch time.
       "playwright": {
         "type": "local",
-        "command": ["npx", "@playwright/mcp@latest"],
+        "command": ["node", "node_modules/@playwright/mcp/cli.js"],
+        // The package predates the 2026-07-28 MCP revision; skip the
+        // server/discover probe so startup does not spawn an extra process.
+        "protocol": "legacy",
+        "timeout": {
+          "startup": 30000,
+        },
       },
 
       // --- Examples: uncomment and adapt as needed ---------------------------
