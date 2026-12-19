@@ -26,7 +26,7 @@ behavior instead of infrastructure, and lets the migration be reviewed on its ow
 ## 3. Constraints and decisions honored
 
 - Package manager: pnpm workspaces (`packages/*` already globbed in `pnpm-workspace.yaml`).
-- Database: Neon PostgreSQL; local dev uses the `pgvector/pgvector:pg16` service in `docker-compose.yml`.
+- Database: Neon PostgreSQL via **branches** (a dev branch for local development, a separate production branch); the `pgvector/pgvector:pg16` service in `docker-compose.yml` remains an offline alternative.
 - ORM: Prisma with **versioned migrations** — `prisma migrate dev`, **never `prisma db push`**
   (`WORKFLOW.md` §9.1).
 - Package name: `@mindflow/database` (consumed via `workspace:*`).

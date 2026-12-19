@@ -252,3 +252,29 @@ global verification gate — it links only when the existing account proves inbo
 (3) the **same-site production-domain constraint** for the refresh cookie is recorded as a build-time
 requirement (S2 slice); (4) **password reset is unusable until a sending domain exists** — noted as a
 launch limitation. Details in `docs/prds/prd-01-slices/` (S1/S2/S5).
+
+---
+
+**Amendments (2026-12-19, from-scratch decision review).** PRD-01 was re-grilled decision by decision with
+the product owner. The pass **confirms** the 2026-12-09/13 design and records several defaults explicitly:
+
+- Auth remains **application-owned** (AUTH-020). Sign-in is **email + password with Google and GitHub from
+  the first release** (AUTH-023).
+- Sessions remain **short-lived access credential + rotating refresh credential** with a **15 s grace
+  window** and reuse detection (AUTH-022). The access token is held in memory; the refresh credential is an
+  HttpOnly cookie scoped to the auth routes; session state lives in **Postgres**.
+- Passwords remain **argon2id** (memory cost **64 MiB**, bounded by the login rate limit); minimum password
+  length is **12**.
+- The OAuth link rule remains **prove-inbox-control** (AUTH-024): link only to an account with a verified
+  email or an OAuth-only account; never auto-link an unverified password account.
+- Email verification machinery (AUTH-003/025) and password reset (AUTH-021) are **built in the first
+  release**. Verification is gated behind `AUTH_REQUIRE_EMAIL_VERIFICATION` (default off); reset is testable
+  via the development `log` transport. The documented launch limitation stands (pre-domain, neither works for
+  real users).
+- Lifecycle: the **deletion request** is in scope (AUTH-013/014); **Suspended** (AUTH-026) is modeled in the
+  schema but its admin surface is deferred.
+- Onboarding: PRD-01 owns only the **auth-side handoff** (AUTH-015).
+- **Build order (core-first):** data layer → credentials/sessions → account/profile → onboarding/UI, then
+  email flows and OAuth. The auth **UI is prototyped and reviewed before implementation.**
+- **Database:** development and production use **Neon branches** (a dev branch for local development, a
+  separate production branch). The local `docker-compose` Postgres service remains an offline alternative.

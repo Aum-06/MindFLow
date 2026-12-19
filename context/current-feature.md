@@ -171,3 +171,41 @@ _When a feature is selected, load its spec here and reference the relevant PRD r
   one home each now).
 - **Known limitations:** The eleven unbuilt PRDs and the long tech-stack sections were left at full depth
   (JIT-thinning of PRDs is a separate, opinionated pass). The `.codex/` skills are wrapper entry points.
+
+### 2026-12-19 — PRD condensation (just-in-time) + PRD-01 redesign opened
+
+- **Branch:** local work on `main` (docs only; no code, no branch yet).
+- **What shipped:** Condensed the eleven unbuilt PRDs (02–12) to one page each and archived the originals.
+  - **Why:** documentation volume was outpacing code. Per the just-in-time rule (`WORKFLOW.md` §5.3),
+    unbuilt PRDs should stay short and be fleshed out when their turn comes.
+  - **How:** each condensed PRD keeps its stable requirement IDs verbatim plus a Scope, MVP boundary,
+    open questions, and dependencies. Full prior text copied to `docs/_archive/prds/` (never deleted).
+    `docs/_archive/README.md` updated. PRD-01 left full — it is under active redesign.
+  - **Modules flagged deferred** in the condensed set: PRD-08 (Workflows), PRD-10 (Integrations),
+    PRD-11 (Security/Governance as a dedicated module — its enforcement is not deferred), PRD-12
+    (Notifications). The current build set is PRD 01–07 and 09.
+- **Redesign opened:** began a from-scratch grilling of PRD-01 (all decisions re-open, including Q21).
+  Decisions are being put to the product owner via selectable options with pros/cons and recommendations.
+  No PRD-01 text changed yet; the rewrite is applied once decisions are confirmed.
+- **Verification:** `pnpm docs:check` passed (72 markdown files); `prettier --check` clean on touched docs.
+- **Deviations:** none to product intent — this is a documentation restructure plus the start of a
+  design conversation.
+- **Known limitations:** PRD-01 still reflects the pre-redesign design until its decisions are confirmed.
+
+### 2026-12-19 — PRD-01 decision review (redesign confirmed) + build order, DB, UI gate
+
+- **Branch:** local work on `main` (docs only; no code, no branch yet).
+- **What shipped:** Re-ran the PRD-01 module grilling decision by decision with the product owner. The
+  from-scratch pass **confirmed** the 2026-12-09/13 design (application-owned auth; email+password +
+  Google/GitHub OAuth; hybrid access/refresh sessions with a 15 s grace window; argon2id; prove-inbox-
+  control linking; email verification machinery with the gate off; password reset via the dev log
+  transport; deletion request now, Suspended modeled only; auth-side onboarding handoff). New specifics:
+  - **Build order (core-first):** S1 data layer → S2 credentials/sessions → S6 account/profile → S7
+    onboarding/UI, then S3/S4 email and S5 OAuth. Slice IDs unchanged.
+  - **Database:** development and production use **Neon branches** (dev branch locally; a separate
+    production branch); `docker-compose` Postgres remains an offline alternative.
+  - **UI:** the auth UI is **prototyped and reviewed before implementation**.
+- **Verification:** `pnpm docs:check` passed; `prettier --check` clean on the touched docs.
+- **Deviations:** none to product intent — the review confirmed the existing design and fixed the build
+  order, DB target, and UI gate.
+- **Known limitations:** PRD-01 remains unimplemented; the UI prototype is the next step.

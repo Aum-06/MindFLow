@@ -71,3 +71,19 @@ device/session-management UI, MFA, passkeys, magic-link sign-in, provider unlink
 - File paths are exact and relative to the repo root.
 - "Bootstrap" = added in this slice; "existing" = already in the repo.
 - Acceptance criteria are written to be testable as-is.
+
+## Recommended build order (2026-12-19)
+
+Core-first, so every milestone is demoable before the peripheral flows land. Slice **IDs stay stable**
+(this section fixes only the order in which they are built; no renumbering).
+
+1. **S1** — data layer (Prisma schema, first migration, client, `/ready` DB check).
+2. **S2** — register · login · logout · sessions (rotation + reuse detection).
+3. **S6** — profile · settings · deletion request (Suspended modeled only).
+4. **S7** — frontend auth flow + onboarding handoff.
+5. **S3** — email verification machinery; **S4** — password reset & change.
+6. **S5** — OAuth sign-in (Google + GitHub).
+
+The auth **UI is prototyped and reviewed before implementation** (small surfaces with S2/S6; the full flow
+with S7). Development and production use **Neon branches** (dev branch locally; a separate production
+branch).
