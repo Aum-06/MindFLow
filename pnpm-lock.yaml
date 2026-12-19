@@ -17,6 +17,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
+      '@playwright/mcp':
+        specifier: 0.0.87
+        version: 0.0.87
       eslint:
         specifier: ^10.16.0
         version: 10.16.0(jiti@2.7.0)
@@ -601,6 +604,11 @@ packages:
 
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
+
+  '@playwright/mcp@0.0.87':
+    resolution: {integrity: sha512-ivU11P0el3ZO0LcZtOT/4H0bhJ6fKqQvDZqz1GvMDbUeFxHlW4f2Y6ufJuxXWqcHfNfo6ihYHhiXyjL0ZbcO+Q==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   '@remix-run/route-pattern@0.22.1':
     resolution: {integrity: sha512-czdGJWh09Lapvcqt7Vb09KlrU2PhRJ8xQaI+AItTuD9aDJ5MAgxnS38lnys6Ll+6RJEqPiaUqTwIQhVLwFvv+w==}
@@ -1913,6 +1921,16 @@ packages:
     resolution: {integrity: sha512-bk1ZMTwG/Vymx+zPoa28MhNzucFvXJWp3csrSuxuHPSMeUettaCoQ5Jvg07mtC4JGNpcfTwz41oVCnNgBK9+vA==}
     hasBin: true
 
+  playwright-core@1.66.0-alpha-2026-12-10:
+    resolution: {integrity: sha512-JnQGegGauejK4UDCnAP1R9VtT9Mh5Rwl9g9G1DSyAk9Q/s+eAu9I2H70NHFZJBc8Hrhy+LbDcjjJcCI97FqJEg==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.0-alpha-2026-12-10:
+    resolution: {integrity: sha512-J//mXAazQEU+R/cloHKRHp+a+mSvwJ8NhLu27kVqi2ZIxsZhBCyqRA6zRZanecqC3jV5BMhjAkYrRA6U6V+BtQ==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
@@ -2711,6 +2729,11 @@ snapshots:
       '@noble/hashes': 1.8.0
 
   '@pinojs/redact@0.4.0': {}
+
+  '@playwright/mcp@0.0.87':
+    dependencies:
+      playwright: 1.66.0-alpha-2026-12-10
+      playwright-core: 1.66.0-alpha-2026-12-10
 
   '@remix-run/route-pattern@0.22.1': {}
 
@@ -3984,6 +4007,12 @@ snapshots:
       safe-stable-stringify: 2.5.0
       sonic-boom: 4.2.1
       thread-stream: 4.2.1
+
+  playwright-core@1.66.0-alpha-2026-12-10: {}
+
+  playwright@1.66.0-alpha-2026-12-10:
+    dependencies:
+      playwright-core: 1.66.0-alpha-2026-12-10
 
   postcss@8.5.34:
     dependencies:

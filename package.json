@@ -9,7 +9,6 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm test:coverage && pnpm build",
     "dev": "pnpm -r --parallel --stream dev",
     "build:packages": "pnpm --filter \"./packages/*\" build",
     "build": "pnpm -r build",
@@ -19,6 +18,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "verify": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm build",
+    "docs:check": "node scripts/docs-check.mjs",
     "clean": "pnpm -r clean && rimraf \"**/dist\" \"**/*.tsbuildinfo\"",
     "prepare": "husky"
   },
@@ -26,6 +27,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/mcp": "0.0.87",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
     "husky": "^9.1.7",

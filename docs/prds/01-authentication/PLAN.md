@@ -1,6 +1,8 @@
 # Authentication delivery plan
 
-Draft from PR 10 · [Requirements](PRD.md) · [Architecture](../../architecture/OVERVIEW.md)
+Draft · [Requirements](PRD.md) · [Architecture](../../architecture/OVERVIEW.md)
+
+The [Q21 decision log](../../planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) schedules S01 → S02 → S06 → S07 first, followed by S03 → S04 → S05. Prototype and review the auth UI before implementing it.
 
 IDs below share the AUTH prefix. Dependencies describe prerequisites, not approval. One slice per reviewable change.
 
@@ -12,6 +14,6 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 | S04 | Reset and change passwords | 021, 027 | S03 | Planned | — |
 | S05 | Google and GitHub sign-in and linking | 001, 023, 024 | S02, S03 for linking | Planned | — |
 | S06 | Manage profile, settings and deletion | 008–010, 012–014, 026 | S02 | Planned | — |
-| S07 | Hand off to onboarding | 015 partial | S02–S06 | Planned | — |
+| S07 | Hand off to onboarding | 015 partial | S02, S06 | Planned | — |
 
 AUTH-011 is deferred. AUTH-015 continues through workspace creation, upload and assistant use. Review Q15 before the first real user or production deploy.

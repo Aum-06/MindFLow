@@ -1,6 +1,6 @@
 # Planning references
 
-Start with the [product knowledge](../product/MINDFLOW_PRODUCT_KNOWLEDGE.md) for module intent and release phases (§20). Its documentation-output inventory (§24.7) describes the earlier planning system. The current developer workflow lives in the [root README](../../README.md).
+Start with the [product knowledge](../product/MINDFLOW_PRODUCT_KNOWLEDGE.md) for module intent and release phases (§20). Its documentation-output inventory (§24.7) describes the earlier planning system. See the [development workflow](../../WORKFLOW.md) for current practice.
 
 | Question | Where to look |
 | --- | --- |

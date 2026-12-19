@@ -10,4 +10,4 @@ Implement one approved slice on its intended base. Keep the current handoff in p
 - For code changes run the affected tests, then `pnpm verify`. Exercise changed UI flows in the browser. Report what passed, failed, or could not run.
 - Local feature or fix branch commits are allowed after verification. Omit AI tool names from commit messages.
 
-Use the main agent for routine changes. See README.md for the workflow, on-demand skills and independent review roles.
+Use the main agent for routine changes. See [the workflow](WORKFLOW.md) for on-demand skills and independent review roles.

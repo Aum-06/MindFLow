@@ -29,20 +29,13 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint
-        run: pnpm lint
+      # Shared local and CI verification gate.
+      - name: Verify (lint · format · typecheck · test · build)
+        run: pnpm verify
 
-      - name: Format check
-        run: pnpm format:check
+      - name: Docs consistency
+        run: pnpm docs:check
 
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
-
+      # Coverage thresholds are enforced separately for the API.
       - name: Test coverage (thresholds enforced)
         run: pnpm test:coverage
-
-      - name: Build
-        run: pnpm build
