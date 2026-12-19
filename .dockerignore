@@ -6,9 +6,9 @@
 **/*.tsbuildinfo
 .git
 .github
-.opencode
+.codex
+.agents
 docs
-context
 infrastructure
 **/.env
 **/.env.*

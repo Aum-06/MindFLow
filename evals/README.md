@@ -5,8 +5,7 @@ answers with traceable citations**, "it looked fine in the demo" is not evidence
 that evidence lives, versioned with the code.
 
 This seam exists **before** the AI modules (PRD-05 Search & Retrieval, PRD-06 Assistant, PRD-07
-Research) are built, because retrofitting evaluation is expensive. See `WORKFLOW.md` §11.4 and the
-`rag-quality` playbook.
+Research) are built. See the [development workflow](../WORKFLOW.md) for review and verification.
 
 ## Layout
 

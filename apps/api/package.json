@@ -12,7 +12,6 @@
     "test:coverage": "vitest run --coverage --exclude \"**/dist/**\""
   },
   "dependencies": {
-    "@mindflow/database": "workspace:*",
     "@mindflow/observability": "workspace:*",
     "@mindflow/validation": "workspace:*",
     "cors": "^2.8.6",

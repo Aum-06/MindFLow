@@ -7,8 +7,6 @@ import { baseEnvSchema, parseEnv } from "@mindflow/validation";
  */
 const envSchema = baseEnvSchema.extend({
   PORT: z.coerce.number().int().positive().default(4000),
-  /** PostgreSQL connection string (Neon branch). Required — no silent default. */
-  DATABASE_URL: z.string().url(),
   /** Comma-separated list of allowed CORS origins. Empty = same-origin only. */
   CORS_ORIGINS: z
     .string()

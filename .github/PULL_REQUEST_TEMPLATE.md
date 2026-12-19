@@ -6,7 +6,7 @@
 **Slice / feature:**
 **Branch:**
 
-## Definition of Done (WORKFLOW.md §7.3)
+## Definition of Done
 
 - [ ] All in-scope requirements implemented; acceptance criteria satisfied.
 - [ ] Authorization and workspace scoping verified — **API and worker**.
@@ -15,7 +15,7 @@
 - [ ] Tests added or updated where the logic warrants it.
 - [ ] `pnpm verify` passes (lint + format + typecheck + test + build).
 - [ ] No unrelated changes; no secrets or sensitive data exposed.
-- [ ] Spec and History updated (`context/current-feature.md`).
+- [ ] Slice plan and progress reflect the current review state where applicable.
 
 ## Verification
 

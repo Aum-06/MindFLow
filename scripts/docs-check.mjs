@@ -5,7 +5,7 @@
 //
 // What it verifies:
 //   1. Relative Markdown links resolve to a file/directory that exists.
-//   2. The ADR index (docs/architecture/README.md) and docs/architecture/adr/ agree.
+//   2. The ADR index (docs/architecture/OVERVIEW.md) and docs/architecture/adr/ agree.
 //   3. No active doc links to a superseded/archived path outside docs/_archive/.
 //   4. Requirement IDs (e.g. AUTH-001) are unique within each PRD.
 //
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 // Directories whose Markdown is "active" (checked). docs/_archive is intentionally excluded.
-const SCAN_DIRS = ["docs", "context", ".opencode", ".codex"];
+const SCAN_DIRS = ["docs", ".agents", ".codex", "evals"];
 const SCAN_ROOT_FILES = ["AGENTS.md", "WORKFLOW.md", "README.md"];
 
 // Superseded paths that must only be referenced via their docs/_archive/ home.
@@ -67,7 +67,7 @@ function listMarkdownFiles() {
 
 // Remove fenced code blocks so example links/text inside them are ignored.
 function stripCodeFences(content) {
-  return content.replace(/```[sS]*?```/g, "");
+  return content.replace(/```[\s\S]*?```/g, "");
 }
 
 // Markdown inline link: [label](target). Matched per line to avoid spanning prose.
@@ -93,7 +93,7 @@ function checkLinks(file, content) {
 
 function checkAdrIndex() {
   const adrDir = join(ROOT, "docs/architecture/adr");
-  const adrIndex = join(ROOT, "docs/architecture/README.md");
+  const adrIndex = join(ROOT, "docs/architecture/OVERVIEW.md");
   if (
     !statSync(adrIndex, { throwIfNoEntry: false }) ||
     !statSync(adrDir, { throwIfNoEntry: false })
@@ -106,9 +106,8 @@ function checkAdrIndex() {
     (name) => /^ADR-\d+.*\.md$/.test(name) && !name.includes("000-template"),
   );
   for (const adr of onDisk) {
-    const id = adr.split("-").slice(0, 2).join("-"); // ADR-001
-    if (!indexText.includes(id)) {
-      fail(`ADR index missing entry for ${adr} (docs/architecture/README.md)`);
+    if (!indexText.includes(`(adr/${adr})`)) {
+      fail(`ADR index missing entry for ${adr} (docs/architecture/OVERVIEW.md)`);
     }
   }
 }
