@@ -16,6 +16,8 @@ To run one app, use `pnpm --filter @mindflow/web dev`, `pnpm --filter @mindflow/
 
 ## Deliver a feature
 
+[Copy a Codex prompt](docs/PROMPTS.md) for planning, implementation, review, handoff or release.
+
 Start at [progress](docs/PROGRESS.md). The [roadmap](docs/planning/README.md) links release phases, dependencies and open decisions. The [architecture overview](docs/architecture/OVERVIEW.md) indexes technical decisions.
 
 ```mermaid
