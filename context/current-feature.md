@@ -1,21 +1,15 @@
 # Current Feature
 
-**Status:** In Progress
+**Status:** Not Started
 
 ## Goals
 
-**PRD-01 slice S1 — Prisma data-layer bootstrap** (`docs/prds/prd-01-slices/S1-database-bootstrap.md`).
-
-- Stand up `packages/database`: Prisma schema for the auth tables, generated client, the first
-  versioned migration (`init_auth`), a typed client singleton, and API wiring so `/ready` checks the
-  database.
-- Requirements: foundation only (enables AUTH-002/016/017); no user-facing requirement closes here.
+_No active feature. PRD-01 slice S1 shipped (see History). Next: S2 — register · login · logout ·
+sessions._
 
 ## Notes
 
-- Branch: `feature/auth-s1-database-bootstrap`.
-- No HTTP endpoints and no auth logic in this slice — later slices (S2+) build on it.
-- `DATABASE_URL` becomes required in the API env contract.
+_When a feature is selected, load its spec here and reference the relevant PRD requirement IDs._
 
 ---
 
@@ -216,3 +210,29 @@
 - **Deviations:** none to product intent — the review confirmed the existing design and fixed the build
   order, DB target, and UI gate.
 - **Known limitations:** PRD-01 remains unimplemented; the UI prototype is the next step.
+### 2026-12-19 — PRD-01 slice S1 shipped (Prisma data-layer bootstrap)
+
+- **Branch/merge:** `feature/auth-s1-database-bootstrap` @ `be89e62` (local; not pushed/merged).
+- **What shipped:** PRD-01 slice **S1** (`docs/prds/prd-01-slices/S1-database-bootstrap.md`).
+  - New package `@mindflow/database`: `prisma/schema.prisma` (User, Session, OAuthIdentity,
+    EmailVerificationToken, PasswordResetToken; `UserStatus` + `OAuthProvider` enums), the `init_auth`
+    migration, a typed client singleton (`src/client.ts`), a barrel (`src/index.ts`), and
+    package/tsconfig files.
+  - **Neon:** created project `mindflow` (org `blue-feather-40589090`, id `lucky-union-73848976`,
+    AWS us-east-2) with a default **production** branch (`br-calm-rice-bn27g709`) and a child **dev**
+    branch (`br-floral-dew-bndqffmz`, auto-delete off). The `init_auth` migration was applied to the
+    **dev** branch; the gitignored local `.env` points `DATABASE_URL` at the dev branch's pooled string.
+  - API wiring: `apps/api` depends on `@mindflow/database`; `DATABASE_URL` is now a required env var;
+    `/ready` probes the DB (`SELECT 1`) and returns 503 with `database: down` on failure; `health.ts`
+    was refactored to an injectable `createHealthRouter(checkDatabase)` factory.
+- **Verification:** `pnpm verify` passed (lint · format:check · typecheck · test 21 passed · build);
+  `pnpm docs:check` passed (72 files); `prisma:validate` passed; `prisma migrate status` reports up to
+  date against the Neon dev branch. Live smoke test: the built API (pointed at the Neon dev branch)
+  returned `/health` -> `{status:"ok"}` and `/ready` -> `{status:"ready",dependencies:{database:"up"}}`.
+- **Deviations:** none to the slice spec. Using Neon branches instead of local Docker matches the
+  2026-12-19 decision. `REFRESH_ROTATION_GRACE_MS` and the rest remain S2 concerns.
+- **Known limitations:** No auth endpoints or logic yet (S2+). The migration is applied to the dev
+  branch only; the production branch has no schema until a deploy step runs `prisma migrate deploy`.
+  `DATABASE_URL` (a live credential) lives only in the gitignored `.env`.
+
+
