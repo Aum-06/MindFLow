@@ -1,14 +1,21 @@
 # Current Feature
 
-**Status:** Not Started
+**Status:** In Progress
 
 ## Goals
 
-_No active feature. The project is in the product-definition phase; no implementation has begun._
+**PRD-01 slice S1 — Prisma data-layer bootstrap** (`docs/prds/prd-01-slices/S1-database-bootstrap.md`).
+
+- Stand up `packages/database`: Prisma schema for the auth tables, generated client, the first
+  versioned migration (`init_auth`), a typed client singleton, and API wiring so `/ready` checks the
+  database.
+- Requirements: foundation only (enables AUTH-002/016/017); no user-facing requirement closes here.
 
 ## Notes
 
-_When a feature is selected, load its spec here and reference the relevant PRD requirement IDs._
+- Branch: `feature/auth-s1-database-bootstrap`.
+- No HTTP endpoints and no auth logic in this slice — later slices (S2+) build on it.
+- `DATABASE_URL` becomes required in the API env contract.
 
 ---
 

@@ -7,11 +7,13 @@ import { requestContext } from "./middleware/requestContext.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { defaultRateLimiter } from "./middleware/rateLimit.js";
 import { createErrorHandler } from "./middleware/errorHandler.js";
-import { healthRouter } from "./routes/health.js";
+import { createHealthRouter, type ReadinessCheck } from "./routes/health.js";
 
 export interface CreateAppOptions {
   logger: Logger;
   corsOrigins: string[];
+  /** Readiness probe for the database; defaults to the real Prisma check. */
+  checkDatabase?: ReadinessCheck;
 }
 
 /**
@@ -19,7 +21,7 @@ export interface CreateAppOptions {
  * and a controlled set of origins.
  */
 export function createApp(options: CreateAppOptions): Express {
-  const { logger, corsOrigins } = options;
+  const { logger, corsOrigins, checkDatabase } = options;
   const app = express();
 
   app.disable("x-powered-by");
@@ -29,7 +31,7 @@ export function createApp(options: CreateAppOptions): Express {
   app.use(requestContext);
   app.use(requestLogger(logger));
 
-  app.use(healthRouter);
+  app.use(createHealthRouter(checkDatabase));
   app.use(defaultRateLimiter);
 
   // Unmatched routes return the consistent error shape.

@@ -3,6 +3,10 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
+    // Values the env contract requires (S1 adds a required DATABASE_URL). Tests never connect.
+    env: {
+      DATABASE_URL: "postgresql://test:test@localhost:5432/mindflow_test",
+    },
     include: ["src/**/*.test.ts"],
     exclude: ["**/dist/**"],
     // Coverage thresholds are enforced from the start (ENGINEERING_STANDARDS §8).
