@@ -10,8 +10,8 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 
 | Slice | Outcome | IDs | Needs | State | PR / evidence |
 | --- | --- | --- | --- | --- | --- |
-| [S01](slices/S01-database.md) | Migrate an empty development PostgreSQL database and verify durable identity/session foundations and readiness. | 002, 006, 007, 013, 016, 017, 022, 026, 027 foundations | Development database | In review | [Draft PR #24](https://github.com/Aum-06/MindFLow/pull/24); local verification passed |
-| S02 | Register with email/password, sign in, renew and sign out. Validate cookies, CSRF, revocation, expiry, refresh history, session cap and abuse controls. | 001 partial, 002, 004–007, 016, 018–020 foundations, 022 | S01, Redis for rate limiting, reviewed UI prototype for browser flows | Planned | — |
+| [S01](slices/S01-database.md) | Migrate an empty development PostgreSQL database and verify durable identity/session foundations and readiness. | 002, 006, 007, 013, 016, 017, 022, 026, 027 foundations | Development database | Merged | [PR #24](https://github.com/Aum-06/MindFLow/pull/24); local verification, CI and Security passed |
+| [S02](slices/S02-authentication.md) | Deliver email/password registration, sign-in, sign-out and protected access using JWTs and server-side revocation. | 001 partial, 002, 004–007, 016, 018–020 foundations, 022 | S01 | In review | Branch `codex/s02-authentication`, base `fdcd2b0`; [verification](slices/S02-authentication.md#verification-evidence) |
 | S06 | Manage profile and preferences, sign out all other sessions, accept deletion requests, suspend/restore through an audited internal command. | 008–010, 012 partial, 013–014, 026 | S02, reviewed settings UI | Planned | — |
 | S07 | Authenticated handoff to workspace selection, prompt users with no workspaces to create one. | 015 partial | S02, S06, reviewed onboarding UI | Planned | — |
 | S03 | Verify email, resend links, enforce optional gate and test email through a private inbox or Resend. | 003, 025 | S02, private test inbox, Resend credentials for real delivery test | Planned | — |
@@ -23,21 +23,19 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 | Slice | Independent evidence |
 | --- | --- |
 | S01 | Fresh migration, unique normalized identities and token hashes, referential integrity and multi-rotation history. Missing URL fails safely, healthy readiness returns 200, lost database returns 503, independent liveness remains healthy. |
-| S02 | Positive and denied authentication tests, 15-minute access, seven-day idle and 30-day absolute expiry, five-session cap under concurrent login, atomic rotation, 15-second duplicate handling in both response orders, replay of old history, scheduled cleanup, immediate revocation and throttling. Browser login, reload, tab coordination, logout and CSRF checks. |
+| S02 | Registration and denied sign-in, protected access, reload, expiry, logout, rate limiting, CSRF and origin checks; responsive browser flows. |
 | S06 | Profile edits persist, other accounts cannot be edited, sign out all other sessions preserves current session, re-authenticated deletion request records timestamp and revokes all sessions, operator suspension/restore is audited and old credentials stay invalid. |
 | S07 | Authenticated user reaches handoff and unauthenticated caller is redirected. Verify zero-workspace prompt using a fixture or boundary contract until PRD-02 supplies the real workspace service. |
 | S03 | Verification on/off tests, valid and invalid or expired links, resend throttling, local email capture, production test-transport rejection and Resend delivery to the permitted account if configured. |
 | S04 | Password policy shared with S02, successful and rejected resets, replay and expiration tests, all-session revocation after reset and current-session replacement after change. |
-| S05 | Both provider sign-in paths, callback forgery/replay denial, safe verified-email linking, explicit linking for unverified accounts, no identity transfer, shared session limits, provider re-authentication for sensitive actions and first password setup. |
+| S05 | Both provider sign-in paths, callback forgery/replay denial, safe verified-email linking, explicit linking for unverified accounts, no identity transfer, session revocation, provider re-authentication for sensitive actions and first password setup. |
 
 ## Dependencies and ownership
 
-- ADR-002 and ADR-003 are accepted. Preserve the approved architecture. Before S02 approval, specify
-  atomic renewal and duplicate-response behavior compatible with hashed storage, cookie paths
-  supporting logout, activity tracking, rate-limit thresholds and scheduled cleanup integration.
+- ADR-002 and ADR-003 define application-owned authentication and JWT sessions with server-side revocation.
 - S01 supplies stable user identifiers for PRD-02 membership and storage for the later auth slices.
   The PRD-02 workspace schema and authorization remain independently delivered.
-- S02 owns the shared password policy (local blocklist), session and re-authentication foundations,
+- S02 owns the shared password policy (length limits; compromised-password screening deferred), session and re-authentication foundations,
   rate limits and server authentication checks. S03–S05 reuse these and add route-specific limits.
 - S06 provides account lifecycle audit events and the password-account deletion flow. S04 adds password
   change to settings. S05 extends sensitive-action re-authentication to linked providers.
@@ -53,13 +51,12 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 
 - AUTH-011 profile image, email change, full device management, MFA, passkeys, magic links, language and
   notification preferences are deferred.
-- After the demo, add Have I Been Pwned screening with local fallback.
+- Before accepting real users, add compromised-password screening with an appropriate fallback.
 - General verification and reset email delivery requires a verified sending domain. The demo keeps
   verification optional and tests delivery via the approved private inbox or permitted Resend recipient.
 - After the demo, complete Q15 recovery and permanent cleanup and resolve retention before accepting real users.
 - Team features follow the individual demo under Q1.
 
-## Next eligible slice
+## Active slice
 
-S01 is in review. S02 becomes eligible after S01 merges; Redis and a reviewed auth UI prototype remain
-dependencies for its browser flows.
+S02 is in progress on `codex/s02-authentication`. The owner approved the simplified session model.

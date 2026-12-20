@@ -1,6 +1,6 @@
 # S01 — Database foundation
 
-Approved 2026-12-19 · [AUTH-002, AUTH-016, AUTH-017](../PRD.md) · ADR-002 and ADR-003
+Merged in [PR #24](https://github.com/Aum-06/MindFLow/pull/24) at `fdcd2b0` · Approved 2026-12-19 · [AUTH-002, AUTH-016, AUTH-017](../PRD.md) · ADR-002 and ADR-003
 
 Enable the API to detect an unavailable auth database. This slice prepares storage. Registration, session endpoints, worker integration and UI belong to later changes.
 
@@ -36,4 +36,4 @@ The same migration was subsequently applied to the Neon `mindflow` project's `de
 
 The readiness probe has no explicit application-level timeout. A database call that does not settle could leave readiness requests pending; the underlying connection timeout behavior has not been verified. Shutdown and real-client error-log redaction remain reviewed in code rather than directly tested.
 
-The follow-up verification reran the Neon integration test, focused API tests, Prisma validation, `pnpm verify` and `pnpm docs:check`. Independent change and security reviews found no confirmed blocking defect. The standard `pnpm verify` run skips the database integration test unless `TEST_DATABASE_URL` is set; the Neon test was run separately. [Draft PR #24](https://github.com/Aum-06/MindFLow/pull/24) is open; CI and PR review are pending.
+The follow-up verification reran the Neon integration test, focused API tests, Prisma validation, `pnpm verify` and `pnpm docs:check`. Independent change and security reviews found no confirmed blocking defect. The standard `pnpm verify` run skips the database integration test unless `TEST_DATABASE_URL` is set; the Neon test was run separately. CI and Security passed on the reviewed PR head before merge.
