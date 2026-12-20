@@ -1,12 +1,12 @@
 # MindFlow progress
 
-**Baseline** Main at `fdcd2b0` (PR 24). S01 database foundation is merged; its storage supports later authentication slices.
+**Baseline** Main at `4d1388b` (PR 26). S01 database foundation and S02 authentication are merged.
 
-**Active slice** [S02 — Authentication](prds/01-authentication/slices/S02-authentication.md), branch `codex/s02-authentication`, base `fdcd2b0`: in review. `pnpm verify`, Neon development integration, independent reviews and browser authentication flows passed; light styles were tested with the dark media rule temporarily disabled. Next: open the pull request and check CI and review results. Rotate the exposed development database credential and update local connections. Compromised-password screening and shared rate limiting remain pre-production work.
+**Next slice** S06 — profile and account lifecycle — is dependency-ready after S02; plan the slice and review its settings UI before implementation. Rotate the exposed development database credential and update local connections. Compromised-password screening and shared rate limiting remain pre-production work.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
-| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) Â· 1/7 merged |
+| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) Â· 2/7 merged |
 | 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | Planned |
 | 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
