@@ -8,11 +8,14 @@ import { requestLogger } from "./middleware/requestLogger.js";
 import { defaultRateLimiter } from "./middleware/rateLimit.js";
 import { createErrorHandler } from "./middleware/errorHandler.js";
 import { createHealthRouter } from "./routes/health.js";
+import { createAuthRouter } from "./auth/routes/router.js";
+import type { AuthOptions } from "./auth/controllers/controller.js";
 
 export interface CreateAppOptions {
   logger: Logger;
   corsOrigins: string[];
   checkDatabase: () => Promise<void>;
+  auth?: AuthOptions;
 }
 
 /**
@@ -32,6 +35,7 @@ export function createApp(options: CreateAppOptions): Express {
 
   app.use(createHealthRouter(options.checkDatabase));
   app.use(defaultRateLimiter);
+  if (options.auth) app.use("/api/auth", createAuthRouter(options.auth));
 
   // Unmatched routes return the consistent error shape.
   app.use((_req, res) => {

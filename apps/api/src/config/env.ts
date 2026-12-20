@@ -11,6 +11,16 @@ const envSchema = baseEnvSchema.extend({
     .url()
     .refine((url) => /^postgres(ql)?:\/\//i.test(url), "Must be a PostgreSQL URL"),
   PORT: z.coerce.number().int().positive().default(4000),
+  AUTH_JWT_SECRET: z.string().min(32),
+  AUTH_ALLOWED_ORIGINS: z
+    .string()
+    .min(1)
+    .transform((value) =>
+      value
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
   /** Comma-separated list of allowed CORS origins. Empty = same-origin only. */
   CORS_ORIGINS: z
     .string()

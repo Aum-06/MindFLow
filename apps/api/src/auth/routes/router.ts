@@ -1,0 +1,46 @@
+import { Router } from "express";
+import rateLimit from "express-rate-limit";
+import { createAuthController, type AuthOptions } from "../controllers/controller.js";
+
+export function createAuthRouter(options: AuthOptions): Router {
+  const router = Router();
+  const controller = createAuthController(options);
+  const limited = rateLimit({
+    windowMs: 15 * 60_000,
+    limit: 30,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+  });
+  const accountLimit = rateLimit({
+    windowMs: 15 * 60_000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    keyGenerator: (req) => {
+      const email: unknown = req.body?.email;
+      return typeof email === "string" && email.length <= 254
+        ? `account:${email.trim().toLowerCase()}`
+        : "account:invalid";
+    },
+  });
+  router.use((_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
+  router.use((req, res, next) => {
+    if (req.method === "GET") return next();
+    const origin = req.get("Origin");
+    if (!origin || !options.origins.includes(origin) || req.get("X-MindFlow-Request") !== "1") {
+      res.status(403).json({ error: { code: "FORBIDDEN", message: "Request rejected" } });
+      return;
+    }
+    next();
+  });
+  router.post("/register", limited, controller.register);
+  router.post("/login", limited, accountLimit, controller.login);
+  router.post("/refresh", limited, controller.refresh);
+  router.get("/me", controller.me);
+  router.post("/logout", controller.logout);
+  return router;
+}

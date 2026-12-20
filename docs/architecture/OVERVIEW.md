@@ -2,6 +2,8 @@
 
 The React web app calls the Express API. The worker is a separate process for background jobs. Validation and observability are shared packages. Check [progress](../PROGRESS.md) for delivery status.
 
+See [deployment environments](DEPLOYMENT.md) for local development and the agreed production hosting targets.
+
 Planned boundaries run from workspace-owned knowledge through ingestion to shared authorized retrieval. Assistant and research use that retrieval path. Workflows coordinate operations with bounded retries. Recheck workspace scope at each execution boundary.
 
 - [ADR-001 — Modular Monolith Architecture](adr/ADR-001-modular-monolith.md) · Proposed

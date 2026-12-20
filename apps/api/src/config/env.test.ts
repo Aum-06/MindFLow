@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { loadEnv } from "./env.js";
 
-const databaseEnv = { DATABASE_URL: "postgresql://localhost:5432/mindflow_test" };
+const databaseEnv = {
+  DATABASE_URL: "postgresql://localhost:5432/mindflow_test",
+  AUTH_JWT_SECRET: "test-only-secret-with-at-least-32-characters",
+  AUTH_ALLOWED_ORIGINS: "http://localhost:5173",
+};
 
 describe("loadEnv", () => {
   it("applies defaults", () => {
@@ -34,11 +38,11 @@ describe("loadEnv", () => {
 
   it("rejects a missing or non-PostgreSQL database URL without exposing it", () => {
     expect(() => loadEnv({})).toThrow(/DATABASE_URL/);
-    expect(() => loadEnv({ DATABASE_URL: "https://user:secret@example.com" })).toThrow(
-      /DATABASE_URL/,
-    );
+    expect(() =>
+      loadEnv({ ...databaseEnv, DATABASE_URL: "https://user:secret@example.com" }),
+    ).toThrow(/DATABASE_URL/);
     try {
-      loadEnv({ DATABASE_URL: "https://user:secret@example.com" });
+      loadEnv({ ...databaseEnv, DATABASE_URL: "https://user:secret@example.com" });
     } catch (error) {
       expect(String(error)).not.toContain("secret");
     }

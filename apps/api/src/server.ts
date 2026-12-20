@@ -1,10 +1,14 @@
 import { createLogger } from "@mindflow/observability";
 import { createDatabase } from "@mindflow/database";
 import { createApp } from "./app.js";
+import { hashPassword } from "./auth/security/passwords.js";
 import { loadEnv } from "./config/env.js";
 
 const env = loadEnv();
 const database = createDatabase(env.DATABASE_URL);
+if (env.AUTH_ALLOWED_ORIGINS.length === 0)
+  throw new Error("Authentication configuration is incomplete");
+const dummyHash = await hashPassword(crypto.randomUUID());
 
 const logger = createLogger({
   service: "api",
@@ -14,6 +18,17 @@ const logger = createLogger({
 const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGINS,
+  auth: {
+    database,
+    tokens: {
+      key: new TextEncoder().encode(env.AUTH_JWT_SECRET),
+      issuer: "mindflow",
+      audience: "mindflow-api",
+    },
+    origins: env.AUTH_ALLOWED_ORIGINS,
+    secureCookies: env.NODE_ENV === "production",
+    dummyHash,
+  },
   checkDatabase: async () => {
     await database.$queryRaw`SELECT 1`;
   },

@@ -61,3 +61,15 @@ desktop.ini
 
 # Local session exports (personal reference; never commit)
 session-exports/
+
+# Personal learning roadmap
+/docs/MINDFLOW-LEARNING.md
+
+# Personal S01 schema reference
+/docs/prds/01-authentication/slices/S01-schema-reference.local.md
+
+# Personal S02 planning reference
+/docs/prds/01-authentication/slices/S02-decisions-reference.local.md
+
+# Unused local password corpus; provenance not cleared for distribution
+/apps/api/data/password-blocklist/

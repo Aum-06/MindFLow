@@ -1,54 +1,9 @@
-# ADR-003 — Session and Token Strategy
+# ADR-003 — JWT Sessions and Revocation
 
-**Status:** Accepted
+**Status:** Accepted for S02 by project owner. [Prior opaque-session decision](../../prds/01-authentication/slices/S02-opaque-session-adr.md) · [Earlier design](../../prds/01-authentication/slices/S02-previous-session-adr.md).
 
-Use hybrid sessions.
+MindFlow owns authentication. Use an established JWT library with explicit algorithm, issuer, audience, expiry and token-type validation, and Argon2id for passwords. Deliver access and refresh JWTs in separate host-only, HttpOnly, SameSite=Lax cookies, Secure on HTTPS. Access tokens expire after 15 minutes; refresh tokens and their associated session expire 30 days after sign-in. Refresh issues a new access token without extending that deadline.
 
-- **Access credential:** a JWT signed symmetrically with a server-side secret. Set `exp` to 15 minutes
-  after issuance and deliver it in an API-scoped `Secure`, `HttpOnly` cookie with `Max-Age=900`.
-  The API enforces JWT expiry independently of the cookie. The browser sends it on matching
-  requests, including after reload. Keep both credentials out of response bodies and JavaScript storage.
-- **Refresh credential:** an opaque, high-entropy credential stored **hashed** in the relational
-  database (Postgres via Prisma), delivered in a `Secure`, `HttpOnly` cookie scoped to the refresh
-  endpoint. Rotate on every renewal. Reuse of a recognized rotated credential after the 15-second
-  grace period revokes the affected session family.
-- **Refresh history:** Atomically record each consumed token's hash, family and rotation time when
-  installing its successor. Preserve the complete history until session expiry. Evaluate each
-  duplicate against its own rotation time. Scheduled cleanup removes expired history without
-  removing any active family's records. Never persist raw refresh credentials.
-- **Concurrent renewal:** Tabs sharing cookies coordinate one refresh for simultaneous requests.
-  The server tolerates duplicates for 15 seconds from rotation, even if coordination fails.
-  Retries never restart the window. Responses arriving in either order must leave a usable refresh
-  cookie. Expiry and revocation always override the grace period.
-- **Inactivity:** Initialize each session's `lastActivityAt` at sign-in. Update it using server time
-  for authenticated user actions, excluding automatic refresh and background polling. At 168 hours
-  of inactivity, reject protected access and renewal before updating activity. A JWT issued near
-  the deadline cannot extend it.
-- **Absolute lifetime:** Set `expiresAt` to 30 days (720 hours) after the original sign-in.
-  Neither activity nor credential rotation moves it. Enforce the earlier of the idle and absolute
-  deadlines for both protected requests and renewal, even if a JWT has time remaining.
-- **Concurrent sessions:** Serialize session creation per user across password and provider logins.
-  In one PostgreSQL transaction, exclude expired and revoked sessions, revoke the oldest active
-  session when five are active and create the new session. Order by original sign-in time with a
-  stable tie-breaker. Refresh rotation neither adds a session nor changes its age.
-- **Immediate revocation:** On every protected request, validate the JWT and check its user and
-  session against current PostgreSQL state. Check session and account state on renewal too.
-  Once revocation commits, reject affected credentials even before JWT expiry. If the check
-  cannot run, deny access. Workspace authorization remains a separate check.
-- **Revocation semantics:** Logout invalidates the current session family. “Sign out all other sessions”
-  (AUTH-012) revokes every other session for the authenticated user. Derive both the user and the
-  session to preserve from the validated request. A password reset (AUTH-021),
-  suspension (AUTH-026) or deletion request (AUTH-013) revokes all sessions. After re-authentication, a successful password
-  change (AUTH-027) revokes every other session and issues fresh access and refresh credentials to
-  the initiating session. Reject all pre-change access and refresh credentials, even during the rotation grace window.
-- **Transport/origin:** application origins are treated as a single site — in development the SPA proxies
-  API calls and in production web and API share a registrable domain. Both cookies use `SameSite=Lax`.
-  Apply explicit CSRF protection to state-changing browser requests including login, refresh and logout.
-  Test cross-origin rejection even when cookies are present. OAuth callbacks retain their own
-  forgery and replay checks (AUTH-023).
-- **Store choice:** refresh/session state lives in Postgres (durable, auditable, transactional with user
-  rows); Redis remains reserved for rate limiting, not session truth.
-- **Password hashing:** argon2id (salted, memory-hard).
-- **Token handling model:** the SPA model, not a BFF.
+PostgreSQL holds the associated session and its revocation state. Each protected request and refresh checks the current account and session state; deny access if that check fails. Logout revokes the session before reporting success and clears both cookies. Thus logout invalidates both credentials immediately. The system is not stateless. Refresh JWTs are reusable until session expiry or revocation; detecting stolen-token reuse and single-use rotation are deferred. Authentication does not grant workspace access.
 
-The concurrency window trades immediate reuse detection for reliable multi-tab renewal. Test both sides of the window.
+Protect browser mutations, including registration, login, refresh and logout, against CSRF and enforce approved origins. Apply basic route-specific rate limits. Registration and failed login responses must not reveal whether an email is registered. Keep credentials and signing keys out of logs. Key rotation and deployment procedures must be documented before production use. The S02 rate limiters use in-process memory and apply per IP and normalized login account; limits reset on restart and are not shared across instances. Use a shared limiter before deploying multiple API instances. Redis, idle expiry, a session cap and scheduled cleanup are deferred.

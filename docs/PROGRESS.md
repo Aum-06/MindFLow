@@ -1,12 +1,12 @@
 # MindFlow progress
 
-**Baseline** Main at `d8351e0` (PR 21). Web, API, worker, validation, observability and CI scaffolding exist. The earlier database bootstrap was reverted. No product slice remains implemented.
+**Baseline** Main at `fdcd2b0` (PR 24). S01 database foundation is merged; its storage supports later authentication slices.
 
-**Active slice** [S01 — Database foundation](prds/01-authentication/slices/S01-database.md) on `codex/s01-database-foundation`, based on `ed3472c`, is in review in [draft PR #24](https://github.com/Aum-06/MindFLow/pull/24). PostgreSQL and Neon development migration and integration tests, a live readiness outage check, independent reviews and `pnpm verify` passed. Neon production exists but is not migrated. CI and PR review are pending.
+**Active slice** [S02 — Authentication](prds/01-authentication/slices/S02-authentication.md), branch `codex/s02-authentication`, base `fdcd2b0`: in review. `pnpm verify`, Neon development integration, independent reviews and browser authentication flows passed; light styles were tested with the dark media rule temporarily disabled. Next: open the pull request and check CI and review results. Rotate the exposed development database credential and update local connections. Compromised-password screening and shared rate limiting remain pre-production work.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
-| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 0/7 merged |
+| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) Â· 1/7 merged |
 | 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | Planned |
 | 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
