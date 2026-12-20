@@ -1,6 +1,6 @@
 # S02 — Application-owned email/password authentication
 
-**Status:** In review. The owner approved the simplified design. [Previous design](S02-authentication-previous-design.md) · [Requirements](../PRD.md) · [ADR-003](../../../architecture/adr/ADR-003-session-and-token-strategy.md).
+**Status:** Merged in [PR #26](https://github.com/Aum-06/MindFLow/pull/26). The owner approved the simplified design. [Previous design](S02-authentication-previous-design.md) · [Requirements](../PRD.md) · [ADR-003](../../../architecture/adr/ADR-003-session-and-token-strategy.md).
 
 Implement registration, sign-in, sign-out and a protected page with responsive layouts. MindFlow owns users and sessions; use established libraries for Argon2id password hashing and session management. Issue separate access and refresh JWTs in HttpOnly, SameSite=Lax cookies, Secure on HTTPS, and check PostgreSQL account and session revocation state on each protected request and refresh. Access lasts 15 minutes; refresh and session expire after 30 days. Sessions expire after 30 days and logout revokes the current session. Registration and failed sign-in must not reveal account existence. Apply basic endpoint rate limits and CSRF and Origin protection.
 
@@ -23,3 +23,5 @@ Test registration, duplicates, sign-in failures, session persistence, expiry, re
 - Session reload and responsive flows: browser checks above; automated frontend coverage currently focuses on registration.
 - Latest verification: focused API tests, `pnpm verify`, and `pnpm docs:check` passed; database tests were skipped in this run, with the earlier development-database pass recorded above. Independent change and security reviews reported no new actionable authentication defect.
 - Operational follow-up: rotate the development database credential exposed in tool output and update local connections; rotation may disconnect active sessions.
+
+- PR #26 passed GitHub CI and Security on its final head; database-independent flow tests brought branch coverage above the enforced threshold.
