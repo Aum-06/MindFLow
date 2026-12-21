@@ -42,5 +42,10 @@ export function createAuthRouter(options: AuthOptions): Router {
   router.post("/refresh", limited, controller.refresh);
   router.get("/me", controller.me);
   router.post("/logout", controller.logout);
+  router.get("/profile", controller.profile);
+  router.get("/theme", controller.theme);
+  router.post("/profile", controller.updateProfile);
+  router.post("/sessions/others", controller.revokeOthers);
+  router.post("/deletion", limited, controller.requestDeletion);
   return router;
 }

@@ -17,17 +17,19 @@ describe("authentication flows without a database connection", () => {
   it("handles registration, sign-in, refresh and revocation", async () => {
     const hash = await hashPassword("a secure test passphrase");
     let active = true;
-    const database = {
+    const lifecycleVersion = 0;
+    const mock = {
       user: {
         create: vi.fn().mockResolvedValueOnce({}).mockRejectedValueOnce({ code: "P2002" }),
         findUnique: vi.fn().mockImplementation(({ where }: { where: { id?: string } }) =>
           where.id
-            ? { email: "person@example.test" }
+            ? { email: "person@example.test", status: "active", lifecycleVersion }
             : {
                 id: "user-1",
                 email: "person@example.test",
                 passwordHash: hash,
                 status: "active",
+                lifecycleVersion,
               },
         ),
       },
@@ -40,6 +42,10 @@ describe("authentication flows without a database connection", () => {
           return { count: 1 };
         }),
       },
+    };
+    const database = {
+      ...mock,
+      $transaction: (fn: (tx: unknown) => unknown) => fn({ ...mock, $queryRaw: vi.fn() }),
     } as unknown as ReturnType<typeof createDatabase>;
     const app = express();
     app.use(express.json());

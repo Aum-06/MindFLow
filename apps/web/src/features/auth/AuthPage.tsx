@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
+import { restoreTheme } from "../../lib/theme";
 
 type User = { email: string };
 export type AuthMode = "login" | "register";
@@ -34,6 +35,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
   useEffect(() => {
     let mounted = true;
+    const controller = new AbortController();
     async function restore() {
       try {
         let current: User;
@@ -43,7 +45,10 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           await authRequest("refresh", {});
           current = await authRequest<User>("me");
         }
-        if (mounted) setUser(current);
+        if (mounted) {
+          setUser(current);
+          void restoreTheme(controller.signal);
+        }
       } catch {
         /* No active session. */
       } finally {
@@ -53,6 +58,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     void restore();
     return () => {
       mounted = false;
+      controller.abort();
     };
   }, []);
 
@@ -68,6 +74,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         setMessage("If registration is available, you can sign in.");
       } else {
         setUser(await authRequest<User>("login", { email, password }));
+        await restoreTheme(new AbortController().signal);
       }
       setPassword("");
     } catch (error) {
@@ -108,6 +115,9 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           <span className="mf-eyebrow">Your account</span>
           <h1>Welcome to MindFlow</h1>
           <p>Signed in as {user.email}</p>
+          <p>
+            <Link to="/settings">Account settings</Link>
+          </p>
           <button className="mf-btn" disabled={loading} onClick={() => void logout()}>
             Sign out
           </button>

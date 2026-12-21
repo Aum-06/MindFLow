@@ -25,7 +25,10 @@ describe("session store", () => {
 
   it("revokes only the identified user session and propagates database failures", async () => {
     const updateMany = vi.fn().mockResolvedValue({ count: 1 });
-    const db = { session: { updateMany } } as unknown as ReturnType<typeof createDatabase>;
+    const tx = { session: { updateMany }, $queryRaw: vi.fn() };
+    const db = {
+      $transaction: (fn: (value: typeof tx) => unknown) => fn(tx),
+    } as unknown as ReturnType<typeof createDatabase>;
     const store = createSessionStore(db);
     await expect(store.revoke(claims, now)).resolves.toBe(true);
     expect(updateMany).toHaveBeenCalledWith({
