@@ -1,12 +1,12 @@
 # MindFlow progress
 
-**Baseline** Main at `da6c209` (PR 28). S01 database foundation and S02 authentication are merged.
+**Baseline** Main at `2e969f5` (PR 29). S01, S02 and S06 are merged.
 
-**Active slice** [S06 — profile and account lifecycle](prds/01-authentication/slices/S06-profile-account.md) · branch `s06-profile-account` · local tests and reviews passed; PR and CI pending · next: review a safe deployment target before merge.
+**Next slice** S07 — plan the authenticated workspace handoff and review its onboarding UI before implementation.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
-| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 2/7 merged |
+| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 3/7 merged |
 | 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | Planned |
 | 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
