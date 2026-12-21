@@ -10,7 +10,9 @@ Start with the [product knowledge](../product/MINDFLOW_PRODUCT_KNOWLEDGE.md) for
 
 ## Delivery roadmap
 
-Follow the release phases in product knowledge §20. Start with foundation, then Knowledge Hub, ingestion, retrieval, assistant, AI quality, research, workflows and production readiness. Cross-cutting work follows module dependencies.
+Prioritize delivery of PRDs 01–06 and 09: authentication and a personal workspace, document upload and processing, retrieval, a grounded AI assistant, and usage visibility and management. Continue their planned slices and sequence them to reach a demonstrable project quickly. Define PRD-09's initial limits and visibility during planning; its open decisions are not yet settled.
+
+Defer the research agent, workflow automation, integrations, notifications, broader governance and production hardening that is not needed for the demo until after this core path. Keep server-side workspace isolation, safe handling of retrieved content, grounded citations, credential protection and appropriate tests in each slice. Complete production-readiness work before accepting real users. The earlier phases in product knowledge §20 remain background, not the current delivery order.
 
 [Progress](../PROGRESS.md) links all module PRDs. Their requirement classifications describe intent. Check first-release scope and the latest decision amendments before scheduling work. Consult the [architecture index](../architecture/OVERVIEW.md) for technical choices.
 

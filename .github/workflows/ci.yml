@@ -13,6 +13,23 @@ jobs:
   verify:
     name: lint · typecheck · test · build
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mindflow_test
+          POSTGRES_PASSWORD: mindflow_test
+          POSTGRES_DB: mindflow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mindflow_test -d mindflow_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://mindflow_test:mindflow_test@localhost:5432/mindflow_test?schema=public
+      TEST_DATABASE_URL: postgresql://mindflow_test:mindflow_test@localhost:5432/mindflow_test?schema=public
     steps:
       - uses: actions/checkout@v7
 
@@ -28,6 +45,9 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Apply test database migrations
+        run: pnpm --filter @mindflow/database prisma:migrate:deploy
 
       # Shared local and CI verification gate.
       - name: Verify (lint · format · typecheck · test · build)

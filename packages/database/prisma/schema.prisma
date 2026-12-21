@@ -25,6 +25,9 @@ model User {
   emailVerifiedAt     DateTime? @db.Timestamptz(3)
   passwordHash        String?
   displayName         String?
+  theme               String @default("system")
+  timezone            String @default("UTC")
+  lifecycleVersion    Int @default(0)
   status              UserStatus @default(active)
   deletionRequestedAt DateTime? @db.Timestamptz(3)
   createdAt           DateTime @default(now()) @db.Timestamptz(3)
@@ -33,6 +36,17 @@ model User {
   sessions            Session[]
   verificationTokens  EmailVerificationToken[]
   resetTokens         PasswordResetToken[]
+  lifecycleEvents     AccountLifecycleEvent[]
+}
+
+model AccountLifecycleEvent {
+  id        String @id @default(uuid()) @db.Uuid
+  targetId  String @db.Uuid
+  target    User @relation(fields: [targetId], references: [id], onDelete: Restrict)
+  actor     String
+  action    String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  @@index([targetId])
 }
 
 model ProviderAccount {

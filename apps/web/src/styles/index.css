@@ -274,3 +274,83 @@
     padding: 20px;
   }
 }
+
+.settings {
+  max-width: 1050px;
+  margin: auto;
+  padding: 20px 30px 60px;
+}
+.settings h1 {
+  font-size: 34px;
+}
+.settings-layout {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 38px;
+  margin-top: 30px;
+}
+.settings-layout nav a {
+  display: block;
+  padding: 10px;
+}
+.settings-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px;
+  margin-bottom: 18px;
+}
+.settings-card h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+.settings-card label {
+  display: block;
+  margin: 20px 0 7px;
+  font-weight: 600;
+}
+.settings-card input:not([type="checkbox"]),
+.settings-card select {
+  display: block;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  width: 100%;
+  max-width: 430px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.settings-card button:not(.mf-btn) {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .settings-layout {
+    display: block;
+  }
+  .settings-layout nav {
+    display: flex;
+    gap: 8px;
+  }
+  .settings {
+    padding: 8px 20px 30px;
+  }
+}
+:root[data-theme="light"] .mf-app {
+  --bg: #f8f9ff;
+  --fg: #19213a;
+  --muted: #68718a;
+  --card: #fff;
+  --line: #dce1ef;
+  --accent: #5549db;
+}
+:root[data-theme="dark"] .mf-app {
+  --bg: #101426;
+  --fg: #f5f5ff;
+  --muted: #a8b0ca;
+  --card: #1a2036;
+  --line: #343d59;
+  --accent: #a59eff;
+}

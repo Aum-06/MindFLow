@@ -2,8 +2,7 @@
 
 Planned against the PRD approved 2026-12-19 · [Requirements](PRD.md) · [Architecture](../../architecture/OVERVIEW.md)
 
-Delivery order from the [Q21 decision log](../../planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md).
-S01 → S02 → S06 → S07 for the core demo, then S03 → S04 → S05 to complete the approved authentication scope.
+Delivery order from the [Q21 decision log](../../planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md): S01 → S02 → S06 → S07 for the core demo, then S03 → S04 → S05 to complete the approved authentication scope. Continue these slices as part of the [core delivery roadmap](../../planning/README.md), postponing production hardening that is not needed for the demo.
 Prototype and review auth UI before implementing the corresponding UI flows. Backend-only S01 can proceed to slice planning.
 
 IDs below share the AUTH prefix. Dependencies describe prerequisites, not approval. One slice per reviewable change.
@@ -12,7 +11,7 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 | --- | --- | --- | --- | --- | --- |
 | [S01](slices/S01-database.md) | Migrate an empty development PostgreSQL database and verify durable identity/session foundations and readiness. | 002, 006, 007, 013, 016, 017, 022, 026, 027 foundations | Development database | Merged | [PR #24](https://github.com/Aum-06/MindFLow/pull/24); local verification, CI and Security passed |
 | [S02](slices/S02-authentication.md) | Deliver email/password registration, sign-in, sign-out and protected access using JWTs and server-side revocation. | 001 partial, 002, 004–007, 016, 018–020 foundations, 022 | S01 | Merged | [PR #26](https://github.com/Aum-06/MindFLow/pull/26); CI, Security and [verification](slices/S02-authentication.md#verification-evidence) passed |
-| S06 | Manage profile and preferences, sign out all other sessions, accept deletion requests, suspend/restore through an audited internal command. | 008–010, 012 partial, 013–014, 026 | S02, reviewed settings UI | Planned | — |
+| [S06](slices/S06-profile-account.md) | Manage profile and preferences, sign out all other sessions, accept deletion requests, suspend/restore through an audited internal command. | 008–010, 012 partial, 013–014, 026 | S02, reviewed settings UI | In review | Owner approved scope and settings UI |
 | S07 | Authenticated handoff to workspace selection, prompt users with no workspaces to create one. | 015 partial | S02, S06, reviewed onboarding UI | Planned | — |
 | S03 | Verify email, resend links, enforce optional gate and test email through a private inbox or Resend. | 003, 025 | S02, private test inbox, Resend credentials for real delivery test | Planned | — |
 | S04 | Reset and change passwords, validate single-use recovery links and session invalidation. | 012 password, 021, 027 partial | S02, S03, S06 settings UI | Planned | — |
@@ -59,4 +58,4 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 
 ## Active slice
 
-S02 is in progress on `codex/s02-authentication`. The owner approved the simplified session model.
+S06 is in progress on `s06-profile-account` from `da6c209`; local verification passed; deployment target and PR checks remain outstanding. See [progress](../../PROGRESS.md).
