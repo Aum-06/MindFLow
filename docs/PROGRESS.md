@@ -2,7 +2,7 @@
 
 **Baseline** Main at `2e969f5` (PR 29). S01, S02 and S06 are merged.
 
-**Next slice** S07 — plan the authenticated workspace handoff and review its onboarding UI before implementation.
+**Active slice** [S07](prds/01-authentication/slices/S07-workspace-handoff.md) — branch `codex/s07-workspace-handoff`, base `main` at `44ba4ac`. Ready for review; local verification and independent reviews completed. Next obtain approval to push and prepare a PR; count completion only after merge.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |

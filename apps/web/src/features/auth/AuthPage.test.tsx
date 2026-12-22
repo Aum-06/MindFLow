@@ -8,6 +8,54 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("routes an existing session to the workspace handoff", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ email: "test@example.test" }),
+    })),
+  );
+  render(
+    <MemoryRouter initialEntries={["/sign-in"]}>
+      <Routes>
+        <Route path="/sign-in" element={<AuthPage mode="login" />} />
+        <Route path="/workspace" element={<p>Workspace handoff</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  expect(await screen.findByText("Workspace handoff")).toBeTruthy();
+});
+
+it("routes a successful sign-in to the workspace handoff", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => ({
+      ok: url.endsWith("/login"),
+      status: url.endsWith("/login") ? 200 : 401,
+      json: async () => ({ email: "test@example.test" }),
+    })),
+  );
+  render(
+    <MemoryRouter initialEntries={["/sign-in"]}>
+      <Routes>
+        <Route path="/sign-in" element={<AuthPage mode="login" />} />
+        <Route path="/workspace" element={<p>Workspace handoff</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+  await waitFor(() =>
+    expect((screen.getByRole("button", { name: "Sign in" }) as HTMLButtonElement).disabled).toBe(
+      false,
+    ),
+  );
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "test@example.test" } });
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: "password" } });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  expect(await screen.findByText("Workspace handoff")).toBeTruthy();
+});
+
 describe("authentication screens", () => {
   it("shows registration guidance, toggles password visibility, and offers sign-in after registration", async () => {
     const fetchMock = vi.fn(async (url: string) => ({

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MindFlow workspace handoff — prototype</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f8f9ff;
+        color: #19213a;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 7%;
+        border-bottom: 1px solid #e0e4f0;
+        background: white;
+      }
+      a {
+        color: #5144cb;
+      }
+      main {
+        max-width: 600px;
+        margin: 9vh auto;
+        padding: 0 22px;
+      }
+      .tag {
+        color: #5549db;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 3rem);
+        line-height: 1.15;
+        letter-spacing: -0.04em;
+        margin: 12px 0;
+      }
+      p {
+        color: #5b667e;
+      }
+      .card {
+        background: white;
+        border: 1px solid #e0e4f0;
+        border-radius: 18px;
+        padding: 28px;
+        margin-top: 32px;
+        box-shadow: 0 12px 40px #2930640b;
+      }
+      label {
+        display: block;
+        font-weight: 650;
+        margin-bottom: 8px;
+      }
+      input {
+        width: 100%;
+        border: 1px solid #b9c2d5;
+        border-radius: 8px;
+        padding: 12px;
+        font: inherit;
+      }
+      button {
+        margin-top: 18px;
+        border: 0;
+        border-radius: 8px;
+        background: #d9dcea;
+        color: #5b6275;
+        padding: 12px 18px;
+        font: inherit;
+        font-weight: 650;
+      }
+      small {
+        display: block;
+        color: #5b667e;
+        margin-top: 12px;
+      }
+      .note {
+        border-left: 3px solid #5549db;
+        padding-left: 14px;
+        font-size: 14px;
+      }
+      nav {
+        display: flex;
+        gap: 18px;
+      }
+      @media (max-width: 480px) {
+        header {
+          padding: 16px 22px;
+        }
+        main {
+          margin: 40px auto;
+        }
+        .card {
+          padding: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>✦ MindFlow</strong>
+      <nav><a href="#settings">Settings</a><a href="#signout">Sign out</a></nav>
+    </header>
+    <main>
+      <span class="tag">Your workspace</span>
+      <h1>Make space for your ideas.</h1>
+      <p>
+        A workspace is where your ideas and information will come together. Start by giving yours a
+        name.
+      </p>
+      <div class="card">
+        <label for="name">Workspace name</label
+        ><input id="name" placeholder="e.g. My workspace" aria-describedby="availability" /><button
+          disabled
+        >
+          Create workspace</button
+        ><small id="availability"
+          >Workspace creation is coming soon. Your name won’t be saved yet.</small
+        >
+      </div>
+      <p class="note">
+        Prototype: this previews the zero-workspace state. Until workspace lookup is available, the
+        live handoff will say workspace setup is coming soon without assuming your workspace list is
+        empty.
+      </p>
+    </main>
+  </body>
+</html>
