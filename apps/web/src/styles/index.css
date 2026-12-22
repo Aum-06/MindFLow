@@ -354,3 +354,41 @@
   --line: #343d59;
   --accent: #a59eff;
 }
+.workspace-handoff {
+  max-width: 600px;
+  margin: 9vh auto;
+  padding: 0 22px 48px;
+}
+.workspace-handoff h1 {
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+.workspace-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 28px;
+  margin-top: 32px;
+}
+.workspace-card label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.workspace-card input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.workspace-card button {
+  margin-top: 18px;
+}
+.workspace-card .mf-btn:disabled {
+  cursor: not-allowed;
+}

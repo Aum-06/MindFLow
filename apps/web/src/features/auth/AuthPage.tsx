@@ -47,6 +47,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         }
         if (mounted) {
           setUser(current);
+          navigate("/workspace", { replace: true });
           void restoreTheme(controller.signal);
         }
       } catch {
@@ -75,6 +76,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       } else {
         setUser(await authRequest<User>("login", { email, password }));
         await restoreTheme(new AbortController().signal);
+        navigate("/workspace", { replace: true });
       }
       setPassword("");
     } catch (error) {
