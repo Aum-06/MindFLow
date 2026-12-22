@@ -1,12 +1,12 @@
 # MindFlow progress
 
-**Baseline** Main at `2e969f5` (PR 29). S01, S02 and S06 are merged.
+**Baseline** Main at `65b4c01` (PR 31). S01, S02, S06 and S07 are merged.
 
-**Active slice** [S07](prds/01-authentication/slices/S07-workspace-handoff.md) — branch `codex/s07-workspace-handoff`, base `main` at `44ba4ac`. Ready for review; local verification and independent reviews completed. Next obtain approval to push and prepare a PR; count completion only after merge.
+**Next slice** S03 — plan email verification and review its UI before implementation. S07 completes the auth-side handoff only; workspace creation remains with PRD-02.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
-| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 3/7 merged |
+| 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 4/7 merged |
 | 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | Planned |
 | 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
