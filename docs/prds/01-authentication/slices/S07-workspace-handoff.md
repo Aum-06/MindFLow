@@ -1,6 +1,6 @@
 # S07 — Authenticated workspace handoff
 
-**Status:** Ready for review; scope and UI approved. **Intended base:** `main` at `44ba4ac` or a successor containing S02 and S06. [UI prototype](S07-onboarding-prototype.html) · [Requirements](../PRD.md) · [Delivery plan](../PLAN.md).
+**Status:** In review; scope and UI approved. **Intended base:** `main` at `44ba4ac` or a successor containing S02 and S06. [UI prototype](S07-onboarding-prototype.html) · [Requirements](../PRD.md) · [Delivery plan](../PLAN.md).
 
 ## Outcome and scope
 
@@ -34,3 +34,4 @@ The user approved the S07 draft scope and onboarding UI. The handoff cannot comp
 - `pnpm verify` passed; database-dependent integration tests were skipped. `pnpm docs:check` passed before the verification notes were added.
 - Independent change and security reviews completed. A theme restoration issue was fixed and re-reviewed; neither reviewer reported remaining blocking findings.
 - Browser verification used local Vite and a disposable authentication fixture: signed-out redirect, sign-in, handoff, settings, sign-out, restored session, unavailable-service error and retry recovery passed. Desktop and 380px layouts and keyboard focus were inspected. The fixture simulated server responses; it did not verify real authentication or workspace services.
+- Verification rerun on `abe48a6`: focused web tests passed (16 tests), `pnpm verify` and `pnpm docs:check` passed. Database integration tests were skipped (one database test and seven API tests). Independent change and security reviews found no blocking issues. CI evidence is pending a pushed branch and PR; deployed cookie and rewrite behavior remain unverified.
