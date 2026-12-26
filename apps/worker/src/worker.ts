@@ -1,5 +1,8 @@
 import { createLogger } from "@mindflow/observability";
 import { env } from "./config/env.js";
+import { QUEUES } from "./queues/names.js";
+
+export { QUEUES, type QueueName } from "./queues/names.js";
 
 /**
  * MindFlow worker entrypoint.
@@ -8,18 +11,6 @@ import { env } from "./config/env.js";
  * processors are implemented; processors MUST be idempotent because BullMQ provides at-least-once
  * delivery. No queue is connected yet — this is the application skeleton only.
  */
-export const QUEUES = [
-  "document-ingestion",
-  "document-reprocessing",
-  "document-deletion",
-  "embedding-generation",
-  "research-execution",
-  "workflow-execution",
-  "notifications",
-] as const;
-
-export type QueueName = (typeof QUEUES)[number];
-
 const logger = createLogger({ service: "worker", environment: env.NODE_ENV });
 
 let shuttingDown = false;

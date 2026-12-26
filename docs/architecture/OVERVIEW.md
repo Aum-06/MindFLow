@@ -12,4 +12,4 @@ Planned boundaries run from workspace-owned knowledge through ingestion to share
 
 For a consequential change, assign the next sequential ID at creation and keep it permanent. Record the driver, alternatives, decision, cost and revisit condition. Link replacements to superseded records.
 
-In PR 10 and its decision log, authentication was ADR-010 and sessions were ADR-019. The former ADR-002 and ADR-003 covered operational conventions. Use [shared errors](../../apps/api/src/shared/errors.ts), [log redaction](../../packages/observability/src/logger.ts) and [CI](../../.github/workflows/ci.yml) for current behavior.
+In PR 10 and its decision log, authentication was ADR-010 and sessions were ADR-019. The former ADR-002 and ADR-003 covered operational conventions. Use [shared errors](../../apps/api/src/http/errors.ts), [log redaction](../../packages/observability/src/logger.ts) and [CI](../../.github/workflows/ci.yml) for current behavior.

@@ -1,0 +1,198 @@
+.mf-auth-split {
+  max-width: 1080px;
+  margin: 8px auto 42px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: 0 22px 70px #11153318;
+  min-height: 500px;
+}
+.mf-auth-story {
+  padding: 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #332e91, #6256df 60%, #8a80f2);
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.mf-auth-story::after {
+  content: "";
+  position: absolute;
+  width: 310px;
+  height: 310px;
+  border: 1px solid #ffffff30;
+  border-radius: 50%;
+  right: -70px;
+  bottom: -90px;
+  box-shadow:
+    0 0 0 38px #ffffff0d,
+    0 0 0 80px #ffffff0a;
+  pointer-events: none;
+}
+.mf-auth-story h2 {
+  font-size: 38px;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  max-width: 350px;
+  position: relative;
+  z-index: 1;
+}
+.mf-auth-story p {
+  color: #e2dfff;
+  max-width: 330px;
+  position: relative;
+  z-index: 1;
+}
+.mf-story-tag {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  font-weight: 700;
+}
+.mf-form {
+  width: 100%;
+  padding: 24px clamp(28px, 5vw, 64px);
+  align-self: center;
+}
+.mf-form h1,
+.mf-member h1 {
+  font-size: 34px;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  margin: 12px 0;
+}
+.mf-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 10px 0 5px;
+}
+.mf-form input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--fg);
+  padding: 10px 44px;
+  font: inherit;
+}
+.mf-form input::placeholder {
+  color: var(--muted);
+  opacity: 0.9;
+}
+.mf-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.mf-input-icon,
+.mf-password-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mf-input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.mf-password-toggle {
+  position: absolute;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+.mf-password-toggle:hover {
+  color: var(--fg);
+}
+.mf-password-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.mf-text-button {
+  border: 0;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  margin-top: 8px;
+  padding: 0;
+}
+.mf-form .mf-submit {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+}
+.mf-sub {
+  font-size: 13px;
+}
+.mf-password-hint {
+  min-height: 20px;
+  margin: 4px 0 0;
+}
+.mf-center {
+  text-align: center;
+}
+.mf-form .mf-center a {
+  color: var(--accent);
+}
+.mf-message {
+  border: 1px solid var(--line);
+  padding: 14px;
+  border-radius: 10px;
+}
+.mf-app .mf-message-error {
+  color: #b42338;
+  border-color: #e8a9b0;
+  background: #fff1f2;
+}
+:root[data-theme="dark"] .mf-app .mf-message-error {
+  color: #ffbac2;
+  border-color: #a74c5a;
+  background: #46232d;
+}
+.mf-member {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px #11153310;
+  max-width: 420px;
+  margin: 30px auto;
+  padding: 32px;
+}
+@media (max-width: 700px) {
+  .mf-auth-split {
+    grid-template-columns: 1fr;
+    margin: 8px 16px 30px;
+  }
+  .mf-auth-story {
+    padding: 25px 28px;
+    min-height: 155px;
+  }
+  .mf-auth-story h2 {
+    font-size: 26px;
+    margin: 14px 0;
+  }
+  .mf-auth-story p {
+    display: none;
+  }
+  .mf-form {
+    padding: 24px 28px;
+  }
+}

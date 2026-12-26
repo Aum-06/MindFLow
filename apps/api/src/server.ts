@@ -1,7 +1,7 @@
 import { createLogger } from "@mindflow/observability";
 import { createDatabase } from "@mindflow/database";
-import { createApp } from "./app.js";
-import { hashPassword } from "./auth/security/passwords.js";
+import { createApp } from "./app/create-app.js";
+import { hashPassword } from "./modules/auth/security/passwords.js";
 import { loadEnv } from "./config/env.js";
 
 const env = loadEnv();

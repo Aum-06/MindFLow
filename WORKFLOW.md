@@ -14,6 +14,26 @@ pnpm dev
 
 To run one app, use `pnpm --filter @mindflow/web dev`, `pnpm --filter @mindflow/api dev`, or `pnpm --filter @mindflow/worker dev`. Shared packages live under `packages/`.
 
+## Where code goes
+
+Keep production code in `src/` and tests in `tests/` within the app or package that owns the behavior.
+
+| Location | Owns |
+| --- | --- |
+| `apps/web/src/app` | Browser composition, routes, and the stylesheet entry point |
+| `apps/web/src/features/<feature>` | Pages, feature components, feature API calls, and feature styles |
+| `apps/web/src/shared` | Browser utilities and styles used by multiple features |
+| `apps/api/src/app` and `src/http` | Express composition, shared HTTP middleware, and health endpoints |
+| `apps/api/src/modules/<feature>` | Feature routes, controllers, services, repositories, policies, and input schemas |
+| `apps/api/src/commands` | Internal commands that reuse API services |
+| `apps/worker/src` | Worker bootstrap, environment configuration, and queue definitions |
+| `packages/database` | Prisma client, schema, migrations, and database integration tests |
+| `packages/validation` and `packages/observability` | Shared environment validation and logging utilities |
+
+In the API, routes wire endpoints and middleware. Controllers validate HTTP input using the module's `validation/` schemas, call services, and translate outcomes to responses. Services own use cases. Repositories own data access and transactions, including authorization checks that must run inside a transaction. Keep feature-specific validation in its feature so changing one API's rules does not affect unrelated consumers.
+
+Put pure and dependency-isolated API tests in `tests/unit`, HTTP tests without live infrastructure in `tests/http`, and PostgreSQL tests in `tests/integration`. Web tests mirror features under `tests/features`, with tests for shared utilities under `tests/unit`. Production builds compile `src/`, and type checks include the test directories.
+
 ## Deliver a feature
 
 Run `pnpm verify` for lint, formatting, type checks, tests and builds. CI also runs `pnpm test:coverage` and `pnpm docs:check` separately.

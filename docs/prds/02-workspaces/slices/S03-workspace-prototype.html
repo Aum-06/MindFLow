@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MindFlow — workspace switching review</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f8f9ff;
+        color: #19213a;
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #978eff;
+        outline-offset: 3px;
+      }
+      .review {
+        background: #eae8ff;
+        color: #302974;
+        padding: 14px 24px;
+      }
+      .review-inner {
+        max-width: 1050px;
+        margin: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+      }
+      .review select {
+        border: 1px solid #aaa4db;
+        border-radius: 8px;
+        padding: 7px;
+        background: white;
+      }
+      .review small {
+        font-size: 13px;
+      }
+      header {
+        max-width: 1050px;
+        margin: auto;
+        padding: 22px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .logo {
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        white-space: nowrap;
+      }
+      .logo span {
+        color: #5549db;
+        margin-right: 8px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .icon {
+        border: 1px solid #dedff0;
+        background: white;
+        border-radius: 10px;
+        height: 40px;
+        min-width: 40px;
+        color: #454d68;
+      }
+      .avatar {
+        background: #e6e3ff;
+        color: #4f46bb;
+        font-weight: 700;
+      }
+      main {
+        max-width: 760px;
+        margin: 72px auto;
+        padding: 0 24px;
+      }
+      .eyebrow {
+        color: #6258ce;
+        text-transform: uppercase;
+        font-weight: 750;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+      }
+      h1 {
+        font-size: clamp(30px, 5vw, 42px);
+        letter-spacing: -0.04em;
+        line-height: 1.15;
+        margin: 12px 0;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0 0 7px;
+      }
+      p {
+        color: #626b83;
+        margin: 0 0 20px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #e4e6f3;
+        border-radius: 16px;
+        box-shadow: 0 12px 35px #292c5b0a;
+        padding: 26px;
+        margin-top: 30px;
+      }
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+      .primary,
+      .secondary,
+      .back {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: #5147c8;
+        font-weight: 650;
+        margin-bottom: 24px;
+      }
+      .settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .settings-head p {
+        margin: 0;
+        font-size: 14px;
+      }
+      .settings-divider {
+        border: 0;
+        border-top: 1px solid #eeeefa;
+        margin: 22px 0;
+      }
+      .settings-actions button {
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .settings-actions .primary {
+        border: 0;
+        background: #5549db;
+      }
+      .settings-actions .secondary {
+        border: 1px solid #dedff0;
+        background: #fff;
+        color: #19213a;
+      }
+      .feedback {
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin: 18px 0 0;
+      }
+      .feedback.success {
+        color: #226042;
+        background: #eefaf3;
+        border: 1px solid #bce5ca;
+      }
+      .feedback.error {
+        color: #923d42;
+        background: #fff3f3;
+        border: 1px solid #f2c9cc;
+      }
+      .feedback.warning {
+        color: #6c4a12;
+        background: #fff9ec;
+        border: 1px solid #f0d4a2;
+      }
+      .field-error {
+        color: #a33942;
+        font-size: 13px;
+        margin: 5px 0 0;
+      }
+      .choice {
+        border-radius: 10px;
+        padding: 11px 15px;
+        font-weight: 650;
+      }
+      .primary {
+        background: #5549db;
+        color: white;
+        border: 1px solid #5549db;
+      }
+      .secondary {
+        background: white;
+        color: #4038a5;
+        border: 1px solid #d6d4ee;
+      }
+      .workspace-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      .workspace-heading p {
+        margin-bottom: 0;
+      }
+      .workspace-link {
+        border: 1px solid #dedff0;
+        background: white;
+        color: #4038a5;
+        border-radius: 10px;
+        padding: 10px 14px;
+        white-space: nowrap;
+        font-weight: 650;
+      }
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin: 30px 0 18px;
+      }
+      .workspace-tile {
+        text-align: left;
+        background: white;
+        border: 1px solid #e4e6f3;
+        border-radius: 16px;
+        padding: 20px;
+        min-height: 150px;
+        color: #19213a;
+        box-shadow: 0 10px 30px #292c5b0a;
+      }
+      .workspace-tile:hover {
+        border-color: #978eff;
+        box-shadow: 0 12px 30px #5549db18;
+      }
+      .tile-icon {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #eeecff;
+        color: #5549db;
+        font-weight: 750;
+        margin-bottom: 16px;
+      }
+      .tile-name {
+        display: block;
+        font-weight: 700;
+        font-size: 16px;
+      }
+      .tile-meta {
+        display: block;
+        color: #737c93;
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      label {
+        display: block;
+        font-weight: 650;
+        margin: 18px 0 6px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid #cfd2e4;
+        border-radius: 9px;
+        padding: 10px 12px;
+        background: white;
+        color: #19213a;
+      }
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+      .hint {
+        font-size: 13px;
+        margin: 5px 0 20px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .notice {
+        border: 1px solid #f0d4a2;
+        background: #fff9ec;
+        border-radius: 10px;
+        padding: 14px;
+        margin: 18px 0;
+        color: #6c4a12;
+      }
+      .back {
+        border: 0;
+        padding: 0;
+        background: none;
+        color: #5147c8;
+        font-weight: 650;
+        margin-bottom: 24px;
+      }
+      .settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .settings-head p {
+        margin: 0;
+        font-size: 14px;
+      }
+      .settings-divider {
+        border: 0;
+        border-top: 1px solid #eeeefa;
+        margin: 22px 0;
+      }
+      .feedback {
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin: 18px 0 0;
+      }
+      .feedback.success {
+        color: #226042;
+        background: #eefaf3;
+        border: 1px solid #bce5ca;
+      }
+      .feedback.error {
+        color: #923d42;
+        background: #fff3f3;
+        border: 1px solid #f2c9cc;
+      }
+      .feedback.warning {
+        color: #6c4a12;
+        background: #fff9ec;
+        border: 1px solid #f0d4a2;
+      }
+      .field-error {
+        color: #a33942;
+        font-size: 13px;
+        margin: 5px 0 0;
+      }
+      .choice {
+        display: block;
+        text-align: left;
+        width: 100%;
+        background: white;
+        border: 1px solid #e1e3f1;
+        color: #303851;
+        margin: 10px 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 520px) {
+        header {
+          padding: 18px 16px;
+        }
+        .controls {
+          gap: 6px;
+        }
+        main {
+          margin: 48px auto;
+          padding: 0 16px;
+        }
+        .card {
+          padding: 20px;
+        }
+        .workspace-heading {
+          align-items: start;
+          flex-direction: column;
+        }
+        .workspace-grid {
+          grid-template-columns: 1fr;
+        }
+        .workspace-tile {
+          min-height: 120px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="review">
+      <div class="review-inner">
+        <strong>UI review prototype</strong><label for="scenario">Show state</label
+        ><select id="scenario">
+          <option value="home">Workspace home</option>
+          <option value="chooser">Choose a workspace</option>
+          <option value="create">Create workspace</option>
+          <option value="settings" selected>Workspace settings</option>
+          <option value="settings-saved">Settings: saved</option>
+          <option value="settings-invalid">Settings: validation error</option>
+          <option value="settings-failed">Settings: save failed</option>
+          <option value="settings-uncertain">Settings: save unconfirmed</option>
+          <option value="uncertain">Creation needs checking</option>
+          <option value="unavailable">Workspace unavailable</option>
+          <option value="error">Loading error</option></select
+        ><small>Illustrative only — no account or data is changed. Resize to review mobile.</small>
+      </div>
+    </div>
+    <header>
+      <div class="logo"><span>✦</span>MindFlow</div>
+      <div class="controls">
+        <button class="icon" aria-label="Theme">☼</button
+        ><button class="icon avatar" aria-label="Account">AM</button>
+      </div>
+    </header>
+    <main>
+      <section id="home" hidden>
+        <span class="eyebrow">Welcome back, Alex</span>
+        <div class="workspace-heading">
+          <div>
+            <h1 id="workspace-title">Personal notes</h1>
+            <p>Your space for ideas and knowledge.</p>
+          </div>
+          <div class="actions">
+            <button class="workspace-link" data-state="chooser">Switch workspace ↗</button
+            ><button class="workspace-link" data-state="settings">Workspace settings</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Your knowledge, in one place</h2>
+          <p>Knowledge features are coming soon. For now, your workspace is ready when you are.</p>
+        </div>
+      </section>
+      <section id="chooser" hidden>
+        <span class="eyebrow">Your workspaces</span>
+        <h1>Choose a workspace.</h1>
+        <p>Select where you would like to continue.</p>
+        <div class="workspace-grid">
+          <button class="workspace-tile" data-workspace="Personal notes">
+            <span class="tile-icon">P</span><span class="tile-name">Personal notes</span
+            ><span class="tile-meta">Current workspace</span>
+          </button>
+          <button class="workspace-tile" data-workspace="Research lab">
+            <span class="tile-icon">R</span><span class="tile-name">Research lab</span
+            ><span class="tile-meta">Open workspace →</span>
+          </button>
+        </div>
+        <button class="secondary" data-state="create">+ Create workspace</button>
+      </section>
+      <section id="create" hidden>
+        <span class="eyebrow">Your workspaces</span>
+        <h1>Create a workspace.</h1>
+        <p>Give your new space a name. You can add a description, too.</p>
+        <div class="card">
+          <form id="create-form">
+            <label for="name">Workspace name</label
+            ><input id="name" required maxlength="100" placeholder="e.g. Research lab" /><label
+              for="description"
+              >Description (optional)</label
+            ><textarea
+              id="description"
+              maxlength="2000"
+              placeholder="What will you use this workspace for?"
+            ></textarea>
+            <p class="hint">You can change these details later.</p>
+            <div class="actions">
+              <button class="primary" type="submit">Create workspace</button
+              ><button class="secondary" type="button" data-state="home">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section id="settings">
+        <button class="back" data-state="home">← Back to workspace</button>
+        <span class="eyebrow">Workspace settings</span>
+        <h1>Make this space yours.</h1>
+        <p>Update the details for your current workspace.</p>
+        <div class="card">
+          <div class="settings-head">
+            <div>
+              <h2>Workspace details</h2>
+              <p>These details identify your workspace.</p>
+            </div>
+            <span class="tile-icon" aria-hidden="true">✦</span>
+          </div>
+          <hr class="settings-divider" />
+          <form id="settings-form" novalidate>
+            <label for="settings-name">Workspace name</label>
+            <input
+              id="settings-name"
+              value="Personal notes"
+              maxlength="100"
+              required
+              aria-describedby="name-hint name-error"
+            />
+            <p class="hint" id="name-hint">A name between 1 and 100 characters.</p>
+            <p class="field-error" id="name-error" role="alert" hidden>Enter a workspace name.</p>
+            <label for="settings-description">Description (optional)</label>
+            <textarea
+              id="settings-description"
+              maxlength="2000"
+              aria-describedby="description-hint"
+            >
+A place for my ideas and notes.</textarea>
+            <p class="hint" id="description-hint">
+              Up to 2,000 characters. Leave blank to remove it.
+            </p>
+            <div id="settings-feedback" class="feedback" role="status" hidden></div>
+            <button class="secondary" type="button" id="reload-settings" hidden>
+              Reload workspace details
+            </button>
+            <div class="actions settings-actions" style="margin-top: 22px">
+              <button class="primary" type="submit">Save changes</button
+              ><button class="secondary" type="button" data-state="home">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <section id="uncertain" hidden>
+        <span class="eyebrow">Your workspaces</span>
+        <h1>Check your workspaces.</h1>
+        <div class="card">
+          <div class="notice" role="status">
+            We couldn't confirm whether your workspace was created. Check your workspaces before
+            trying again.
+          </div>
+          <div class="actions">
+            <button class="primary" data-state="chooser">Check workspaces</button
+            ><button class="secondary" data-state="create">Back to form</button>
+          </div>
+        </div>
+      </section>
+      <section id="unavailable" hidden>
+        <span class="eyebrow">Your workspaces</span>
+        <h1>Choose a workspace.</h1>
+        <div class="card">
+          <p>
+            Your previously selected workspace is no longer available. Choose an available workspace
+            to continue.
+          </p>
+          <button class="choice" data-workspace="Research lab">Research lab →</button
+          ><button class="secondary" data-state="create">+ Create workspace</button>
+        </div>
+      </section>
+      <section id="error" hidden>
+        <span class="eyebrow">Your workspaces</span>
+        <h1>We couldn't load your workspaces.</h1>
+        <div class="card">
+          <p>Please check your connection and try again.</p>
+          <button class="primary" data-state="chooser">Try again</button>
+        </div>
+      </section>
+    </main>
+    <script>
+      const scenario = document.querySelector("#scenario");
+      function show(state) {
+        const settingsState = state.startsWith("settings");
+        const feedback = document.querySelector("#settings-feedback");
+        const nameError = document.querySelector("#name-error");
+        const nameInput = document.querySelector("#settings-name");
+        feedback.hidden = true;
+        document.querySelector("#reload-settings").hidden = state !== "settings-uncertain";
+        nameError.hidden = true;
+        nameInput.removeAttribute("aria-invalid");
+        if (state === "settings-saved") {
+          feedback.className = "feedback success";
+          feedback.textContent = "Workspace details saved.";
+          feedback.hidden = false;
+        }
+        if (state === "settings-invalid") {
+          nameInput.value = "";
+          nameInput.setAttribute("aria-invalid", "true");
+          nameError.hidden = false;
+        }
+        if (state === "settings-failed") {
+          feedback.className = "feedback error";
+          feedback.textContent =
+            "We couldn't save your changes. Your edits are still here; please try again.";
+          feedback.hidden = false;
+        }
+        if (state === "settings-uncertain") {
+          feedback.className = "feedback warning";
+          feedback.textContent =
+            "We couldn't confirm the save. Your edits are still here. Reload workspace details to check what was saved.";
+          feedback.hidden = false;
+        }
+        document.querySelectorAll("main > section").forEach((section) => {
+          section.hidden = section.id !== (settingsState ? "settings" : state);
+        });
+        scenario.value = state;
+      }
+      scenario.addEventListener("change", () => show(scenario.value));
+      document.addEventListener("click", (event) => {
+        const target = event.target.closest("button");
+        if (!target) return;
+        if (target.dataset.state) show(target.dataset.state);
+        if (target.dataset.workspace) {
+          document.querySelector("#workspace-title").textContent = target.dataset.workspace;
+          document.querySelectorAll(".workspace-tile").forEach((tile) => {
+            tile.querySelector(".tile-meta").textContent =
+              tile.dataset.workspace === target.dataset.workspace
+                ? "Current workspace"
+                : "Open workspace →";
+          });
+          show("home");
+        }
+      });
+      document.querySelector("#reload-settings").addEventListener("click", () => {
+        if (!window.confirm("Reload saved details? Your unsaved edits will be replaced.")) return;
+        document.querySelector("#settings-name").value =
+          document.querySelector("#workspace-title").textContent;
+        document.querySelector("#settings-description").value = "A place for my ideas and notes.";
+        show("settings");
+      });
+      document.querySelector("#settings-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = document.querySelector("#settings-name");
+        if (!input.value.trim()) {
+          show("settings-invalid");
+          input.focus();
+          return;
+        }
+        document.querySelector("#workspace-title").textContent = input.value.trim();
+        show("settings-saved");
+      });
+      document.querySelector("#create-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.querySelector("#name").value.trim();
+        if (!name) return;
+        document.querySelector("#workspace-title").textContent = name;
+        show("home");
+      });
+    </script>
+  </body>
+</html>

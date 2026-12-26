@@ -1,0 +1,137 @@
+@theme {
+  --color-brand-500: oklch(0.62 0.19 264);
+}
+
+.mf-app {
+  --bg: #f8f9ff;
+  --fg: #19213a;
+  --muted: #68718a;
+  --card: #fff;
+  --line: #dce1ef;
+  --accent: #5549db;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font:
+    15px system-ui,
+    sans-serif;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mf-app,
+  .mf-app *,
+  .mf-app *::before,
+  .mf-app *::after {
+    transition:
+      background-color 220ms ease,
+      color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .mf-app {
+    --bg: #101426;
+    --fg: #f5f5ff;
+    --muted: #a8b0ca;
+    --card: #1a2036;
+    --line: #343d59;
+    --accent: #a59eff;
+  }
+}
+.mf-app a {
+  color: inherit;
+  text-decoration: none;
+}
+.mf-app p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.mf-nav {
+  max-width: 1050px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 30px;
+}
+.mf-logo {
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-size: 19px;
+}
+.mf-mark {
+  color: var(--accent);
+  margin-right: 8px;
+}
+.mf-nav-links {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.mf-btn,
+.mf-app a.mf-btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 18px;
+  background: #5549db;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mf-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.mf-eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+}
+:root[data-theme="light"] .mf-app {
+  --bg: #f8f9ff;
+  --fg: #19213a;
+  --muted: #68718a;
+  --card: #fff;
+  --line: #dce1ef;
+  --accent: #5549db;
+}
+:root[data-theme="dark"] .mf-app {
+  --bg: #101426;
+  --fg: #f5f5ff;
+  --muted: #a8b0ca;
+  --card: #1a2036;
+  --line: #343d59;
+  --accent: #a59eff;
+}
+.mf-app :is(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.settings-back {
+  display: inline-block;
+  margin: 0 0 18px;
+  color: var(--accent) !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .mf-nav {
+    padding: 20px;
+  }
+}
+.mf-tile-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
+  color: var(--accent);
+  font-weight: 750;
+}
