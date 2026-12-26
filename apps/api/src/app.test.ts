@@ -45,6 +45,23 @@ describe("health endpoints", () => {
 });
 
 describe("security and error handling", () => {
+  it("rejects malformed JSON without reflecting its contents", async () => {
+    const res = await request(buildApp())
+      .post("/api/workspaces")
+      .set("Content-Type", "application/json")
+      .send('{"name":"private text"');
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("BAD_REQUEST");
+    expect(JSON.stringify(res.body)).not.toContain("private text");
+  });
+
+  it("rejects oversized JSON safely", async () => {
+    const res = await request(buildApp())
+      .post("/api/workspaces")
+      .send({ name: "x".repeat(1_050_000) });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("BAD_REQUEST");
+  });
   it("sets security headers", async () => {
     const res = await request(buildApp()).get("/health");
     expect(res.headers["x-content-type-options"]).toBe("nosniff");

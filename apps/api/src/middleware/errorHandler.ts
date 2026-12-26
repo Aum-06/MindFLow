@@ -15,6 +15,18 @@ export function createErrorHandler(logger: Logger) {
   ): void {
     const requestId = getRequestId();
 
+    if (
+      err &&
+      typeof err === "object" &&
+      "type" in err &&
+      (err.type === "entity.parse.failed" || err.type === "entity.too.large")
+    ) {
+      res
+        .status(400)
+        .json({ error: { code: "BAD_REQUEST", message: "Invalid request body", requestId } });
+      return;
+    }
+
     if (isAppError(err)) {
       if (err.status >= 500) {
         logger.error({ err, requestId, code: err.code }, "request failed");

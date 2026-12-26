@@ -27,7 +27,7 @@ where useful, and whether user approval is required.
 ## Part A — Open product decisions (Q1–Q21)
 
 ### Q1 — Individual vs. team model for the first release
-**Status:** Decided (reconfirmed 2026-12-19)
+**Status:** Decided (reconfirmed 2026-12-19; individual workspace settings, restoration, creation and home amended 2026-12-26)
 **Question:** Is the first release primarily for individual users, small teams, or both?
 **Why it matters:** Determines whether invitations, four roles, ownership transfer, and member management
 are MVP or later. It is the single largest scope lever in Phase 1.
@@ -332,3 +332,9 @@ and update the corresponding question's status above. Never erase prior entries.
 | 2026-12-19 | PRD-01 scope approval | Approve the reviewed authentication requirements and proceed with module planning. Preserve the seven slice IDs and the core-first delivery order. | The confirmed product and architecture decisions define the demo and later release scope. Each implementation slice still requires its own approval. | PRD-01, PLAN.md |
 
 | 2026-12-20 | Q21 (demo screening revision) | Defer compromised-password screening for the demo; retain the minimum-length policy. Add screening before accepting real users. Supersedes the demo screening rollout above. | The owner removed the local list requirement from S02. | PRD-01 (AUTH-002/021/027), S02/S04 |
+| 2026-12-22 | Q21 (delivery sequence) | Defer S03 email verification while advancing the core workspace demo. S04 and S05 remain planned with their existing dependencies; review PRD-02 next. | Prioritize the workspace experience for the demo. This changes sequencing, not first-release auth scope; email ownership remains unverified until proven and verification and reliable delivery are needed before accepting real users. | PRD-01 S03–S05, PRD-02, delivery roadmap |
+| 2026-12-26 | Q1 (individual workspace settings) | In the individual demo, allow the Owner to edit the workspace name and optional description. Defer other workspace preferences and default access settings; usage information is planned with PRD-09 and member management remains on hold. | Provide useful workspace editing while keeping the demo focused and leaving future settings to their owning features. | PRD-02 (WS-006) |
+| 2026-12-26 | Q1 (workspace restoration) | On return in the same browser, restore the signed-in user's last-used workspace in that browser only if the user still has access. If no selection is remembered for that user or it is no longer accessible, show available workspaces for selection, or prompt creation if none exist. A service failure is not an empty list. | Let different browsers resume their own recent work without treating a remembered selection as authorization or misrepresenting an outage. | PRD-02 (WS-003–005) |
+| 2026-12-26 | Q1 (workspace creation) | After successful creation, open the new workspace as the active workspace; the user can switch back to another accessible workspace. | Let the user begin working in the workspace they just created without an extra selection step. | PRD-02 (WS-001–005) |
+| 2026-12-26 | Q1 (workspace home) | Open a simple workspace home showing its name and indicating that knowledge features are forthcoming; PRD-03 supplies the Knowledge Hub later. | Complete the workspace creation journey without depending on an unfinished module or implying unavailable features work. | PRD-02 (WS-001–005), PRD-03 |
+| 2026-12-26 | PRD-02 scope approval | Approve the reviewed individual demo scope and proceed to delivery planning; implementation slices require separate review. | Establish an agreed workspace foundation and user journey while keeping later collaboration capabilities on hold. | PRD-02, delivery roadmap |
