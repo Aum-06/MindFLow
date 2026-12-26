@@ -2,7 +2,7 @@
 
 Planned against the PRD approved 2026-12-19 · [Requirements](PRD.md) · [Architecture](../../architecture/OVERVIEW.md)
 
-Delivery order from the [Q21 decision log](../../planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md): S01 → S02 → S06 → S07 for the core demo, then S03 → S04 → S05 to complete the approved authentication scope. Continue these slices as part of the [core delivery roadmap](../../planning/README.md), postponing production hardening that is not needed for the demo.
+S01 → S02 → S06 → S07 are merged. The owner deferred S03 while the core workspace demo advances; S04 and S05 remain planned with their existing dependencies and follow S03 when resumed. This changes delivery priority, not the approved authentication requirements. See the [decision log](../../planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) and [core delivery roadmap](../../planning/README.md).
 Prototype and review auth UI before implementing the corresponding UI flows. Backend-only S01 can proceed to slice planning.
 
 IDs below share the AUTH prefix. Dependencies describe prerequisites, not approval. One slice per reviewable change.
@@ -13,7 +13,7 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 | [S02](slices/S02-authentication.md) | Deliver email/password registration, sign-in, sign-out and protected access using JWTs and server-side revocation. | 001 partial, 002, 004–007, 016, 018–020 foundations, 022 | S01 | Merged | [PR #26](https://github.com/Aum-06/MindFLow/pull/26); CI, Security and [verification](slices/S02-authentication.md#verification-evidence) passed |
 | [S06](slices/S06-profile-account.md) | Manage profile and preferences, sign out all other sessions, accept deletion requests, suspend/restore through an audited internal command. | 008–010, 012 partial, 013–014, 026 | S02, reviewed settings UI | Merged | [PR #29](https://github.com/Aum-06/MindFLow/pull/29); CI, Security and local PostgreSQL verification passed |
 | [S07](slices/S07-workspace-handoff.md) | Authenticated handoff to workspace selection, prompt users with no workspaces to create one. | 015 partial | S02, S06, reviewed onboarding UI | Merged | [PR #31](https://github.com/Aum-06/MindFLow/pull/31); CI, Security and local verification passed |
-| S03 | Verify email, resend links, enforce optional gate and test email through a private inbox or Resend. | 003, 025 | S02, private test inbox, Resend credentials for real delivery test | Planned | — |
+| S03 | Verify email, resend links, enforce optional gate and test email through a private inbox or Resend. | 003, 025 | S02, private test inbox, Resend credentials for real delivery test | Deferred; draft unapproved | — |
 | S04 | Reset and change passwords, validate single-use recovery links and session invalidation. | 012 password, 021, 027 partial | S02, S03, S06 settings UI | Planned | — |
 | S05 | Google and GitHub sign-in, safe linking and first password setup after provider re-authentication. | 001 remaining, 002 provider, 005 provider, 013 provider re-auth, 023–024, 027 remaining | S02, S03, S04, S06, provider development credentials | Planned | — |
 
@@ -58,4 +58,4 @@ IDs below share the AUTH prefix. Dependencies describe prerequisites, not approv
 
 ## Active slice
 
-S07 is merged. S03 is next to plan, with its UI reviewed before implementation. See [progress](../../PROGRESS.md).
+S07 is merged. S03 is deferred; S04 and S05 remain dependent on earlier auth slices. Review PRD-02 next; see [progress](../../PROGRESS.md).

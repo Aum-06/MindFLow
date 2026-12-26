@@ -1,0 +1,233 @@
+import { randomUUID } from "node:crypto";
+import express from "express";
+import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createDatabase } from "@mindflow/database";
+import { createWorkspaceRouter } from "./router.js";
+import { issueToken } from "../auth/security/tokens.js";
+import { authorizeWorkspace } from "./authorization.js";
+
+const url = process.env.TEST_DATABASE_URL;
+const db = url ? createDatabase(url) : undefined;
+(url ? describe : describe.skip)("workspace API with PostgreSQL", () => {
+  const database = db!;
+  const origin = "http://localhost:5173";
+  const tokens = {
+    key: new TextEncoder().encode("integration-only-key-at-least-32-bytes"),
+    issuer: "test",
+    audience: "test",
+  };
+  const users = [randomUUID(), randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+  const sessions = users.map(() => randomUUID());
+  const cookies: string[] = [];
+  const app = express();
+  let workspaceId = "";
+  const write = () =>
+    request(app).post("/api/workspaces").set("Origin", origin).set("X-MindFlow-Request", "1");
+  beforeAll(async () => {
+    app.use(express.json());
+    app.use(
+      "/api/workspaces",
+      createWorkspaceRouter({
+        database,
+        tokens,
+        origins: [origin],
+        secureCookies: false,
+        dummyHash: "unused",
+      }),
+    );
+    for (let i = 0; i < users.length; i++) {
+      await database.user.create({ data: { id: users[i]!, email: `${users[i]}@example.test` } });
+      await database.session.create({
+        data: {
+          id: sessions[i]!,
+          userId: users[i]!,
+          lastActivityAt: new Date(),
+          expiresAt: new Date(Date.now() + 3600000),
+        },
+      });
+      cookies.push(
+        `mindflow_access=${await issueToken(tokens, "access", { userId: users[i]!, sessionId: sessions[i]! }, new Date(Date.now() + 3600000))}`,
+      );
+    }
+  });
+  afterAll(async () => {
+    await database.workspace.deleteMany({ where: { ownerId: { in: users } } });
+    await database.session.deleteMany({ where: { userId: { in: users } } });
+    await database.user.deleteMany({ where: { id: { in: users } } });
+    await database.$disconnect();
+  });
+  it("creates a durable workspace and isolates access", async () => {
+    expect((await request(app).get("/api/workspaces")).status).toBe(401);
+    expect(
+      (await request(app).get("/api/workspaces/not-a-uuid").set("Cookie", cookies[0]!)).status,
+    ).toBe(400);
+    expect(
+      (
+        await request(app)
+          .post("/api/workspaces")
+          .set("Cookie", cookies[0]!)
+          .send({ name: "No origin" })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post("/api/workspaces")
+          .set("Origin", "http://evil.test")
+          .set("X-MindFlow-Request", "1")
+          .set("Cookie", cookies[0]!)
+          .send({ name: "x" })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post("/api/workspaces")
+          .set("Origin", origin)
+          .set("Cookie", cookies[0]!)
+          .send({ name: "x" })
+      ).status,
+    ).toBe(403);
+    for (const data of [
+      { name: " " },
+      { name: "x".repeat(101) },
+      { name: "x", ownerId: users[1] },
+      { name: "x", role: "Admin" },
+    ]) {
+      expect((await write().set("Cookie", cookies[0]!).send(data)).status).toBe(400);
+    }
+    const created = await write()
+      .set("Cookie", cookies[0]!)
+      .send({ name: "  Research  ", description: "notes" });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({
+      name: "Research",
+      description: "notes",
+      ownerId: users[0],
+      role: "Owner",
+      settings: {},
+    });
+    workspaceId = created.body.id as string;
+    expect(
+      await authorizeWorkspace(database, users[0]!, workspaceId, "editSettings"),
+    ).not.toBeNull();
+    expect(await authorizeWorkspace(database, users[0]!, workspaceId, "unknown")).toBeNull();
+    expect(await authorizeWorkspace(database, users[4]!, workspaceId, "read")).toBeNull();
+    expect(
+      await database.workspaceMembership.count({ where: { workspaceId, role: "Owner" } }),
+    ).toBe(1);
+    expect((await request(app).get("/api/workspaces").set("Cookie", cookies[1]!)).body).toEqual([]);
+    expect(
+      (await request(app).get(`/api/workspaces/${workspaceId}`).set("Cookie", cookies[1]!)).status,
+    ).toBe(404);
+    const second = await write().set("Cookie", cookies[0]!).send({ name: "Another" });
+    expect(second.status).toBe(201);
+    expect(second.body.description).toBeNull();
+    const missing = await request(app)
+      .get(`/api/workspaces/${randomUUID()}`)
+      .set("Cookie", cookies[1]!);
+    const inaccessible = await request(app)
+      .get(`/api/workspaces/${second.body.id}`)
+      .set("Cookie", cookies[1]!);
+    expect(inaccessible.status).toBe(404);
+    expect(inaccessible.body).toEqual(missing.body);
+    await database.$disconnect();
+    expect(
+      (await database.workspace.findUniqueOrThrow({ where: { id: second.body.id } })).settings,
+    ).toEqual({});
+    for (const [i, role] of [
+      [1, "Admin"],
+      [2, "Member"],
+      [3, "Viewer"],
+    ] as const) {
+      await database.workspaceMembership.create({ data: { workspaceId, userId: users[i]!, role } });
+      expect(await authorizeWorkspace(database, users[i]!, workspaceId, "read")).not.toBeNull();
+      expect(await authorizeWorkspace(database, users[i]!, workspaceId, "editSettings")).toBeNull();
+      expect(
+        (await request(app).get(`/api/workspaces/${workspaceId}`).set("Cookie", cookies[i]!)).body
+          .role,
+      ).toBe(role);
+      expect(
+        (await request(app).get(`/api/workspaces/${second.body.id}`).set("Cookie", cookies[i]!))
+          .status,
+      ).toBe(404);
+    }
+    await database.workspaceMembership.delete({
+      where: { workspaceId_userId: { workspaceId, userId: users[3]! } },
+    });
+    expect(
+      (await request(app).get(`/api/workspaces/${workspaceId}`).set("Cookie", cookies[3]!)).status,
+    ).toBe(404);
+    await database.session.update({ where: { id: sessions[0]! }, data: { revokedAt: new Date() } });
+    expect((await request(app).get("/api/workspaces").set("Cookie", cookies[0]!)).status).toBe(401);
+    await database.session.update({
+      where: { id: sessions[1]! },
+      data: { expiresAt: new Date(0) },
+    });
+    expect((await request(app).get("/api/workspaces").set("Cookie", cookies[1]!)).status).toBe(401);
+    await database.user.update({ where: { id: users[2]! }, data: { status: "suspended" } });
+    expect((await request(app).get("/api/workspaces").set("Cookie", cookies[2]!)).status).toBe(401);
+  }, 60000);
+  it("reports database failures safely and rolls back creation", async () => {
+    const failingDatabase = new Proxy(database, {
+      get(target, property, receiver) {
+        if (property === "workspaceMembership")
+          return {
+            findMany: () => {
+              throw new Error("private workspace text");
+            },
+          };
+        if (property === "$transaction")
+          return (callback: (tx: unknown) => Promise<unknown>) =>
+            target.$transaction((tx) =>
+              callback(
+                new Proxy(tx, {
+                  get(transaction, name, txReceiver) {
+                    if (name === "workspaceMembership")
+                      return {
+                        create: () => {
+                          throw new Error("private workspace text");
+                        },
+                      };
+                    return Reflect.get(transaction, name, txReceiver);
+                  },
+                }),
+              ),
+            );
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    const failingApp = express();
+    failingApp.use(express.json());
+    failingApp.use(
+      "/api/workspaces",
+      createWorkspaceRouter({
+        database: failingDatabase,
+        tokens,
+        origins: [origin],
+        secureCookies: false,
+        dummyHash: "unused",
+      }),
+    );
+    failingApp.use(
+      (error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+        res.status(500).json({ message: error.message });
+      },
+    );
+    expect(
+      (await request(failingApp).get("/api/workspaces").set("Cookie", cookies[4]!)).body,
+    ).toEqual({ message: "Workspace operation failed" });
+    expect(
+      (
+        await request(failingApp)
+          .post("/api/workspaces")
+          .set("Origin", origin)
+          .set("X-MindFlow-Request", "1")
+          .set("Cookie", cookies[4]!)
+          .send({ name: "private workspace text" })
+      ).status,
+    ).toBe(500);
+    expect(await database.workspace.count({ where: { ownerId: users[4]! } })).toBe(0);
+  }, 60000);
+});

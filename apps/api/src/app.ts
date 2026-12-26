@@ -10,6 +10,7 @@ import { createErrorHandler } from "./middleware/errorHandler.js";
 import { createHealthRouter } from "./routes/health.js";
 import { createAuthRouter } from "./auth/routes/router.js";
 import type { AuthOptions } from "./auth/controllers/controller.js";
+import { createWorkspaceRouter } from "./workspace/router.js";
 
 export interface CreateAppOptions {
   logger: Logger;
@@ -35,7 +36,10 @@ export function createApp(options: CreateAppOptions): Express {
 
   app.use(createHealthRouter(options.checkDatabase));
   app.use(defaultRateLimiter);
-  if (options.auth) app.use("/api/auth", createAuthRouter(options.auth));
+  if (options.auth) {
+    app.use("/api/auth", createAuthRouter(options.auth));
+    app.use("/api/workspaces", createWorkspaceRouter(options.auth));
+  }
 
   // Unmatched routes return the consistent error shape.
   app.use((_req, res) => {

@@ -18,6 +18,13 @@ enum OAuthProvider {
   github
 }
 
+enum WorkspaceRole {
+  Owner
+  Admin
+  Member
+  Viewer
+}
+
 model User {
   id                  String   @id @default(uuid()) @db.Uuid
   email               String
@@ -37,6 +44,31 @@ model User {
   verificationTokens  EmailVerificationToken[]
   resetTokens         PasswordResetToken[]
   lifecycleEvents     AccountLifecycleEvent[]
+  ownedWorkspaces     Workspace[]
+  workspaceMemberships WorkspaceMembership[]
+}
+
+model Workspace {
+  id          String @id @default(uuid()) @db.Uuid
+  name        String
+  description String?
+  settings    Json @default("{}")
+  ownerId     String @db.Uuid
+  ownerRole   WorkspaceRole @default(Owner)
+  owner       User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  memberships WorkspaceMembership[]
+}
+
+model WorkspaceMembership {
+  workspaceId String @db.Uuid
+  userId      String @db.Uuid
+  role        WorkspaceRole
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@id([workspaceId, userId])
+  @@unique([workspaceId, userId, role])
+  @@index([userId])
 }
 
 model AccountLifecycleEvent {
