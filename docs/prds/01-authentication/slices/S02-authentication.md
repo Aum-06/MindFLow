@@ -17,9 +17,9 @@ Test registration, duplicates, sign-in failures, session persistence, expiry, re
 
 ## Acceptance mapping
 
-- Registration, duplicate identities, denied sign-in, cookies, expiry, refresh and logout: `apps/api/src/auth/routes/router.integration.test.ts`, passed against Neon development.
-- Protected access and revocation: `apps/api/src/auth/repositories/sessions.test.ts` and the router tests, including invalid sessions and database failure.
-- CSRF, origin and rate limiting: `apps/api/src/auth/routes/router.test.ts`.
+- Registration, duplicate identities, denied sign-in, cookies, expiry, refresh and logout: `apps/api/tests/integration/auth/router.integration.test.ts`, passed against Neon development.
+- Protected access and revocation: `apps/api/tests/unit/auth/session-store.test.ts` and the router tests, including invalid sessions and database failure.
+- CSRF, origin and rate limiting: `apps/api/tests/http/auth/router.test.ts`.
 - Session reload and responsive flows: browser checks above; automated frontend coverage currently focuses on registration.
 - Latest verification: focused API tests, `pnpm verify`, and `pnpm docs:check` passed; database tests were skipped in this run, with the earlier development-database pass recorded above. Independent change and security reviews reported no new actionable authentication defect.
 - Operational follow-up: rotate the development database credential exposed in tool output and update local connections; rotation may disconnect active sessions.

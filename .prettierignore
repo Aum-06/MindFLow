@@ -4,3 +4,6 @@ build
 coverage
 pnpm-lock.yaml
 *.md
+
+# Preserve the local authentication prototype while it is a draft.
+/docs/prds/01-authentication/slices/S03-verification-prototype.html

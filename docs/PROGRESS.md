@@ -1,13 +1,13 @@
 # MindFlow progress
 
-**Baseline** Main at `a166015` (PR 35). Authentication S01, S02, S06 and S07 and workspace S01 and S02 are merged.
+**Baseline** Main at `d1cfb81` (PR 36). Authentication S01, S02, S06 and S07 and workspace S01 and S02 are merged.
 
-**Next step** Confirm the base and implementation readiness of PRD-02 S03 after the [S02 merge](https://github.com/Aum-06/MindFLow/pull/35); see the [workspace delivery plan](prds/02-workspaces/PLAN.md). Authentication S03 remains deferred.
+**Active** PRD-02 [S03](prds/02-workspaces/slices/S03-workspace-switching.md) is in review on `workspace-s03-and-structure`, based on `d1cfb81`. The branch also contains the requested [repository reorganization](../WORKFLOW.md#where-code-goes). Verification and independent reviews passed locally; CI and merge remain pending. Authentication S03 remains deferred.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
 | 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 4/7 merged |
-| 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | [Delivery plan](prds/02-workspaces/PLAN.md) · 2/4 merged; S03 next |
+| 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | [Delivery plan](prds/02-workspaces/PLAN.md) · 2/3 merged; S03 in review; S04 folded into S03 |
 | 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
 | 05 | [Search and Retrieval](prds/05-retrieval/PRD.md) | Planned |

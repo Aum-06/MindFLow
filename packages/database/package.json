@@ -14,7 +14,7 @@
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests --exclude \"**/dist/**\"",
+    "test": "vitest run tests",
     "prisma:validate": "prisma validate",
     "prisma:migrate:deploy": "prisma migrate deploy"
   },

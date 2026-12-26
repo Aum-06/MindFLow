@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { restoreTheme, isTheme, applyTheme } from "../lib/theme";
+import { restoreTheme, isTheme, applyTheme } from "../shared/theme/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router";
-import { AppRoutes } from "../routes/AppRoutes";
+import { AppRoutes } from "./AppRoutes";
 
 const queryClient = new QueryClient();
 

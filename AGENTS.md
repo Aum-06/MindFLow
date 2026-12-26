@@ -11,3 +11,6 @@ Implement one approved slice on its intended base. Keep the current handoff in p
 - Local feature or fix branch commits are allowed after verification. Omit AI tool names from commit messages.
 
 Use the main agent for routine changes. See [the workflow](WORKFLOW.md) for on-demand skills and independent review roles.
+
+- Never include `codex` in branch names.
+- Keep slice delivery and closeout in one PR. Do not create separate closeout PRs.
