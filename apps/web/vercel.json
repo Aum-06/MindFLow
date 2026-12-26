@@ -6,6 +6,7 @@
     { "source": "/sign-up", "destination": "/index.html" },
     { "source": "/auth", "destination": "/index.html" },
     { "source": "/settings", "destination": "/index.html" },
-    { "source": "/workspace", "destination": "/index.html" }
+    { "source": "/workspace", "destination": "/index.html" },
+    { "source": "/workspace/:path*", "destination": "/index.html" }
   ]
 }

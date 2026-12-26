@@ -1,4 +1,4 @@
-import { Router, type ErrorRequestHandler } from "express";
+import { Router, type ErrorRequestHandler, type RequestHandler } from "express";
 import { z } from "zod";
 import type { AuthOptions } from "../auth/controllers/controller.js";
 import { createAuthService } from "../auth/services/service.js";
@@ -40,46 +40,65 @@ export function createWorkspaceRouter(options: AuthOptions): Router {
       return;
     }
     res.locals.workspaceClaims = claims;
+    res.setHeader("X-MindFlow-User", claims.userId);
     next();
   });
-  router.post("/", async (req, res) => {
-    const parsed = input.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: { code: "INVALID_INPUT", message: "Check workspace values" } });
-      return;
-    }
-    const claims = res.locals.workspaceClaims as { userId: string; sessionId: string };
-    const workspace = await options.database.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${claims.userId}::uuid FOR UPDATE`;
-      const active = await tx.session.count({
-        where: {
-          id: claims.sessionId,
-          userId: claims.userId,
-          revokedAt: null,
-          expiresAt: { gt: new Date() },
-          user: { status: "active" },
-        },
+  const createWorkspace =
+    (firstOnly: boolean): RequestHandler =>
+    async (req, res) => {
+      const parsed = input.safeParse(req.body);
+      if (!parsed.success) {
+        res
+          .status(400)
+          .json({ error: { code: "INVALID_INPUT", message: "Check workspace values" } });
+        return;
+      }
+      const claims = res.locals.workspaceClaims as { userId: string; sessionId: string };
+      const workspace = await options.database.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${claims.userId}::uuid FOR UPDATE`;
+        const active = await tx.session.count({
+          where: {
+            id: claims.sessionId,
+            userId: claims.userId,
+            revokedAt: null,
+            expiresAt: { gt: new Date() },
+            user: { status: "active" },
+          },
+        });
+        if (!active) return null;
+        if (
+          firstOnly &&
+          (await tx.workspaceMembership.count({ where: { userId: claims.userId } }))
+        ) {
+          return "already_exists" as const;
+        }
+        const created = await tx.workspace.create({
+          data: {
+            name: parsed.data.name,
+            description: parsed.data.description ?? null,
+            ownerId: claims.userId,
+          },
+        });
+        await tx.workspaceMembership.create({
+          data: { workspaceId: created.id, userId: claims.userId, role: "Owner" },
+        });
+        return created;
       });
-      if (!active) return null;
-      const created = await tx.workspace.create({
-        data: {
-          name: parsed.data.name,
-          description: parsed.data.description ?? null,
-          ownerId: claims.userId,
-        },
-      });
-      await tx.workspaceMembership.create({
-        data: { workspaceId: created.id, userId: claims.userId, role: "Owner" },
-      });
-      return created;
-    });
-    if (!workspace) {
-      res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in required" } });
-      return;
-    }
-    const { ownerRole: _ownerRole, ...result } = workspace;
-    res.status(201).json({ ...result, role: "Owner" });
-  });
+      if (!workspace) {
+        res.status(401).json({ error: { code: "UNAUTHENTICATED", message: "Sign in required" } });
+        return;
+      }
+      if (workspace === "already_exists") {
+        res
+          .status(409)
+          .json({ error: { code: "WORKSPACE_EXISTS", message: "Choose an existing workspace" } });
+        return;
+      }
+      const { ownerRole: _ownerRole, ...result } = workspace;
+      res.status(201).json({ ...result, role: "Owner" });
+    };
+  router.post("/", createWorkspace(false));
+  router.post("/first", createWorkspace(true));
   router.get("/", async (_req, res) => {
     const claims = res.locals.workspaceClaims as { userId: string };
     const memberships = await options.database.workspaceMembership.findMany({

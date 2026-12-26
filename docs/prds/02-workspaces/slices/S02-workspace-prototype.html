@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MindFlow — workspace prototype</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #19213a;
+        background: #f8f9ff;
+        font:
+          15px/1.55 system-ui,
+          sans-serif;
+      }
+      .review {
+        background: #eae8ff;
+        padding: 14px 24px;
+        color: #302974;
+      }
+      .review-inner {
+        max-width: 1050px;
+        margin: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+        align-items: center;
+      }
+      .review label {
+        font-weight: 700;
+      }
+      select {
+        font: inherit;
+        padding: 7px 32px 7px 10px;
+        border: 1px solid #a9a2d9;
+        border-radius: 8px;
+        background: white;
+      }
+      .review small {
+        font-size: 13px;
+      }
+      header {
+        max-width: 1050px;
+        padding: 22px 30px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .logo {
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+      .logo span {
+        color: #5549db;
+        margin-right: 8px;
+      }
+      nav {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      nav span {
+        color: #48516a;
+      }
+      .theme-button {
+        border: 1px solid #c7c4ea;
+        border-radius: 9px;
+        background: transparent;
+        color: inherit;
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+      }
+      .theme-button svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      body.dark {
+        color: #f5f5ff;
+        background: #101426;
+      }
+      body.dark .review {
+        background: #28254c;
+        color: #eeeaff;
+      }
+      body.dark .card,
+      body.dark .choice,
+      body.dark input,
+      body.dark textarea,
+      body.dark .secondary {
+        background: #1a2036;
+        color: #f5f5ff;
+        border-color: #46506f;
+      }
+      body.dark p,
+      body.dark .hint,
+      body.dark .choice small,
+      body.dark nav span {
+        color: #bbc3d9;
+      }
+      body.dark .eyebrow,
+      body.dark .logo span {
+        color: #aaa2ff;
+      }
+      body.dark .icon {
+        background: #34305c;
+        color: #c1baff;
+      }
+      body.dark .theme-button {
+        border-color: #626b89;
+      }
+      main {
+        max-width: 650px;
+        margin: 4vh auto;
+        padding: 0 24px 24px;
+      }
+      .eyebrow {
+        color: #5549db;
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+      }
+      h1 {
+        font-size: clamp(32px, 6vw, 46px);
+        line-height: 1.12;
+        letter-spacing: -0.045em;
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        letter-spacing: -0.02em;
+      }
+      p {
+        color: #5b667e;
+        margin: 0 0 16px;
+      }
+      .card {
+        background: white;
+        border: 1px solid #dce1ef;
+        border-radius: 18px;
+        padding: 24px;
+        margin-top: 20px;
+        box-shadow: 0 12px 40px #2930640b;
+      }
+      label.field {
+        display: block;
+        font-weight: 650;
+        margin: 0 0 7px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid #aab5ca;
+        border-radius: 9px;
+        padding: 11px 12px;
+        font: inherit;
+        color: #19213a;
+        background: white;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 64px;
+      }
+      .hint {
+        display: block;
+        font-size: 13px;
+        color: #5b667e;
+        margin: 5px 0 14px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      .primary {
+        background: #5549db;
+        color: white;
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 18px;
+        font-weight: 650;
+      }
+      .secondary {
+        color: #4539ba;
+        background: white;
+        border: 1px solid #c7c4ea;
+        border-radius: 10px;
+        padding: 11px 17px;
+        font-weight: 650;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 20px;
+      }
+      .alert {
+        border-left: 3px solid #b33a51;
+        background: #fff3f4;
+        padding: 13px 15px;
+        margin-bottom: 20px;
+        color: #80243a;
+      }
+      .choice {
+        width: 100%;
+        text-align: left;
+        padding: 16px;
+        background: white;
+        border: 1px solid #dce1ef;
+        border-radius: 10px;
+        margin-top: 10px;
+        color: #19213a;
+      }
+      .choice strong,
+      .choice small {
+        display: block;
+      }
+      .choice small {
+        color: #5b667e;
+        margin-top: 3px;
+      }
+      .icon {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: #efedff;
+        color: #5549db;
+        font-size: 23px;
+        margin-bottom: 18px;
+      }
+      :focus-visible {
+        outline: 3px solid #8278f0;
+        outline-offset: 3px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 480px) {
+        header {
+          padding: 14px 20px;
+        }
+        main {
+          margin-top: 2vh;
+          padding-inline: 20px;
+        }
+        .card {
+          padding: 19px;
+        }
+        .review {
+          padding-inline: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="review" aria-label="Prototype controls">
+      <div class="review-inner">
+        <label for="scenario">Review a state</label>
+        <select id="scenario">
+          <option value="create">First workspace</option>
+          <option value="chooser">Existing workspaces</option>
+          <option value="home">Workspace home</option>
+          <option value="loading">Loading</option>
+          <option value="list-error">List unavailable</option>
+          <option value="create-error">Creation response lost</option>
+          <option value="detail-error">Home unavailable</option>
+          <option value="not-found">Workspace inaccessible</option>
+        </select>
+        <small>Interactive mockup · sample data only · no account or workspace is changed</small>
+      </div>
+    </aside>
+    <header>
+      <div class="logo"><span>✦</span>MindFlow</div>
+      <nav aria-label="Account">
+        <button
+          class="theme-button"
+          type="button"
+          id="theme"
+          aria-label="Switch to dark theme"
+          title="Switch to dark theme"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+          </svg></button
+        ><span>Settings</span><span>Sign out</span>
+      </nav>
+    </header>
+    <main>
+      <section data-view="create">
+        <div class="eyebrow">Your workspace</div>
+        <h1>Make space for your ideas.</h1>
+        <p>
+          A workspace is where your ideas and information will come together. Start by giving yours
+          a name.
+        </p>
+        <form class="card" id="create-form">
+          <label class="field" for="name">Workspace name</label>
+          <input
+            id="name"
+            name="name"
+            maxlength="100"
+            placeholder="e.g. My workspace"
+            required
+            aria-describedby="name-hint"
+          />
+          <span class="hint" id="name-hint">You can change this later. Up to 100 characters.</span>
+          <label class="field" for="description"
+            >Description <span style="font-weight: 400">(optional)</span></label
+          >
+          <textarea
+            id="description"
+            name="description"
+            maxlength="2000"
+            placeholder="What will you use this space for?"
+            aria-describedby="description-hint"
+          ></textarea>
+          <span class="hint" id="description-hint">Up to 2,000 characters.</span>
+          <button class="primary" type="submit">Create workspace</button>
+        </form>
+      </section>
+      <section data-view="chooser" hidden>
+        <div class="eyebrow">Your workspaces</div>
+        <h1>Choose a workspace.</h1>
+        <p>Open a space to pick up where you left off.</p>
+        <div class="card">
+          <h2>Available to you</h2>
+          <p>Select a workspace to continue.</p>
+          <button class="choice" type="button" data-open="Ideas">
+            <strong>Ideas</strong><small>Personal notes and inspiration</small>
+          </button>
+          <button class="choice" type="button" data-open="Research">
+            <strong>Research</strong><small>Research projects and reading</small>
+          </button>
+        </div>
+      </section>
+      <section data-view="home" hidden>
+        <div class="eyebrow">Your workspace</div>
+        <h1 id="home-name">Ideas</h1>
+        <p>Your space for ideas and information.</p>
+        <div class="card">
+          <div class="icon" aria-hidden="true">✦</div>
+          <h2>A home for your knowledge</h2>
+          <p>
+            Knowledge features are coming soon. You'll be able to bring your information together
+            here.
+          </p>
+        </div>
+      </section>
+      <section data-view="loading" hidden>
+        <div class="eyebrow">Your workspace</div>
+        <h1>Getting things ready.</h1>
+        <div class="card"><p role="status">Loading your workspaces…</p></div>
+      </section>
+      <section data-view="list-error" hidden>
+        <div class="eyebrow">Your workspaces</div>
+        <h1>We couldn't load your workspaces.</h1>
+        <div class="card">
+          <p role="alert">Please check your connection and try again.</p>
+          <button class="primary" type="button" data-go="chooser">Try again</button>
+        </div>
+      </section>
+      <section data-view="create-error" hidden>
+        <div class="eyebrow">Your workspace</div>
+        <h1>Make space for your ideas.</h1>
+        <p>Your workspace may have been created, but we couldn't confirm it.</p>
+        <div class="card">
+          <div class="alert" role="alert">
+            Check your workspace list before trying again to avoid creating a duplicate.
+          </div>
+          <div class="actions">
+            <button class="primary" type="button" data-go="chooser">Check workspaces</button
+            ><button class="secondary" type="button" data-go="create">Back to form</button>
+          </div>
+        </div>
+      </section>
+      <section data-view="detail-error" hidden>
+        <div class="eyebrow">Your workspace</div>
+        <h1>We couldn't load this workspace.</h1>
+        <div class="card">
+          <p role="alert">Please check your connection and try again.</p>
+          <div class="actions">
+            <button class="primary" type="button" data-go="home">Try again</button
+            ><button class="secondary" type="button" data-go="chooser">View workspaces</button>
+          </div>
+        </div>
+      </section>
+      <section data-view="not-found" hidden>
+        <div class="eyebrow">Your workspace</div>
+        <h1>Workspace unavailable.</h1>
+        <div class="card">
+          <p role="alert">This workspace may no longer be available to you.</p>
+          <button class="primary" type="button" data-go="chooser">View workspaces</button>
+        </div>
+      </section>
+    </main>
+    <script>
+      const selector = document.querySelector("#scenario");
+      const theme = document.querySelector("#theme");
+      theme.addEventListener("click", () => {
+        const dark = document.body.classList.toggle("dark");
+        const label = dark ? "Switch to light theme" : "Switch to dark theme";
+        theme.setAttribute("aria-label", label);
+        theme.title = label;
+        theme.innerHTML = dark
+          ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>'
+          : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>';
+      });
+      function show(view) {
+        document.querySelectorAll("[data-view]").forEach((section) => {
+          section.hidden = section.dataset.view !== view;
+        });
+        selector.value = view;
+      }
+      selector.addEventListener("change", () => show(selector.value));
+      document.querySelector("#create-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = document.querySelector("#name");
+        if (!name.value.trim()) {
+          name.setCustomValidity("Enter a workspace name.");
+          name.reportValidity();
+          return;
+        }
+        name.setCustomValidity("");
+        document.querySelector("#home-name").textContent = name.value.trim();
+        show("home");
+      });
+      document
+        .querySelector("#name")
+        .addEventListener("input", (event) => event.target.setCustomValidity(""));
+      document
+        .querySelectorAll("[data-go]")
+        .forEach((button) => button.addEventListener("click", () => show(button.dataset.go)));
+      document.querySelectorAll("[data-open]").forEach((button) =>
+        button.addEventListener("click", () => {
+          document.querySelector("#home-name").textContent = button.dataset.open;
+          show("home");
+        }),
+      );
+    </script>
+  </body>
+</html>

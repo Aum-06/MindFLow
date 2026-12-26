@@ -74,5 +74,8 @@ session-exports/
 # Personal workspace foundation decisions and review reference
 /docs/prds/02-workspaces/slices/S01-decisions-reference.local.md
 
+# Personal S02 UX issues and fixes reference
+/docs/prds/02-workspaces/slices/S02-ux-issues-and-fixes.md
+
 # Unused local password corpus; provenance not cleared for distribution
 /apps/api/data/password-blocklist/

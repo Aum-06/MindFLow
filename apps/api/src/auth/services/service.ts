@@ -22,10 +22,10 @@ export function createAuthService(database: Database, tokens: TokenConfig, dummy
       }
       return (await sessions.isActive(claims)) ? claims : null;
     },
-    async register(email: string, password: string) {
+    async register(email: string, password: string, displayName?: string) {
       const hash = await hashPassword(password);
       try {
-        await repository.createUser(email.trim(), hash);
+        await repository.createUser(email.trim(), hash, displayName);
       } catch (error) {
         if (!(error && typeof error === "object" && "code" in error && error.code === "P2002"))
           throw error;

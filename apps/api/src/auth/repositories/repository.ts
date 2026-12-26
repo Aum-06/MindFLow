@@ -4,8 +4,8 @@ type Database = ReturnType<typeof createDatabase>;
 
 export function createAuthRepository(database: Database) {
   return {
-    createUser(email: string, passwordHash: string) {
-      return database.user.create({ data: { email, passwordHash } });
+    createUser(email: string, passwordHash: string, displayName?: string) {
+      return database.user.create({ data: { email, passwordHash, displayName } });
     },
     findByEmail(email: string) {
       return database.user.findUnique({ where: { emailNormalized: email.trim().toLowerCase() } });

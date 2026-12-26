@@ -51,6 +51,56 @@ const db = url ? createDatabase(url) : undefined;
     }
     await database.$disconnect();
   });
+  it("updates only the theme for an authenticated active session", async () => {
+    const session = cookie(
+      (await post("login").send({ email, password })).headers["set-cookie"] as unknown as string[],
+    );
+    const before = await database.user.findUniqueOrThrow({ where: { id: userId } });
+    expect(
+      (await request(app).get("/api/auth/profile").set("Cookie", session)).headers[
+        "x-mindflow-user"
+      ],
+    ).toBe(userId);
+    expect((await post("theme").send({ theme: "dark" })).status).toBe(401);
+    expect((await post("theme").set("Cookie", session).send({ theme: "invalid" })).status).toBe(
+      400,
+    );
+    expect(
+      (await request(app).post("/api/auth/theme").set("Cookie", session).send({ theme: "dark" }))
+        .status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post("/api/auth/theme")
+          .set("Origin", "https://untrusted.test")
+          .set("X-MindFlow-Request", "1")
+          .set("Cookie", session)
+          .send({ theme: "dark" })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await request(app)
+          .post("/api/auth/theme")
+          .set("Origin", origin)
+          .set("Cookie", session)
+          .send({ theme: "dark" })
+      ).status,
+    ).toBe(403);
+    expect(
+      (await post("theme").set("Cookie", session).send({ theme: "dark", timezone: "UTC" })).status,
+    ).toBe(400);
+    expect((await post("theme").set("Cookie", session).send({ theme: "dark" })).status).toBe(200);
+    const after = await database.user.findUniqueOrThrow({ where: { id: userId } });
+    expect(after.theme).toBe("dark");
+    expect(after.displayName).toBe(before.displayName);
+    expect(after.timezone).toBe(before.timezone);
+    await database.session.updateMany({ where: { userId }, data: { revokedAt: new Date() } });
+    expect((await post("theme").set("Cookie", session).send({ theme: "light" })).status).toBe(401);
+    await database.session.deleteMany({ where: { userId } });
+    await database.user.update({ where: { id: userId }, data: { theme: "system" } });
+  });
   it("validates and persists profile, revokes other sessions, and processes deletion", async () => {
     const first = cookie(
       (await post("login").send({ email, password })).headers["set-cookie"] as unknown as string[],
@@ -88,6 +138,16 @@ const db = url ? createDatabase(url) : undefined;
       data: { expiresAt: new Date(Date.now() + 86400000) },
     });
     const values = { displayName: "Alex", theme: "dark", timezone: "Asia/Kolkata" };
+    expect(
+      (
+        await post("profile")
+          .set("Cookie", first)
+          .send({ ...values, displayName: null })
+      ).status,
+    ).toBe(200);
+    expect(
+      (await database.user.findUniqueOrThrow({ where: { id: userId } })).displayName,
+    ).toBeNull();
     expect(
       (
         await post("profile")

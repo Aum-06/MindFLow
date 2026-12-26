@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type ErrorRequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import { createAuthController, type AuthOptions } from "../controllers/controller.js";
 
@@ -44,8 +44,14 @@ export function createAuthRouter(options: AuthOptions): Router {
   router.post("/logout", controller.logout);
   router.get("/profile", controller.profile);
   router.get("/theme", controller.theme);
+  router.post("/theme", controller.updateTheme);
   router.post("/profile", controller.updateProfile);
   router.post("/sessions/others", controller.revokeOthers);
   router.post("/deletion", limited, controller.requestDeletion);
+  // Database errors may embed submitted account data; never pass them to the shared logger.
+  const sanitizeError: ErrorRequestHandler = (_error, _req, _res, next) => {
+    next(new Error("Authentication operation failed"));
+  };
+  router.use(sanitizeError);
   return router;
 }

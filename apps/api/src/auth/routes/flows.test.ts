@@ -14,6 +14,38 @@ const tokens = {
 };
 
 describe("authentication flows without a database connection", () => {
+  it("does not pass submitted account data from database errors to the error handler", async () => {
+    const database = {
+      user: { create: vi.fn().mockRejectedValue(new Error("private name and hash")) },
+    } as unknown as ReturnType<typeof createDatabase>;
+    const app = express();
+    app.use(express.json());
+    app.use(
+      "/api/auth",
+      createAuthRouter({
+        database,
+        tokens,
+        origins: [origin],
+        secureCookies: false,
+        dummyHash: "unused",
+      }),
+    );
+    app.use(
+      (error: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) =>
+        res.status(500).json({ message: error.message }),
+    );
+    const result = await request(app)
+      .post("/api/auth/register")
+      .set("Origin", origin)
+      .set("X-MindFlow-Request", "1")
+      .send({
+        email: "test@example.test",
+        password: "a long test password",
+        displayName: "private name",
+      });
+    expect(result.status).toBe(500);
+    expect(result.body.message).toBe("Authentication operation failed");
+  });
   it("handles registration, sign-in, refresh and revocation", async () => {
     const hash = await hashPassword("a secure test passphrase");
     let active = true;
