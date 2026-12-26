@@ -1,8 +1,8 @@
 # PRD-02 S01 — Workspace foundation
 
-**Status:** In review — scope, proposed role matrix and ownership constraints approved by the user on 2026-12-26 against `5e7bd5a`.
+**Status:** Merged in [PR #33](https://github.com/Aum-06/MindFLow/pull/33) at `d317d05`; scope, role matrix and ownership constraints approved on 2026-12-26 against `5e7bd5a`.
 
-**Intended base:** `main` at `5e7bd5a` (PR #32), including authentication S01 [#24](https://github.com/Aum-06/MindFLow/pull/24), S02 [#26](https://github.com/Aum-06/MindFLow/pull/26), and S07 [#31](https://github.com/Aum-06/MindFLow/pull/31). Recheck ancestry and base before implementation. The workspace plan and PRD are currently uncommitted planning changes and must accompany the approved brief on the implementation base.
+**Implementation base:** `main` at `5e7bd5a` (PR #32), including authentication S01 [#24](https://github.com/Aum-06/MindFLow/pull/24), S02 [#26](https://github.com/Aum-06/MindFLow/pull/26), and S07 [#31](https://github.com/Aum-06/MindFLow/pull/31). The workspace plan and PRD accompanied the brief in PR #33.
 
 ## Outcome and scope
 
@@ -47,5 +47,7 @@ Implementation uses a trimmed name of 1–100 characters and an optional trimmed
 On `codex/prd-02-s01-workspace-foundation`, lint, typecheck, available tests, build and `pnpm docs:check` passed. The S01 migration and earlier database and API suites passed on the temporary Neon branch `test-prd02-s01-workspace`, copied from development. On 2026-12-26, all three migrations also applied to the empty `s01_fresh_verification` database on that temporary branch. The revised concurrent ownership test passed there via the pooled endpoint, including a held row lock and a competing transaction's lock timeout. After intermittent Neon connection failures, the focused workspace API integration suite passed on retry (2 tests). Independent change and security reviews identified and re-reviewed fixes for unsafe JSON parsing errors and the persisted-membership policy boundary; no further code blockers were reported. The temporary Neon branch and fresh test database remain present.
 
 `pnpm verify` passed with the unrelated untracked S03 prototype temporarily moved aside and restored afterwards; its formatting otherwise blocks the repository-wide check. PostgreSQL integration cases are skipped in the ordinary verify run and were run separately against Neon as described above. No workspace UI is delivered in this slice.
+
+PR #33 merged into `main` at `d317d05` after GitHub CI and Security passed on head `cbaf364`. The feature branch was deleted locally and remotely after the merge was confirmed.
 
 On 2026-12-26, at the user's request, the S01 migration was also applied successfully to the Neon `development` branch used by the local application. The endpoint was verified against that branch before applying it.

@@ -1,13 +1,13 @@
 # MindFlow progress
 
-**Baseline** Main at `5e7bd5a` (PR 32). S01, S02, S06 and S07 are merged.
+**Baseline** Main at `d317d05` (PR 33). Authentication S01, S02, S06 and S07 and workspace S01 are merged.
 
-**Active** [PRD-02 S01](prds/02-workspaces/slices/S01-workspace-foundation.md) is in review on `codex/prd-02-s01-workspace-foundation`, base `5e7bd5a`. Fresh migration, deterministic ownership concurrency, focused Neon API tests and `pnpm verify` passed; the separate untracked S03 prototype was temporarily set aside for verification and is excluded from the PR. The temporary Neon branch remains present. See the [workspace delivery plan](prds/02-workspaces/PLAN.md). S03 remains deferred.
+**Next step** Plan PRD-02 S02 and review its UI before implementation; see the [workspace delivery plan](prds/02-workspaces/PLAN.md). Workspace S01 merged in [PR #33](https://github.com/Aum-06/MindFLow/pull/33). Authentication S03 remains deferred.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
 | 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 4/7 merged |
-| 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | [Delivery plan](prds/02-workspaces/PLAN.md) · S01 in review |
+| 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | [Delivery plan](prds/02-workspaces/PLAN.md) · 1/4 merged; S02 next for planning |
 | 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
 | 05 | [Search and Retrieval](prds/05-retrieval/PRD.md) | Planned |
