@@ -47,11 +47,23 @@ run("authentication with PostgreSQL", () => {
     const post = (path: string) =>
       request(app).post(`/api/auth/${path}`).set("Origin", origin).set("X-MindFlow-Request", "1");
     expect((await post("register").send({ email, password: "short" })).status).toBe(400);
-    const registration = await post("register").send({ email, password });
-    const duplicate = await post("register").send({ email: email.toUpperCase(), password });
+    expect((await post("register").send({ email, password, displayName: "   " })).status).toBe(400);
+    const registration = await post("register").send({
+      email,
+      password,
+      displayName: "  Alex Example  ",
+    });
+    const duplicate = await post("register").send({
+      email: email.toUpperCase(),
+      password,
+      displayName: "Other Name",
+    });
     expect(registration.status).toBe(202);
     expect(duplicate.status).toBe(registration.status);
     expect(duplicate.body).toEqual(registration.body);
+    expect(
+      (await db.user.findUniqueOrThrow({ where: { emailNormalized: email } })).displayName,
+    ).toBe("Alex Example");
     const wrong = await post("login").send({ email, password: "an incorrect password" });
     const missing = await post("login").send({
       email: `missing-${email}`,

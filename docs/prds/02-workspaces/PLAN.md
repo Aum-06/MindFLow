@@ -7,7 +7,7 @@ The proposed order is S01 → S02 → S03 → S04. Each slice needs its own scop
 | Slice | Outcome | IDs | Needs | State | PR / evidence |
 | --- | --- | --- | --- | --- | --- |
 | [S01](slices/S01-workspace-foundation.md) | Establish workspace ownership, membership and server-side authorization; create and list personal workspaces through an authenticated service. | 001–003 service, 005 foundation, 010–017 foundation, 020 foundation, 022 foundation | Merged PRD-01 S01/S02; development database | Merged | [PR #33](https://github.com/Aum-06/MindFLow/pull/33); CI, Security and [verification](slices/S01-workspace-foundation.md#verification-evidence) passed |
-| S02 | Connect the authenticated handoff to first-workspace creation and an honest workspace home. | 001–003, 005 partial, 011/015 partial, 022 partial, 024 partial | S01, merged PRD-01 S07, reviewed UI | Planned | — |
+| [S02](slices/S02-first-workspace.md) | Connect the authenticated handoff to first-workspace creation and an honest workspace home. | 001–003, 005 partial, 011/015 partial, 022 partial, 024 partial | S01, merged PRD-01 S07, reviewed UI | In review | Scope and [UI](slices/S02-workspace-prototype.html) approved against `7b38d45`; [verification and reviews](slices/S02-first-workspace.md#verification-evidence) passed |
 | S03 | Create additional workspaces, switch between them and restore the signed-in user's last selection per browser after an access check. | 001–005, 017 partial, 022 partial | S01, S02, reviewed UI | Planned | — |
 | S04 | Let an Owner edit a workspace's name and optional description. | 006 partial, 011 partial, 017 partial, 022 partial | S01, S02, reviewed UI | Planned | — |
 
@@ -39,4 +39,4 @@ S01 provides the shared tenant boundary and role enforcement for the workspace o
 
 ## Active slice
 
-[S01](slices/S01-workspace-foundation.md) merged in [PR #33](https://github.com/Aum-06/MindFLow/pull/33). S02 is next for detailed planning and UI review; S01 and the authentication S07 handoff are merged, but S02 requires its own scope approval.
+[S01](slices/S01-workspace-foundation.md) merged in [PR #33](https://github.com/Aum-06/MindFLow/pull/33). [S02](slices/S02-first-workspace.md) is in review on `codex/prd-02-s02-first-workspace`, based on `7b38d45`; account UX changes have been tested and independently reviewed.

@@ -57,6 +57,135 @@ const db = url ? createDatabase(url) : undefined;
     await database.user.deleteMany({ where: { id: { in: users } } });
     await database.$disconnect();
   });
+  it("serializes competing first-workspace requests and rejects later retries", async () => {
+    expect(
+      (
+        await request(app)
+          .post("/api/workspaces/first")
+          .set("Origin", origin)
+          .set("X-MindFlow-Request", "1")
+          .send({ name: "First" })
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await request(app)
+          .post("/api/workspaces/first")
+          .set("Cookie", cookies[4]!)
+          .send({ name: "First" })
+      ).status,
+    ).toBe(403);
+    const first = () =>
+      request(app)
+        .post("/api/workspaces/first")
+        .set("Origin", origin)
+        .set("X-MindFlow-Request", "1")
+        .set("Cookie", cookies[4]!);
+    const responses = await Promise.all([
+      first().send({ name: "First" }),
+      first().send({ name: "First" }),
+    ]);
+    expect(responses.map((response) => response.status).sort()).toEqual([201, 409]);
+    expect((await first().send({ name: "Another retry" })).status).toBe(409);
+    for (const path of ["/api/workspaces/first/", "/api/workspaces/FIRST"]) {
+      expect(
+        (
+          await request(app)
+            .post(path)
+            .set("Origin", origin)
+            .set("X-MindFlow-Request", "1")
+            .set("Cookie", cookies[4]!)
+            .send({ name: "Alternate path retry" })
+        ).status,
+      ).toBe(409);
+    }
+    expect(await database.workspace.count({ where: { ownerId: users[4]! } })).toBe(1);
+    await database.workspace.deleteMany({ where: { ownerId: users[4]! } });
+  }, 60000);
+  it("rejects a retry when the first creation is still uncommitted", async () => {
+    let release!: () => void;
+    let inserted!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const ready = new Promise<void>((resolve) => {
+      inserted = resolve;
+    });
+    let holdOnce = true;
+    const controlledDatabase = new Proxy(database, {
+      get(target, property, receiver) {
+        if (property === "$transaction")
+          return (callback: (tx: unknown) => Promise<unknown>) =>
+            target.$transaction((tx) =>
+              callback(
+                new Proxy(tx, {
+                  get(transaction, name, txReceiver) {
+                    if (name === "workspaceMembership")
+                      return new Proxy(transaction.workspaceMembership, {
+                        get(membership, action, memberReceiver) {
+                          if (action === "create")
+                            return async (...args: Parameters<typeof membership.create>) => {
+                              const created = await membership.create(...args);
+                              if (holdOnce) {
+                                holdOnce = false;
+                                inserted();
+                                await held;
+                              }
+                              return created;
+                            };
+                          return Reflect.get(membership, action, memberReceiver);
+                        },
+                      });
+                    return Reflect.get(transaction, name, txReceiver);
+                  },
+                }),
+              ),
+            );
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    const controlledApp = express();
+    controlledApp.use(express.json());
+    controlledApp.use(
+      "/api/workspaces",
+      createWorkspaceRouter({
+        database: controlledDatabase,
+        tokens,
+        origins: [origin],
+        secureCookies: false,
+        dummyHash: "unused",
+      }),
+    );
+    const first = () =>
+      request(controlledApp)
+        .post("/api/workspaces/first")
+        .set("Origin", origin)
+        .set("X-MindFlow-Request", "1")
+        .set("Cookie", cookies[4]!)
+        .send({ name: "First" });
+    const original = first().then((response) => response);
+    try {
+      await ready;
+      expect(
+        (await request(controlledApp).get("/api/workspaces").set("Cookie", cookies[4]!)).body,
+      ).toEqual([]);
+      let completed = false;
+      const retry = first().then((response) => {
+        completed = true;
+        return response;
+      });
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      expect(completed).toBe(false);
+      release();
+      expect((await original).status).toBe(201);
+      expect((await retry).status).toBe(409);
+      expect(await database.workspace.count({ where: { ownerId: users[4]! } })).toBe(1);
+    } finally {
+      release();
+      await original;
+      await database.workspace.deleteMany({ where: { ownerId: users[4]! } });
+    }
+  }, 60000);
   it("creates a durable workspace and isolates access", async () => {
     expect((await request(app).get("/api/workspaces")).status).toBe(401);
     expect(
@@ -101,6 +230,7 @@ const db = url ? createDatabase(url) : undefined;
       .set("Cookie", cookies[0]!)
       .send({ name: "  Research  ", description: "notes" });
     expect(created.status).toBe(201);
+    expect(created.headers["x-mindflow-user"]).toBe(users[0]);
     expect(created.body).toMatchObject({
       name: "Research",
       description: "notes",

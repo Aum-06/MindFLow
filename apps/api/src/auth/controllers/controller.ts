@@ -19,9 +19,12 @@ export interface AuthOptions {
   dummyHash: string;
 }
 const credentials = z.object({ email: z.email().max(254), password: z.string().max(1024) });
+const registration = credentials.extend({
+  displayName: z.string().trim().min(1).max(100).optional(),
+});
 const profileInput = z
   .object({
-    displayName: z.string().trim().min(1).max(100),
+    displayName: z.string().trim().min(1).max(100).nullable(),
     theme: z.enum(["system", "light", "dark"]),
     timezone: z
       .string()
@@ -64,14 +67,14 @@ export function createAuthController(options: AuthOptions) {
     });
   }
   const register = async (req: Request, res: Response) => {
-    const parsed = credentials.safeParse(req.body);
+    const parsed = registration.safeParse(req.body);
     if (!parsed.success || !validatePassword(parsed.data.password)) {
       res
         .status(400)
         .json({ error: { code: "INVALID_INPUT", message: "Check your email and password" } });
       return;
     }
-    await service.register(parsed.data.email, parsed.data.password);
+    await service.register(parsed.data.email, parsed.data.password, parsed.data.displayName);
     res.status(202).json({ message: "If registration is available, you can sign in." });
   };
   const login = async (req: Request, res: Response) => {
@@ -181,7 +184,43 @@ export function createAuthController(options: AuthOptions) {
       res.status(401).end();
       return;
     }
+    res.setHeader("X-MindFlow-User", claims.userId);
     res.json(user);
+  };
+  const updateTheme = async (req: Request, res: Response) => {
+    const claims = await identify(req, "access");
+    if (!claims) {
+      res.status(401).end();
+      return;
+    }
+    const parsed = z
+      .object({ theme: z.enum(["system", "light", "dark"]) })
+      .strict()
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: { code: "INVALID_INPUT", message: "Check theme value" } });
+      return;
+    }
+    const changed = await options.database.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${claims.userId}::uuid FOR UPDATE`;
+      const active = await tx.session.count({
+        where: {
+          id: claims.sessionId,
+          userId: claims.userId,
+          revokedAt: null,
+          expiresAt: { gt: new Date() },
+          user: { status: "active" },
+        },
+      });
+      if (!active) return false;
+      await tx.user.update({ where: { id: claims.userId }, data: { theme: parsed.data.theme } });
+      return true;
+    });
+    if (!changed) {
+      res.status(401).end();
+      return;
+    }
+    res.json({ ok: true });
   };
   const updateProfile = async (req: Request, res: Response) => {
     const claims = await identify(req, "access");
@@ -322,6 +361,7 @@ export function createAuthController(options: AuthOptions) {
     logout,
     profile,
     theme,
+    updateTheme,
     updateProfile,
     revokeOthers,
     requestDeletion,

@@ -12,6 +12,7 @@ export function AppRoutes() {
       <Route path="/sign-up" element={<AuthPage mode="register" />} />
       <Route path="/settings" element={<SettingsPage />} />
       <Route path="/workspace" element={<WorkspaceHandoff />} />
+      <Route path="/workspace/:id" element={<WorkspaceHandoff />} />
     </Routes>
   );
 }

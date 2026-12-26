@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { applyTheme, currentThemeVersion } from "../../lib/theme";
 
 type Profile = {
@@ -9,10 +9,12 @@ type Profile = {
   theme: "system" | "light" | "dark";
   timezone: string;
 };
-async function request<T>(path: string, body?: unknown): Promise<T> {
+class SessionExpired extends Error {}
+async function request<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const init: RequestInit = {
     method: body === undefined ? "GET" : "POST",
     credentials: "same-origin",
+    signal,
     headers:
       body === undefined
         ? undefined
@@ -24,17 +26,31 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
     const refresh = await fetch("/api/auth/refresh", {
       method: "POST",
       credentials: "same-origin",
+      signal,
       headers: { "Content-Type": "application/json", "X-MindFlow-Request": "1" },
       body: "{}",
     });
+    if (refresh.status === 401) throw new SessionExpired();
+    if (!refresh.ok) throw new Error("Session service unavailable");
     if (refresh.ok) response = await fetch(`/api/auth/${path}`, init);
   }
+  if (response.status === 401 && path === "profile") throw new SessionExpired();
   if (!response.ok)
     throw new Error("Could not complete the request. Check your details and try again.");
   return response.json() as Promise<T>;
 }
 export function SettingsPage() {
+  const location = useLocation();
+  const source = (location.state as { from?: unknown } | null)?.from;
+  const backTo =
+    typeof source === "string" && /^\/workspace(?:\/[0-9a-f-]+)?$/i.test(source)
+      ? source
+      : "/workspace";
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [loadState, setLoadState] = useState<"loading" | "ready" | "signed-out" | "error">(
+    "loading",
+  );
+  const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState("");
   const [password, setPassword] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -52,27 +68,34 @@ export function SettingsPage() {
   }
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      if (!active) return;
+      active = false;
+      controller.abort();
+      setLoadState("error");
+    }, 15000);
+    setLoadState("loading");
     const version = currentThemeVersion();
     void (async () => {
       try {
-        let data: Profile;
-        try {
-          data = await request("profile");
-        } catch {
-          await request("refresh", {});
-          data = await request("profile");
-        }
+        const data = await request<Profile>("profile", undefined, controller.signal);
         if (!active) return;
         setProfile(data);
+        setLoadState("ready");
         if (version === currentThemeVersion()) applyTheme(data.theme);
-      } catch {
-        if (active) setMessage("Please sign in to view settings.");
+      } catch (error) {
+        if (active) setLoadState(error instanceof SessionExpired ? "signed-out" : "error");
+      } finally {
+        window.clearTimeout(timeout);
       }
     })();
     return () => {
       active = false;
+      controller.abort();
+      window.clearTimeout(timeout);
     };
-  }, []);
+  }, [attempt]);
   async function save(event: FormEvent) {
     event.preventDefault();
     if (!profile) return;
@@ -80,7 +103,7 @@ export function SettingsPage() {
     setMessage("");
     try {
       await request("profile", {
-        displayName: profile.displayName ?? "",
+        displayName: profile.displayName?.trim() || null,
         theme: profile.theme,
         timezone: profile.timezone,
       });
@@ -123,11 +146,16 @@ export function SettingsPage() {
   return (
     <main className="mf-app">
       <header className="mf-nav">
-        <Link className="mf-logo" to="/">
+        <Link className="mf-logo" to={deleted ? "/" : backTo}>
           <span className="mf-mark">✦</span>MindFlow
         </Link>
       </header>
       <div className="settings">
+        {!deleted && (
+          <Link className="settings-back" to={backTo}>
+            ← Back to workspace
+          </Link>
+        )}
         <h1>Settings</h1>
         <p>Manage your profile and account.</p>
         {deleted ? (
@@ -136,6 +164,19 @@ export function SettingsPage() {
             <p>Your account is disabled and your data is retained while your request is pending.</p>
             <Link to="/">Return home</Link>
           </section>
+        ) : loadState === "loading" ? (
+          <p role="status">Loading your settings…</p>
+        ) : loadState === "signed-out" ? (
+          <p>
+            Please sign in to view settings. <Link to="/sign-in">Sign in</Link>
+          </p>
+        ) : loadState === "error" ? (
+          <div>
+            <p role="alert">Could not load settings. Please try again.</p>
+            <button className="mf-btn" onClick={() => setAttempt((value) => value + 1)}>
+              Try again
+            </button>
+          </div>
         ) : profile ? (
           <div className="settings-layout">
             <nav aria-label="Settings sections">
@@ -150,7 +191,6 @@ export function SettingsPage() {
                   <label htmlFor="displayName">Display name</label>
                   <input
                     id="displayName"
-                    required
                     maxLength={100}
                     value={profile.displayName ?? ""}
                     onChange={(e) => setProfile({ ...profile, displayName: e.target.value })}
@@ -251,9 +291,7 @@ export function SettingsPage() {
               )}
             </div>
           </div>
-        ) : (
-          <Link to="/sign-in">Sign in</Link>
-        )}
+        ) : null}
         {message && !dialog && <p role="status">{message}</p>}
       </div>
     </main>
