@@ -46,17 +46,17 @@ transfer, and workspace-deletion safeguards are **on hold**. Rationale: a demoab
 foundation supports scaling into the full feature set. See Part C. Affected: PRD-02 (WS-022).
 
 ### Q2 — Initial document size and file-count limits
-**Status:** Open
+**Status:** Partially decided (2026-12-27): demo per-file and batch limits decided; workspace-wide quota remains open.
 **Question:** What document size and file count should be supported initially?
 **Why it matters:** Constrains upload validation, storage sizing, ingestion throughput, and cost.
 **Options:** Conservative fixed limits vs. generous limits with streaming/multipart.
 **Trade-offs:** Lower limits protect cost/performance; higher limits improve usefulness but risk large-file
 failures and processing cost.
 **Recommendation:** Start conservative and raise after measuring processing time and storage cost.
-**Approval required:** Yes.
+**Decision (2026-12-27):** For the demo, accept files up to 10 MB each and at most 10 files per upload batch. Total workspace storage and document-count quotas remain open under Q14. See Part C.
 
 ### Q3 — Folders and collections both required in the first release
-**Status:** Provisional
+**Status:** Decided (2026-12-27)
 **Question:** Are folders and collections both required initially?
 **Why it matters:** Two organization models roughly double Phase 2's schema, lifecycle, and UI, and the
 source itself flags potential redundancy.
@@ -64,8 +64,8 @@ source itself flags potential redundancy.
 **Trade-offs:** (d) is most complete but most work and closest to redundancy; (a) fastest; (b) also serves
 as an AI retrieval scope.
 **Recommendation:** Ship one grouping model (tags + one of folders/collections) first; add the other later.
-**Provisional lean recorded:** earlier assessment leaned toward **folders + collections + tags**. Not confirmed.
-**Approval required:** Yes.
+**Earlier provisional lean:** folders + collections + tags; superseded by the decision below.
+**Decision (2026-12-27):** The first release includes collections and tags; folders are deferred. Collection use as an Assistant scope was subsequently decided under Q5. See Part C.
 
 ### Q4 — Document sharing model
 **Status:** Decided
@@ -80,13 +80,13 @@ the only coherent model; per-resource visibility controls are designed-for (WS-0
 Affected: PRD-02 (WS-023).
 
 ### Q5 — First-release Assistant knowledge scopes
-**Status:** Open
+**Status:** Decided (2026-12-27)
 **Question:** Which knowledge scopes should the first Assistant release support?
 **Why it matters:** Scope-selection UI and retrieval scoping complexity.
 **Options:** Workspace-wide; selected collections; selected documents; a single document.
 **Trade-offs:** Fewer scopes = simpler UX and retrieval; more scopes = more control.
 **Recommendation:** Start with workspace-wide + single document; add collection scoping when collections ship.
-**Approval required:** Yes.
+**Decision (2026-12-27):** The first Assistant release supports the whole workspace, a single document, and a collection. See Part C.
 
 ### Q6 — General-knowledge questions
 **Status:** Open
@@ -174,7 +174,7 @@ concurrency.
 **Approval required:** Yes.
 
 ### Q15 — Data-retention and deletion policies
-**Status:** Partially decided (2026-12-19). Account deletion is decided. Platform-wide retention remains open.
+**Status:** Partially decided (account deletion 2026-12-19; demo document deletion 2026-12-27). Platform-wide retention remains open.
 **Question:** What retention and deletion policies should apply?
 **Why it matters:** Governs deletion across documents, chunks, embeddings, caches, conversations,
 research, workflows, notifications, analytics.
@@ -188,6 +188,7 @@ documented policy applied uniformly.
 requests and disables access while retaining data. Later, add a configurable 30-day recovery window
 and permanent cleanup. Give existing requests fresh notice and the full window before any cleanup.
 Resolve retention and complete the lifecycle before accepting real users. See PRD-01 and Part C.
+**Decision (2026-12-27, demo document deletion):** After user confirmation, permanently delete the source and derived data. Broader platform retention remains open. See PRD-03 and Part C.
 
 ### Q16 — Essential initial integrations
 **Status:** Open
@@ -338,3 +339,9 @@ and update the corresponding question's status above. Never erase prior entries.
 | 2026-12-26 | Q1 (workspace creation) | After successful creation, open the new workspace as the active workspace; the user can switch back to another accessible workspace. | Let the user begin working in the workspace they just created without an extra selection step. | PRD-02 (WS-001–005) |
 | 2026-12-26 | Q1 (workspace home) | Open a simple workspace home showing its name and indicating that knowledge features are forthcoming; PRD-03 supplies the Knowledge Hub later. | Complete the workspace creation journey without depending on an unfinished module or implying unavailable features work. | PRD-02 (WS-001–005), PRD-03 |
 | 2026-12-26 | PRD-02 scope approval | Approve the reviewed individual demo scope and proceed to delivery planning; implementation slices require separate review. | Establish an agreed workspace foundation and user journey while keeping later collaboration capabilities on hold. | PRD-02, delivery roadmap |
+| 2026-12-27 | Q3 | Include collections and tags in the first release; add folders later. Assistant collection scope remains open under Q5. | Provide named groupings and flexible labels while deferring the separate folder hierarchy and its lifecycle rules. | PRD-03 (KH-013–016, KH-022/023), delivery plan |
+| 2026-12-27 | Q2 (demo limits) | Set a 10 MB maximum per file and 10 files per upload batch for the demo. Workspace-wide storage and document-count quotas remain open under Q14. | Bound individual uploads and batch processing while allowing several documents in one action. | PRD-03 (KH-024), PRD-04 (ING-002), delivery plan |
+| 2026-12-27 | Q15 (demo document deletion) | After confirmation, permanently delete the document source and derived data for the demo. Broader platform retention remains open; the separate account-deletion decision is unchanged. | Give users a deliberate way to remove documents and their derived content without introducing a demo recovery lifecycle. | PRD-03 (KH-019/020), delivery plan |
+| 2026-12-27 | Q3 (collection membership) | A document may belong to multiple collections. Removing it from one collection preserves the document and its other memberships. | Allow the same document to serve multiple topics without copying it or losing other groupings. | PRD-03 (KH-014), delivery plan |
+| 2026-12-27 | Q5 | The first Assistant release supports whole-workspace, single-document and collection scopes. | Let users search broadly or focus questions on a source or a group of related sources. | PRD-03 (KH-015), PRD-06 (ASSIST-003/016), delivery plan |
+| 2026-12-27 | PRD-03 scope approval | Approve the reviewed Knowledge Hub first-release scope and proceed with module planning; each implementation slice requires separate review. | The confirmed organization, upload and demo deletion decisions establish the initial scope while remaining cross-module and policy details are resolved as needed. | PRD-03, delivery plan |

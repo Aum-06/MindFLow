@@ -275,7 +275,7 @@ it("creates a first workspace and loads its authorized home", async () => {
   fireEvent.change(await screen.findByLabelText("Workspace name"), { target: { value: "Ideas" } });
   fireEvent.click(screen.getByRole("button", { name: "Create workspace" }));
   expect(await screen.findByRole("heading", { name: "Ideas" })).toBeTruthy();
-  expect(screen.getByText(/Knowledge features are coming soon/)).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Documents" })).toBeTruthy();
   expect(fetcher).toHaveBeenCalledWith("/api/workspaces/123", expect.anything());
 });
 it("offers existing memberships and opens the selected workspace", async () => {

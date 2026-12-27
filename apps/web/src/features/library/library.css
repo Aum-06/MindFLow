@@ -1,0 +1,86 @@
+.library {
+  padding: 0;
+  overflow: hidden;
+}
+.library-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.library-header h2,
+.library-state h3 {
+  margin: 0;
+}
+.library-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.library-state {
+  min-height: 265px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 28px 24px;
+  text-align: center;
+}
+.library-state .mf-tile-icon {
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+}
+.library-state h3 {
+  color: var(--fg);
+  font-size: 17px;
+}
+.library-state p {
+  max-width: 36ch;
+  margin: 7px 0 0;
+  font-size: 14px;
+}
+.library-state .mf-btn {
+  margin-top: 14px;
+}
+.document-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.document-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 24px;
+}
+.document-row + .document-row {
+  border-top: 1px solid var(--line);
+}
+.document-type {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+}
+.document-copy {
+  min-width: 0;
+}
+.document-name {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.document-meta {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.library-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 24px;
+  color: var(--muted);
+  font-size: 14px;
+}

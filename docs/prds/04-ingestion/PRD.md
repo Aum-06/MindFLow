@@ -30,6 +30,7 @@ failure handling, duplicate protection, and reprocessing (ING-001…015). No OCR
 ## Rules
 
 - A document is retrievable only after successful completion (ING-001, PRD-03).
+- Demo upload validation enforces the PRD-03 limit of 10 MB per file and 10 files per batch (Q2); workspace-wide quotas remain open (Q14).
 - Idempotency is mandatory: a stage that completed is not repeated; a retried job produces no duplicates
   (ING-012).
 - Every embedding is linked to its workspace, document, chunk, source location, and embedding model/version

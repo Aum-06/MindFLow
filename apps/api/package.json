@@ -12,6 +12,8 @@
     "test:coverage": "vitest run --coverage --exclude \"**/dist/**\""
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
+    "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "@mindflow/database": "workspace:*",
     "@mindflow/observability": "workspace:*",
     "@mindflow/validation": "workspace:*",

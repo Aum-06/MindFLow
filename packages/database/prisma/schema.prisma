@@ -25,6 +25,13 @@ enum WorkspaceRole {
   Viewer
 }
 
+enum DocumentSourceType {
+  PDF
+  DOCX
+  TXT
+  Markdown
+}
+
 model User {
   id                  String   @id @default(uuid()) @db.Uuid
   email               String
@@ -46,6 +53,7 @@ model User {
   lifecycleEvents     AccountLifecycleEvent[]
   ownedWorkspaces     Workspace[]
   workspaceMemberships WorkspaceMembership[]
+  uploadedDocuments Document[]
 }
 
 model Workspace {
@@ -58,6 +66,23 @@ model Workspace {
   owner       User @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   memberships WorkspaceMembership[]
+  documents Document[]
+}
+
+model Document {
+  id         String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid
+  uploaderId String @db.Uuid
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  uploader User @relation(fields: [uploaderId], references: [id], onDelete: Restrict)
+  displayName String
+  sourceType DocumentSourceType
+  byteSize BigInt
+  objectKey String @unique
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([workspaceId, createdAt, id])
+  @@index([uploaderId])
 }
 
 model WorkspaceMembership {

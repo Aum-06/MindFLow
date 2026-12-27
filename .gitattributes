@@ -23,3 +23,4 @@ pnpm-lock.yaml -diff linguist-generated
 
 # Preserve the bytes and checksum of the already applied S01 migration.
 packages/database/prisma/migrations/20261219000000_auth_foundation/migration.sql -text whitespace=cr-at-eol,-blank-at-eof
+packages/database/prisma/migrations/20261227000000_document_foundation/migration.sql -text whitespace=cr-at-eol,-blank-at-eof

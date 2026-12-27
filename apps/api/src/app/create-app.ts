@@ -11,12 +11,15 @@ import { createHealthRouter } from "../http/health-router.js";
 import { createAuthRouter } from "../modules/auth/routes/auth-router.js";
 import type { AuthOptions } from "../modules/auth/auth-options.js";
 import { createWorkspaceRouter } from "../modules/workspace/routes/workspace-router.js";
+import { createDocumentRouter } from "../modules/document/routes/document-router.js";
+import type { SourceSigner } from "../modules/document/storage/source-storage.js";
 
 export interface CreateAppOptions {
   logger: Logger;
   corsOrigins: string[];
   checkDatabase: () => Promise<void>;
   auth?: AuthOptions;
+  signSource?: SourceSigner;
 }
 
 /**
@@ -39,6 +42,16 @@ export function createApp(options: CreateAppOptions): Express {
   if (options.auth) {
     app.use("/api/auth", createAuthRouter(options.auth));
     app.use("/api/workspaces", createWorkspaceRouter(options.auth));
+    app.use(
+      "/api/workspaces/:workspaceId/documents",
+      createDocumentRouter(
+        options.auth,
+        options.signSource ??
+          (async () => {
+            throw new Error("Storage unavailable");
+          }),
+      ),
+    );
   }
 
   // Unmatched routes return the consistent error shape.
