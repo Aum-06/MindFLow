@@ -9,6 +9,7 @@ Planned boundaries run from workspace-owned knowledge through ingestion to share
 - [ADR-001 — Modular Monolith Architecture](adr/ADR-001-modular-monolith.md) · Proposed
 - [ADR-002 — Application-owned authentication](adr/ADR-002-application-owned-authentication.md) · Accepted
 - [ADR-003 — Session and token strategy](adr/ADR-003-session-and-token-strategy.md) · Accepted
+- [ADR-004 — Private document source storage](adr/ADR-004-private-document-storage.md) · Accepted
 
 For a consequential change, assign the next sequential ID at creation and keep it permanent. Record the driver, alternatives, decision, cost and revisit condition. Link replacements to superseded records.
 

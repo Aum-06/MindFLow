@@ -3,6 +3,7 @@ import { createDatabase } from "@mindflow/database";
 import { createApp } from "./app/create-app.js";
 import { hashPassword } from "./modules/auth/security/passwords.js";
 import { loadEnv } from "./config/env.js";
+import { createSourceSigner } from "./modules/document/storage/source-storage.js";
 
 const env = loadEnv();
 const database = createDatabase(env.DATABASE_URL);
@@ -18,6 +19,12 @@ const logger = createLogger({
 const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGINS,
+  signSource: createSourceSigner({
+    accountId: env.R2_ACCOUNT_ID,
+    accessKeyId: env.R2_ACCESS_KEY_ID,
+    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+    bucket: env.R2_BUCKET,
+  }),
   auth: {
     database,
     tokens: {

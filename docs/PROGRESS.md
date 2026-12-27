@@ -1,14 +1,14 @@
 # MindFlow progress
 
-**Baseline** Main at `d1cfb81` (PR 36). Authentication S01, S02, S06 and S07 and workspace S01 and S02 are merged.
+**Baseline** Main at `fe954ac` (PR 37). Authentication S01, S02, S06 and S07 and workspace S01–S03 are merged.
 
-**Active** PRD-02 [S03](prds/02-workspaces/slices/S03-workspace-switching.md) is in review on `workspace-s03-and-structure`, based on `d1cfb81`. The branch also contains the requested [repository reorganization](../WORKFLOW.md#where-code-goes). Verification and independent reviews passed locally; CI and merge remain pending. Authentication S03 remains deferred.
+**Active** [Knowledge Hub S01](prds/03-knowledge-hub/slices/S01-document-foundation.md) is in review on `feature/knowledge-hub-s01`, based on `main` at `fe954ac`. Fresh and existing migrations, authenticated browser flow and development R2 checks have evidence; `pnpm verify` passed with database tests run separately. A controlled client outage was simulated; an actual provider-wide outage was not observed. Authentication S03 remains deferred, with its local drafts preserved.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
 | 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 4/7 merged |
-| 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | [Delivery plan](prds/02-workspaces/PLAN.md) · 2/3 merged; S03 in review; S04 folded into S03 |
-| 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | Planned |
+| 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | [Delivery plan](prds/02-workspaces/PLAN.md) · 3/3 merged; S04 folded into S03 |
+| 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | [Delivery plan](prds/03-knowledge-hub/PLAN.md) · 0/5 merged |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
 | 05 | [Search and Retrieval](prds/05-retrieval/PRD.md) | Planned |
 | 06 | [AI Knowledge Assistant](prds/06-assistant/PRD.md) | Planned |

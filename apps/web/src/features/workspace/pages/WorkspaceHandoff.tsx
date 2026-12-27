@@ -4,6 +4,7 @@ import { WorkspacePicker } from "../components/WorkspacePicker";
 import type { AccountProfile, Workspace } from "../types";
 import { applyTheme, restoreTheme, type Theme } from "../../../shared/theme/theme";
 import { SignedOut, request, jsonPost } from "../api/workspace-api";
+import { Library } from "../../library/Library";
 
 type View = "loading" | "empty" | "chooser" | "home" | "error" | "missing";
 function isDarkTheme() {
@@ -567,16 +568,13 @@ export function WorkspaceHandoff() {
                   </div>
                 </div>
                 {saved && <p role="status">Workspace details saved.</p>}
-                <section className="workspace-card">
-                  <span className="workspace-icon" aria-hidden="true">
-                    ✦
-                  </span>
-                  <h2>A home for your knowledge</h2>
-                  <p>
-                    Knowledge features are coming soon. You’ll be able to bring your information
-                    together here.
-                  </p>
-                </section>
+                {profile && (
+                  <Library
+                    key={`${workspace.id}:${profile.user}`}
+                    workspaceId={workspace.id}
+                    user={profile.user}
+                  />
+                )}
               </>
             )}
             {editing && (

@@ -12,6 +12,10 @@ const envSchema = baseEnvSchema.extend({
     .refine((url) => /^postgres(ql)?:\/\//i.test(url), "Must be a PostgreSQL URL"),
   PORT: z.coerce.number().int().positive().default(4000),
   AUTH_JWT_SECRET: z.string().min(32),
+  R2_ACCOUNT_ID: z.string().default(""),
+  R2_ACCESS_KEY_ID: z.string().default(""),
+  R2_SECRET_ACCESS_KEY: z.string().default(""),
+  R2_BUCKET: z.string().default(""),
   AUTH_ALLOWED_ORIGINS: z
     .string()
     .min(1)

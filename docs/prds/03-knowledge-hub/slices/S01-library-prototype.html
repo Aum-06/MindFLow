@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MindFlow — S01 library review</title>
+    <link rel="stylesheet" href="../../../../apps/web/src/shared/styles/base.css" />
+    <link
+      rel="stylesheet"
+      href="../../../../apps/web/src/features/workspace/styles/workspace.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .review {
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      .review-inner {
+        max-width: 1050px;
+        margin: auto;
+        padding: 12px 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 20px;
+        align-items: center;
+        font-size: 13px;
+      }
+      .review-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .review button {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--fg);
+        font: inherit;
+        padding: 6px 10px;
+        cursor: pointer;
+      }
+      .review button[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 10%, var(--card));
+        color: var(--accent);
+        font-weight: 650;
+      }
+      .workspace-heading {
+        margin-bottom: 26px;
+      }
+      .library {
+        padding: 0;
+        overflow: hidden;
+      }
+      .library-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--line);
+      }
+      .library-header h2,
+      .library-state h3 {
+        margin: 0;
+      }
+      .library-count {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .library-state {
+        min-height: 265px;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        padding: 28px 24px;
+        text-align: center;
+      }
+      .library-state .mf-tile-icon {
+        width: 48px;
+        height: 48px;
+        margin-bottom: 14px;
+      }
+      .library-state h3 {
+        color: var(--fg);
+        font-size: 17px;
+      }
+      .library-state p {
+        max-width: 36ch;
+        margin: 7px 0 0;
+        font-size: 14px;
+      }
+      .library-state .mf-btn {
+        margin-top: 14px;
+      }
+      .document-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .document-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 15px 24px;
+      }
+      .document-row + .document-row {
+        border-top: 1px solid var(--line);
+      }
+      .document-type {
+        font-size: 10px;
+        letter-spacing: 0.02em;
+      }
+      .document-copy {
+        min-width: 0;
+      }
+      .document-name {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .document-meta {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .library-loading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 22px 24px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .library-loading::before {
+        content: "";
+        width: 15px;
+        height: 15px;
+        border: 2px solid var(--line);
+        border-right-color: var(--accent);
+        border-radius: 50%;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .library-loading::before {
+          animation: spin 800ms linear infinite;
+        }
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      .placeholder-row {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        padding: 15px 24px;
+      }
+      .placeholder-row span {
+        display: block;
+        height: 10px;
+        width: min(36%, 220px);
+        border-radius: 6px;
+        background: var(--line);
+      }
+      .placeholder-row span:first-child {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+      .workspace-dialog {
+        width: min(100% - 40px, 490px);
+        padding: 24px;
+        background: var(--card);
+        color: var(--fg);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+      .workspace-dialog::backdrop {
+        background: #10142688;
+      }
+      .workspace-dialog h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .workspace-dialog .workspace-grid {
+        margin: 18px 0;
+      }
+      .workspace-dialog .workspace-choice {
+        text-align: left;
+        color: var(--fg);
+        min-height: auto;
+        gap: 10px;
+      }
+      .workspace-dialog button[aria-current="true"] {
+        border-color: var(--accent);
+      }
+      .workspace-dialog .workspace-icon {
+        margin: 0;
+        background: color-mix(in srgb, var(--accent) 12%, var(--card));
+        color: var(--accent);
+      }
+      @media (max-width: 700px) {
+        .review-inner {
+          padding-inline: 20px;
+        }
+        .library-header,
+        .document-row,
+        .library-loading,
+        .placeholder-row {
+          padding-inline: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body class="mf-app">
+    <aside class="review" aria-label="Prototype controls">
+      <div class="review-inner">
+        <strong>Prototype · Library states</strong>
+        <div class="review-controls" role="group" aria-label="Library state">
+          <button type="button" data-state="empty" aria-pressed="true">Empty</button>
+          <button type="button" data-state="loading" aria-pressed="false">Loading</button>
+          <button type="button" data-state="populated" aria-pressed="false">With documents</button>
+          <button type="button" data-state="error" aria-pressed="false">Load error</button>
+        </div>
+      </div>
+    </aside>
+
+    <header class="mf-nav">
+      <span class="mf-logo"><span class="mf-mark" aria-hidden="true">✦</span>MindFlow</span>
+      <div class="mf-nav-links">
+        <button
+          class="workspace-theme"
+          type="button"
+          id="theme"
+          aria-label="Dark theme"
+          aria-pressed="false"
+        >
+          <span aria-hidden="true">◐</span>
+        </button>
+        <span class="profile-avatar" role="img" aria-label="Signed in as Sam Rivera">SR</span>
+      </div>
+    </header>
+
+    <main class="workspace-handoff">
+      <span class="mf-eyebrow">Welcome back, Sam</span>
+      <div class="workspace-heading">
+        <div>
+          <h1 id="workspace-name" tabindex="-1">Product Studio</h1>
+          <p>Your space for ideas and information.</p>
+        </div>
+        <div class="workspace-heading-actions">
+          <button class="workspace-action" type="button" id="switch" aria-haspopup="dialog">
+            Switch workspace <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </div>
+      <section class="workspace-card library" aria-labelledby="library-title">
+        <header class="library-header">
+          <span class="mf-tile-icon" aria-hidden="true">▤</span>
+          <h2 id="library-title">Documents</h2>
+          <span class="library-count" id="count" hidden></span>
+        </header>
+        <div id="library" aria-live="polite">
+          <div class="library-state" id="empty">
+            <span class="mf-tile-icon" aria-hidden="true">▤</span>
+            <h3>No documents yet</h3>
+            <p>Documents added to this workspace will appear here.</p>
+          </div>
+          <div id="loading" hidden>
+            <div class="library-loading" tabindex="-1">Loading documents…</div>
+            <div class="placeholder-row" aria-hidden="true"><span></span><span></span></div>
+            <div class="placeholder-row" aria-hidden="true"><span></span><span></span></div>
+          </div>
+          <div id="populated" hidden>
+            <ul class="document-list" id="documents" aria-label="Workspace documents"></ul>
+          </div>
+          <div class="library-state" id="error" hidden>
+            <span class="mf-tile-icon" aria-hidden="true">!</span>
+            <h3>Couldn’t load documents</h3>
+            <p>Check your connection and try again.</p>
+            <button class="mf-btn" type="button" id="retry">Try again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="workspace-dialog" id="workspaces" aria-labelledby="picker-title">
+      <h2 id="picker-title">Switch workspace</h2>
+      <div class="workspace-grid">
+        <button
+          type="button"
+          class="workspace-choice"
+          data-workspace="Product Studio"
+          aria-current="true"
+        >
+          <span class="workspace-icon" aria-hidden="true">✦</span>
+          <span class="workspace-choice-content"><strong>Product Studio</strong></span>
+        </button>
+        <button type="button" class="workspace-choice" data-workspace="Research Lab">
+          <span class="workspace-icon" aria-hidden="true">✦</span>
+          <span class="workspace-choice-content"><strong>Research Lab</strong></span>
+        </button>
+      </div>
+      <form method="dialog"><button class="workspace-action">Cancel</button></form>
+    </dialog>
+
+    <template id="document-row">
+      <li class="document-row">
+        <span class="mf-tile-icon document-type" aria-hidden="true"></span>
+        <div class="document-copy">
+          <strong class="document-name"></strong>
+          <span class="document-meta"></span>
+        </div>
+      </li>
+    </template>
+    <script>
+      const fixtures = {
+        "Product Studio": [
+          ["PDF", "Product brief.pdf", "1.2 MB", "19 Dec 2026"],
+          ["DOCX", "Customer interview summary.docx", "284 KB", "17 Dec 2026"],
+          ["MD", "Release notes.md", "18 KB", "14 Dec 2026"],
+        ],
+        "Research Lab": [["TXT", "Field notes.txt", "24 KB", "16 Dec 2026"]],
+      };
+
+      const stateButtons = [...document.querySelectorAll("[data-state]")];
+      const workspaceButtons = [...document.querySelectorAll("[data-workspace]")];
+      const workspaceName = document.querySelector("#workspace-name");
+      const picker = document.querySelector("#workspaces");
+      const list = document.querySelector("#documents");
+      const row = document.querySelector("#document-row");
+      const count = document.querySelector("#count");
+      let activeWorkspace = "Product Studio";
+      let activeState = "empty";
+      let pending;
+
+      function show(state) {
+        clearTimeout(pending);
+        activeState = state;
+        for (const button of stateButtons) {
+          const selected = state === button.dataset.state;
+          button.setAttribute("aria-pressed", String(selected));
+          document.getElementById(button.dataset.state).hidden = !selected;
+        }
+
+        list.replaceChildren();
+        count.hidden = state !== "populated";
+        if (state !== "populated") return;
+
+        const documents = fixtures[activeWorkspace];
+        count.textContent = documents.length === 1 ? "1 document" : `${documents.length} documents`;
+
+        for (const [type, name, size, date] of documents) {
+          const item = row.content.cloneNode(true);
+          item.querySelector(".document-type").textContent = type;
+          item.querySelector(".document-name").textContent = name;
+          item.querySelector(".document-meta").textContent = `${type} · ${size} · Added ${date}`;
+          list.append(item);
+        }
+      }
+
+      for (const button of stateButtons) {
+        button.addEventListener("click", () => show(button.dataset.state));
+      }
+
+      document.querySelector("#retry").addEventListener("click", () => {
+        show("loading");
+        document.querySelector(".library-loading").focus();
+        pending = setTimeout(() => {
+          const moveFocus = document.activeElement === document.querySelector(".library-loading");
+          show("populated");
+          if (moveFocus) {
+            document.querySelector("#library-title").setAttribute("tabindex", "-1");
+            document.querySelector("#library-title").focus();
+          }
+        }, 650);
+      });
+
+      document.querySelector("#switch").addEventListener("click", () => picker.showModal());
+      for (const button of workspaceButtons) {
+        button.addEventListener("click", () => {
+          activeWorkspace = button.dataset.workspace;
+          workspaceName.textContent = activeWorkspace;
+          for (const choice of workspaceButtons) {
+            choice.setAttribute("aria-current", String(choice === button));
+          }
+          picker.close();
+          workspaceName.focus();
+          const nextState = activeState === "empty" ? "empty" : "populated";
+          show("loading");
+          pending = setTimeout(() => show(nextState), 350);
+        });
+      }
+
+      const theme = document.querySelector("#theme");
+      const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+      function setTheme(isDark) {
+        document.documentElement.dataset.theme = isDark ? "dark" : "light";
+        theme.setAttribute("aria-pressed", String(isDark));
+      }
+      setTheme(systemTheme.matches);
+      theme.addEventListener("click", () =>
+        setTheme(theme.getAttribute("aria-pressed") !== "true"),
+      );
+    </script>
+  </body>
+</html>
