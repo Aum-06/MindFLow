@@ -6,8 +6,8 @@ The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be
 
 | Slice | Outcome | IDs | Needs | State | PR / evidence |
 | --- | --- | --- | --- | --- | --- |
-| [S01](slices/S01-document-foundation.md) | Establish workspace-scoped document records and private source access foundations, with authorization and an honest empty library. | 007, 011–012 foundations, 017 access foundation, 021 foundation | Merged PRD-01/02 foundations; storage design and development resources | In review | [Verification evidence](slices/S01-document-foundation.md#implementation-evidence-and-remaining-work) |
-| S02 | Upload supported documents individually and in batches; show progress, failure and appropriate retry in the library. | 001–005, 007, 012 partial, 021 partial, 024 | S01; PRD-04 validation contract; reviewed UI | Planned | — |
+| [S01](slices/S01-document-foundation.md) | Establish workspace-scoped document records and private source access foundations, with authorization and an honest empty library. | 007, 011–012 foundations, 017 access foundation, 021 foundation | Merged PRD-01/02 foundations; storage design and development resources | Merged | [PR #39](https://github.com/Aum-06/MindFLow/pull/39) · [Verification evidence](slices/S01-document-foundation.md#implementation-evidence-and-remaining-work) |
+| [S02](slices/S02-document-upload.md) | Upload supported documents individually and in batches; show progress, failure and appropriate retry in the library. | 001–005, 007, 012 partial, 021 partial, 024 | S01 merged, upload validation boundary and UI approved | In progress | [Approved brief](slices/S02-document-upload.md) · [UI prototype](slices/S02-upload-prototype.html) |
 | S03 | Find and organize documents using name search, filters, sorting, collections and tags; update document details. | 008–012, 014, 016, 018 partial | S02; reviewed UI | Planned | — |
 | S04 | Display document details, authorized preview and actual processing status as ingestion provides them. | 006, 011–012, 017, 021 partial | S02; PRD-04 processing and extraction; reviewed UI | Planned; cross-module dependency | — |
 | S05 | Confirm and permanently delete documents and their available derived data with reliable cleanup and no continued access. | 019 | S02; PRD-04/05 cleanup contracts when their data exists; reviewed UI | Planned | — |
@@ -34,7 +34,8 @@ The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be
 - KH-013 and KH-022 folder management and hierarchy are deferred under Q3; KH-018 folder moves follow them. KH-020 restore remains future scope.
 - KH-015 collection-scoped AI depends on PRD-05 collection filtering and PRD-06 scope selection. KH-019 cleanup covers derived resources as their owning modules introduce them. KH-021 is fully supported only when ingestion, storage, retrieval and lifecycle are all delivered.
 - Exact filtering/sorting and preview behavior need definition before their affected slice is approved. Broader platform retention and workspace-wide quotas remain unsettled.
+- Render's upstream upload ingress bounds are deferred for solo developer use and testing at the user's request. The resource-exhaustion risk and revisit criteria are recorded in [S02](slices/S02-document-upload.md#deferred-ingress-decision).
 
 ## Next step
 
-Implement the approved [S01 slice](slices/S01-document-foundation.md), then verify its acceptance cases and development storage integration.
+Complete the remaining S02 verification in [draft PR #40](https://github.com/Aum-06/MindFLow/pull/40). Revisit the deferred ingress bounds before expanding use.

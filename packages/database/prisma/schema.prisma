@@ -32,6 +32,31 @@ enum DocumentSourceType {
   Markdown
 }
 
+enum UploadSlotState {
+  pending
+  uploading
+  stored
+  rejected
+  retryable
+  reconciling
+}
+
+enum UploadAttemptState {
+  initiating
+  transferring
+  completing
+  reconciling
+  cleanup
+  stored
+  cleaned
+}
+
+// Nondecreasing time watermark prevents deleted retry references being revived by clock rollback.
+model UploadClock {
+  id Int @id @db.SmallInt
+  highWater DateTime @default(now()) @db.Timestamptz(3)
+}
+
 model User {
   id                  String   @id @default(uuid()) @db.Uuid
   email               String
@@ -54,6 +79,7 @@ model User {
   ownedWorkspaces     Workspace[]
   workspaceMemberships WorkspaceMembership[]
   uploadedDocuments Document[]
+  uploadBatches DocumentUploadBatch[]
 }
 
 model Workspace {
@@ -67,6 +93,7 @@ model Workspace {
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
   memberships WorkspaceMembership[]
   documents Document[]
+  uploadBatches DocumentUploadBatch[]
 }
 
 model Document {
@@ -81,8 +108,78 @@ model Document {
   objectKey String @unique
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  uploadSlot DocumentUploadSlot?
   @@index([workspaceId, createdAt, id])
   @@index([uploaderId])
+  @@unique([id, workspaceId, uploaderId, objectKey])
+}
+
+model DocumentUploadBatch {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid
+  uploaderId String @db.Uuid
+  idempotencyKey String @db.VarChar(128)
+  manifestHash String @db.VarChar(64)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  uploader User @relation(fields: [uploaderId], references: [id], onDelete: Restrict)
+  slots DocumentUploadSlot[]
+  @@unique([workspaceId, uploaderId, idempotencyKey])
+  @@unique([id, workspaceId, uploaderId])
+  @@index([expiresAt])
+}
+
+model DocumentUploadSlot {
+  id String @id @default(uuid()) @db.Uuid
+  batchId String @db.Uuid
+  workspaceId String @db.Uuid
+  uploaderId String @db.Uuid
+  position Int
+  displayName String @db.VarChar(255)
+  declaredSize BigInt
+  contentHash String? @db.VarChar(64)
+  state UploadSlotState @default(pending)
+  rejectionCode String? @db.VarChar(48)
+  documentId String? @unique @db.Uuid
+  storedObjectKey String?
+  storedAttemptId String? @db.Uuid
+  storedAttemptState UploadAttemptState?
+  batch DocumentUploadBatch @relation(fields: [batchId, workspaceId, uploaderId], references: [id, workspaceId, uploaderId], onDelete: Restrict, map: "UploadSlot_batch_scope_fkey")
+  document Document? @relation(fields: [documentId, workspaceId, uploaderId, storedObjectKey], references: [id, workspaceId, uploaderId, objectKey], onDelete: Restrict, map: "UploadSlot_document_scope_fkey")
+  storedAttempt DocumentUploadAttempt? @relation("StoredUploadAttempt", fields: [storedAttemptId, id, storedObjectKey, storedAttemptState, contentHash], references: [id, slotId, objectKey, state, fingerprint], onDelete: Restrict, map: "DocumentUploadSlot_stored_attempt_fkey")
+  attempts DocumentUploadAttempt[] @relation("UploadSlotAttempts")
+  @@unique([batchId, position])
+  @@unique([id, uploaderId])
+  @@unique([documentId, workspaceId, uploaderId, storedObjectKey], map: "UploadSlot_document_scope_key")
+  @@unique([storedAttemptId, id, storedObjectKey, storedAttemptState, contentHash], map: "UploadSlot_stored_attempt_key")
+}
+
+model DocumentUploadAttempt {
+  id String @id @default(uuid()) @db.Uuid
+  slotId String @db.Uuid
+  uploaderId String @db.Uuid
+  sessionId String @db.Uuid
+  objectKey String @unique
+  uploadId String?
+  partEtag String?
+  fingerprint String? @db.VarChar(64)
+  byteSize BigInt?
+  completionRequested Boolean @default(false)
+  state UploadAttemptState @default(initiating)
+  leaseOwner String? @db.Uuid
+  leaseGeneration Int @default(0)
+  leaseExpiresAt DateTime? @db.Timestamptz(3)
+  nextRetryAt DateTime? @db.Timestamptz(3)
+  retryCount Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  slot DocumentUploadSlot @relation("UploadSlotAttempts", fields: [slotId, uploaderId], references: [id, uploaderId], onDelete: Restrict)
+  publishedSlot DocumentUploadSlot? @relation("StoredUploadAttempt")
+  session Session @relation(fields: [sessionId, uploaderId], references: [id, userId], onDelete: Restrict)
+  @@index([state, nextRetryAt])
+  @@index([slotId])
+  @@unique([id, slotId, objectKey, state, fingerprint], map: "UploadAttempt_stored_identity_key")
 }
 
 model WorkspaceMembership {
@@ -127,6 +224,8 @@ model Session {
   revokedAt         DateTime? @db.Timestamptz(3)
   createdAt         DateTime @default(now()) @db.Timestamptz(3)
   refreshTokens     RefreshToken[]
+  uploadAttempts    DocumentUploadAttempt[]
+  @@unique([id, userId])
   @@index([userId])
 }
 

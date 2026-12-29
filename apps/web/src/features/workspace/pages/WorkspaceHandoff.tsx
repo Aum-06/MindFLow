@@ -42,6 +42,7 @@ export function WorkspaceHandoff() {
   const [uncertain, setUncertain] = useState(false);
   const [busy, setBusy] = useState(false);
   const [themeBusy, setThemeBusy] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [dark, setDark] = useState(isDarkTheme);
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -335,6 +336,8 @@ export function WorkspaceHandoff() {
     }
   }
   async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
     try {
       const response = await fetch("/api/auth/logout", {
         credentials: "same-origin",
@@ -343,6 +346,7 @@ export function WorkspaceHandoff() {
       if (!response.ok && response.status !== 401) throw new Error();
       navigate("/sign-in", { replace: true });
     } catch {
+      setSigningOut(false);
       setError("Could not sign out. Please try again.");
     }
   }
@@ -568,11 +572,12 @@ export function WorkspaceHandoff() {
                   </div>
                 </div>
                 {saved && <p role="status">Workspace details saved.</p>}
-                {profile && (
+                {profile && !signingOut && (
                   <Library
                     key={`${workspace.id}:${profile.user}`}
                     workspaceId={workspace.id}
                     user={profile.user}
+                    canUpload={workspace.role !== "Viewer"}
                   />
                 )}
               </>

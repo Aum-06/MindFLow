@@ -1,4 +1,4 @@
-import express, { type Express } from "express";
+import express, { type Express, type RequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
 import type { Logger } from "@mindflow/observability";
@@ -13,6 +13,9 @@ import type { AuthOptions } from "../modules/auth/auth-options.js";
 import { createWorkspaceRouter } from "../modules/workspace/routes/workspace-router.js";
 import { createDocumentRouter } from "../modules/document/routes/document-router.js";
 import type { SourceSigner } from "../modules/document/storage/source-storage.js";
+import type { UploadStorage } from "../modules/document/storage/upload-storage.js";
+import { createUploadTransferController } from "../modules/document/controllers/upload-transfer-controller.js";
+import { requireWorkspaceSession } from "../modules/workspace/middleware/workspace-session.js";
 
 export interface CreateAppOptions {
   logger: Logger;
@@ -20,7 +23,23 @@ export interface CreateAppOptions {
   checkDatabase: () => Promise<void>;
   auth?: AuthOptions;
   signSource?: SourceSigner;
+  uploadStorage?: UploadStorage;
+  requestUploadRecovery?: (workspaceId: string, batchId: string) => void;
 }
+
+// An unauthenticated peer must not hold a raw request open indefinitely.
+const boundUploadRequest: RequestHandler = (req, res, next) => {
+  res.setHeader("Connection", "close");
+  const timer = setTimeout(() => {
+    if (!res.headersSent) res.status(408).end();
+    else res.destroy();
+  }, 60_000);
+  timer.unref();
+  const clear = () => clearTimeout(timer);
+  req.once("end", clear);
+  res.once("close", clear);
+  next();
+};
 
 /**
  * Builds the Express application. Dependencies are injected so tests can supply a silent logger
@@ -31,14 +50,22 @@ export function createApp(options: CreateAppOptions): Express {
   const app = express();
 
   app.disable("x-powered-by");
+  app.use("/api/workspaces/:workspaceId/documents/uploads", boundUploadRequest);
   app.use(helmet());
   app.use(cors(buildCorsOptions(corsOrigins)));
-  app.use(express.json({ limit: "1mb" }));
   app.use(requestContext);
   app.use(requestLogger(logger));
 
   app.use(createHealthRouter(options.checkDatabase));
   app.use(defaultRateLimiter);
+  if (options.auth) {
+    app.post(
+      "/api/workspaces/:workspaceId/documents/uploads/:batchId/files/:slotId",
+      requireWorkspaceSession(options.auth),
+      createUploadTransferController(options.auth.database, options.uploadStorage),
+    );
+  }
+  app.use(express.json({ limit: "1mb" }));
   if (options.auth) {
     app.use("/api/auth", createAuthRouter(options.auth));
     app.use("/api/workspaces", createWorkspaceRouter(options.auth));
@@ -50,6 +77,7 @@ export function createApp(options: CreateAppOptions): Express {
           (async () => {
             throw new Error("Storage unavailable");
           }),
+        options.requestUploadRecovery,
       ),
     );
   }
