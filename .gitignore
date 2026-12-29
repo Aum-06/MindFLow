@@ -77,5 +77,8 @@ session-exports/
 # Personal S02 UX issues and fixes reference
 /docs/prds/02-workspaces/slices/S02-ux-issues-and-fixes.md
 
+# Personal Knowledge Hub S02 implementation reference
+/docs/prds/03-knowledge-hub/slices/S02-implementation-reference.local.md
+
 # Unused local password corpus; provenance not cleared for distribution
 /apps/api/data/password-blocklist/
