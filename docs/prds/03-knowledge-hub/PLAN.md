@@ -37,4 +37,4 @@ The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be
 
 ## Next step
 
-Confirm hosting limits and define the recovery schedule and retention before implementing approved S02 from `main` at `2a4bf0c`.
+Resolve the upstream ingress resource-bound blocker and complete the remaining S02 verification in [draft PR #40](https://github.com/Aum-06/MindFLow/pull/40).
