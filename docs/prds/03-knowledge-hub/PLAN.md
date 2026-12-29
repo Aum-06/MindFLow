@@ -34,7 +34,8 @@ The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be
 - KH-013 and KH-022 folder management and hierarchy are deferred under Q3; KH-018 folder moves follow them. KH-020 restore remains future scope.
 - KH-015 collection-scoped AI depends on PRD-05 collection filtering and PRD-06 scope selection. KH-019 cleanup covers derived resources as their owning modules introduce them. KH-021 is fully supported only when ingestion, storage, retrieval and lifecycle are all delivered.
 - Exact filtering/sorting and preview behavior need definition before their affected slice is approved. Broader platform retention and workspace-wide quotas remain unsettled.
+- Render's upstream upload ingress bounds are deferred for solo developer use and testing at the user's request. The resource-exhaustion risk and revisit criteria are recorded in [S02](slices/S02-document-upload.md#deferred-ingress-decision).
 
 ## Next step
 
-Resolve the upstream ingress resource-bound blocker and complete the remaining S02 verification in [draft PR #40](https://github.com/Aum-06/MindFLow/pull/40).
+Complete the remaining S02 verification in [draft PR #40](https://github.com/Aum-06/MindFLow/pull/40). Revisit the deferred ingress bounds before expanding use.
