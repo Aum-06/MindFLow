@@ -7,7 +7,7 @@ The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be
 | Slice | Outcome | IDs | Needs | State | PR / evidence |
 | --- | --- | --- | --- | --- | --- |
 | [S01](slices/S01-document-foundation.md) | Establish workspace-scoped document records and private source access foundations, with authorization and an honest empty library. | 007, 011–012 foundations, 017 access foundation, 021 foundation | Merged PRD-01/02 foundations; storage design and development resources | Merged | [PR #39](https://github.com/Aum-06/MindFLow/pull/39) · [Verification evidence](slices/S01-document-foundation.md#implementation-evidence-and-remaining-work) |
-| [S02](slices/S02-document-upload.md) | Upload supported documents individually and in batches; show progress, failure and appropriate retry in the library. | 001–005, 007, 012 partial, 021 partial, 024 | S01 merged, upload validation boundary and UI approved | In progress | [Approved brief](slices/S02-document-upload.md) · [UI prototype](slices/S02-upload-prototype.html) |
+| [S02](slices/S02-document-upload.md) | Upload supported documents individually and in batches; show progress, failure and appropriate retry in the library. | 001–005, 007, 012 partial, 021 partial, 024 | S01 merged, upload validation boundary and UI approved | Merged | [PR #40](https://github.com/Aum-06/MindFLow/pull/40) · [Verification evidence](slices/S02-document-upload.md) |
 | S03 | Find and organize documents using name search, filters, sorting, collections and tags; update document details. | 008–012, 014, 016, 018 partial | S02; reviewed UI | Planned | — |
 | S04 | Display document details, authorized preview and actual processing status as ingestion provides them. | 006, 011–012, 017, 021 partial | S02; PRD-04 processing and extraction; reviewed UI | Planned; cross-module dependency | — |
 | S05 | Confirm and permanently delete documents and their available derived data with reliable cleanup and no continued access. | 019 | S02; PRD-04/05 cleanup contracts when their data exists; reviewed UI | Planned | — |
@@ -38,4 +38,4 @@ The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be
 
 ## Next step
 
-Complete the remaining S02 verification in [draft PR #40](https://github.com/Aum-06/MindFLow/pull/40). Revisit the deferred ingress bounds before expanding use.
+Review the scope and UI for S03 document organization. Revisit the deferred ingress bounds before expanding use.

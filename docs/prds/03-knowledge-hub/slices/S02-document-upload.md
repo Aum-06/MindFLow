@@ -1,6 +1,6 @@
 # PRD-03 S02 — Document upload
 
-**Status:** Approved. The user approved the scope, upload protocol, roles, limits, validation, recovery, and updated UI prototype. **Intended base:** `main` at `2a4bf0c` ([PR #39](https://github.com/Aum-06/MindFLow/pull/39)), confirmed on GitHub. Start implementation from that merge commit.
+**Status:** Merged in [PR #40](https://github.com/Aum-06/MindFLow/pull/40), commit `734b830`. The user approved the scope, upload protocol, roles, limits, validation, recovery, and updated UI prototype. **Intended base:** `main` at `2a4bf0c` ([PR #39](https://github.com/Aum-06/MindFLow/pull/39)).
 
 ## Outcome and scope
 
@@ -69,7 +69,7 @@ The confirmed development bucket accepted synthetic one-part multipart uploads o
 - An incomplete chunked upload connection closed after about 15 seconds. Two other incomplete requests remained pending in the database during a probe while a third completed; this suggests upstream buffering, but does not identify the buffering component or establish its size, timeout or concurrency bounds. One parallel setup attempt also encountered a database connection reset; a later sequential setup succeeded. The independent security review considers the unverified upstream resource limits a deployment blocker.
 - A browser run simulated a lost transfer response and verified checking, status polling and retry. It also verified that workspace navigation cleared a selected file and that sign-out navigated to sign-in; it did not test switching or signing out during an active transfer or use a screen reader. Its synthetic source and fixture were removed.
 - Cloudflare's [conditional multipart documentation](https://developers.cloudflare.com/r2/api/s3/conditional-operations/#reconcile-an-ambiguous-completion) states that after `NoSuchUpload` no pending completion for that upload ID can commit. A completion already delayed within the provider has not been simulated.
-- The isolated Render service was suspended again after testing. The PR remains a draft while the remaining acceptance evidence is incomplete.
+- The isolated Render service was suspended again after testing. PR #40 merged after CI and Security passed. A follow-up exercised the format parsers in the coverage process alongside the worker tests.
 
 ## Deferred ingress decision
 
