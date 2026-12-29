@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MindFlow · Document upload prototype</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f8f9ff;
+        --fg: #19213a;
+        --muted: #68718a;
+        --card: #fff;
+        --line: #dce1ef;
+        --accent: #5549db;
+        --primary: #5549db;
+        --danger: #a32840;
+        --success: #216749;
+        --warning: #775018;
+        --shadow: 0 12px 35px #292c5b0a;
+        --tint: color-mix(in srgb, var(--accent) 9%, var(--card));
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #101426;
+        --fg: #f5f5ff;
+        --muted: #a8b0ca;
+        --card: #1a2036;
+        --line: #343d59;
+        --accent: #a59eff;
+        --primary: #6355df;
+        --danger: #ff9fb0;
+        --success: #83d8ac;
+        --warning: #f1c178;
+        --shadow: 0 12px 35px #0002;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      p {
+        color: var(--muted);
+      }
+
+      .nav {
+        max-width: 1050px;
+        margin: auto;
+        padding: 22px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        font-size: 19px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+      }
+      .mark {
+        color: var(--accent);
+        margin-right: 8px;
+      }
+      .account {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .avatar,
+      .theme {
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+      }
+      .avatar {
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .theme {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--card);
+        color: var(--fg);
+        font-size: 19px;
+      }
+
+      main {
+        max-width: 760px;
+        margin: 44px auto 0;
+        padding: 0 24px 56px;
+      }
+      .eyebrow {
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 5px 0 7px;
+        font-size: clamp(32px, 5vw, 42px);
+        line-height: 1.15;
+        letter-spacing: -0.04em;
+      }
+
+      .library {
+        margin-top: 24px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .library-header,
+      .panel-header,
+      .panel-footer,
+      .document-row,
+      .file-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .library-header {
+        padding: 18px 22px;
+      }
+      .library-header h2 {
+        font-size: 19px;
+        line-height: 1.25;
+      }
+      .count,
+      .meta {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .library-title {
+        flex: 1;
+      }
+      .tile {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--tint);
+        color: var(--accent);
+        font-weight: 750;
+      }
+      .tile.document-type {
+        font-size: 10px;
+        letter-spacing: 0.03em;
+      }
+      .tile.library-icon {
+        font-size: 21px;
+      }
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 9px 13px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .button:hover:not(:disabled),
+      .theme:hover {
+        border-color: var(--accent);
+      }
+      .primary {
+        border-color: transparent;
+        background: var(--primary);
+        color: white;
+      }
+      .primary:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--primary) 88%, #000);
+      }
+      .plus {
+        font-size: 19px;
+        line-height: 0.8;
+      }
+      .quiet {
+        border: 0;
+        border-radius: 6px;
+        padding: 6px;
+        background: transparent;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .quiet:hover:not(:disabled) {
+        background: var(--tint);
+      }
+
+      .uploader {
+        margin: 0 16px 16px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: var(--card);
+      }
+      .panel-header,
+      .panel-footer {
+        justify-content: space-between;
+        padding: 13px 16px;
+      }
+      .panel-header h3 {
+        font-size: 15px;
+      }
+      .close {
+        font-size: 22px;
+        line-height: 1;
+        color: var(--muted);
+        width: 32px;
+        height: 32px;
+      }
+      .drop-zone {
+        display: grid;
+        justify-items: center;
+        gap: 5px;
+        width: calc(100% - 32px);
+        margin: 0 16px;
+        padding: 19px 12px;
+        border: 1px dashed color-mix(in srgb, var(--accent) 46%, var(--line));
+        border-radius: 11px;
+        background: var(--tint);
+        color: var(--fg);
+        text-align: center;
+      }
+      .drop-zone:hover:not(:disabled),
+      .drop-zone.dragging {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 15%, var(--card));
+      }
+      .drop-mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        margin-bottom: 3px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--accent);
+        font-size: 23px;
+        line-height: 1;
+      }
+      .browse {
+        color: var(--accent);
+        font-weight: 700;
+      }
+      .panel-footer {
+        flex-wrap: wrap;
+      }
+      .panel-footer p {
+        max-width: 42ch;
+        font-size: 13px;
+      }
+      .notice {
+        margin: 10px 16px 0;
+        color: var(--danger);
+        font-size: 13px;
+      }
+
+      ul {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+      }
+      .file-list {
+        margin: 10px 16px 0;
+      }
+      .file-row,
+      .document-row {
+        min-width: 0;
+      }
+      .file-row {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .file-row:last-child {
+        border-bottom: 0;
+      }
+      .document-row {
+        padding: 13px 22px;
+        border-top: 1px solid var(--line);
+      }
+      .file-copy {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .filename {
+        display: block;
+        font-size: 14px;
+      }
+      .file-status {
+        display: block;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      [data-state="stored"] .file-status {
+        color: var(--success);
+      }
+      [data-state="rejected"] .file-status,
+      [data-state="failed"] .file-status {
+        color: var(--danger);
+      }
+      [data-state="checking"] .file-status {
+        color: var(--warning);
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 6px;
+        margin: 7px 0 3px;
+        accent-color: var(--accent);
+      }
+
+      .review {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        margin: 10px 1px 0;
+        font-size: 13px;
+      }
+      .review-actions {
+        display: flex;
+        gap: 4px;
+      }
+      .empty {
+        padding: 28px 22px;
+        border-top: 1px solid var(--line);
+        text-align: center;
+      }
+      .empty h3 {
+        margin-bottom: 4px;
+        font-size: 16px;
+      }
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 520px) {
+        .nav {
+          padding: 17px 16px;
+        }
+        main {
+          margin-top: 24px;
+          padding: 0 12px 36px;
+        }
+        .library-header,
+        .document-row {
+          padding: 12px;
+        }
+        .library-header {
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .library-header h2 {
+          font-size: 17px;
+        }
+        .library-header .button {
+          flex-shrink: 0;
+        }
+        .uploader {
+          margin: 0 8px 8px;
+        }
+        .panel-header,
+        .panel-footer {
+          padding: 12px;
+        }
+        .drop-zone {
+          width: calc(100% - 24px);
+          margin: 0 12px;
+        }
+        .file-list,
+        .notice {
+          margin-inline: 12px;
+        }
+        .file-row {
+          flex-wrap: wrap;
+        }
+        .file-row .file-copy {
+          flex-basis: calc(100% - 52px);
+        }
+        .file-row .quiet {
+          margin-left: 46px;
+        }
+        .file-row .tile {
+          width: 34px;
+          height: 34px;
+        }
+        .panel-footer .button {
+          width: 100%;
+        }
+        .review {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="nav">
+      <span class="brand"><span class="mark" aria-hidden="true">✦</span>MindFlow</span>
+      <div class="account">
+        <button type="button" class="theme" id="theme" aria-label="Dark mode" aria-pressed="false">
+          <span aria-hidden="true">☾</span>
+        </button>
+        <span class="avatar" aria-hidden="true">AL</span>
+      </div>
+    </header>
+
+    <main>
+      <span class="eyebrow">Your workspace</span>
+      <h1>Product Studio</h1>
+      <p>Your space for ideas and information.</p>
+
+      <section class="library" aria-labelledby="library-title">
+        <header class="library-header">
+          <span class="tile library-icon" aria-hidden="true">▤</span>
+          <div class="library-title">
+            <h2 id="library-title" tabindex="-1">Documents</h2>
+            <span class="count" id="document-count">2 documents</span>
+          </div>
+          <button
+            type="button"
+            class="button primary"
+            id="open-upload"
+            aria-controls="uploader"
+            aria-expanded="true"
+          >
+            <span class="plus" aria-hidden="true">+</span> Upload documents
+          </button>
+        </header>
+
+        <section class="uploader" id="uploader" aria-labelledby="upload-title">
+          <header class="panel-header">
+            <h3 id="upload-title">Add files to this workspace</h3>
+            <button
+              type="button"
+              class="quiet close"
+              id="close-upload"
+              aria-label="Hide upload panel"
+            >
+              ×
+            </button>
+          </header>
+          <input type="file" id="files" accept=".pdf,.docx,.txt,.md,.markdown" multiple hidden />
+          <button
+            type="button"
+            class="drop-zone"
+            id="choose-files"
+            aria-label="Choose files"
+            aria-describedby="file-limits"
+          >
+            <span class="drop-mark" aria-hidden="true">↑</span>
+            <span><span class="browse">Choose files</span> or drag them here</span>
+            <span class="meta" id="file-limits"
+              >PDF, DOCX, TXT or Markdown · Up to 10 files, 10 MB each</span
+            >
+          </button>
+          <p class="notice" id="selection-error" role="alert" hidden></p>
+          <ul class="file-list" id="queue" aria-label="Files in this upload" hidden></ul>
+          <footer class="panel-footer">
+            <p>
+              Files appear in Documents after upload. Processing and AI search are coming later.
+            </p>
+            <button type="button" class="button primary" id="start-upload" disabled>
+              Upload files
+            </button>
+          </footer>
+        </section>
+
+        <ul id="documents" aria-label="Workspace documents"></ul>
+        <div class="empty" id="empty" hidden>
+          <h3>No documents yet</h3>
+          <p>Add a file to share it with this workspace.</p>
+        </div>
+      </section>
+
+      <footer class="review" aria-label="Prototype controls">
+        <p>Interactive prototype · Uploads are simulated</p>
+        <div class="review-actions">
+          <button type="button" class="quiet" id="sample">Try sample batch</button>
+          <button type="button" class="quiet" id="empty-toggle" aria-pressed="false">
+            Hide example documents
+          </button>
+        </div>
+      </footer>
+      <p class="visually-hidden" role="status" id="announcer"></p>
+    </main>
+
+    <template id="row-template">
+      <li>
+        <span class="tile document-type" aria-hidden="true"></span>
+        <div class="file-copy">
+          <strong class="filename"></strong>
+          <span class="meta"></span>
+        </div>
+      </li>
+    </template>
+
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const uploader = byId("uploader");
+      const openUpload = byId("open-upload");
+      const chooser = byId("choose-files");
+      const picker = byId("files");
+      const selectionError = byId("selection-error");
+      const queue = byId("queue");
+      const start = byId("start-upload");
+      const sample = byId("sample");
+      const emptyToggle = byId("empty-toggle");
+      const theme = byId("theme");
+      const types = { pdf: "PDF", docx: "DOCX", txt: "TXT", md: "MD", markdown: "MD" };
+      const seed = [
+        { name: "Research brief.pdf", size: 2400000, type: "PDF", date: "14 Dec 2026" },
+        { name: "Interview notes.md", size: 18000, type: "MD", date: "12 Dec 2026" },
+      ];
+      let files = [];
+      const uploaded = [];
+      let showEmpty = false;
+
+      function sizeLabel(size) {
+        if (size >= 1000000)
+          return (size / 1000000).toLocaleString(undefined, { maximumFractionDigits: 1 }) + " MB";
+        if (size >= 1000) return Math.round(size / 1000) + " KB";
+        return size + " B";
+      }
+
+      function announce(message) {
+        byId("announcer").textContent = message;
+      }
+
+      function setPanel(open) {
+        uploader.hidden = !open;
+        openUpload.setAttribute("aria-expanded", String(open));
+        if (open) chooser.focus();
+        else openUpload.focus();
+      }
+
+      function makeRow(file, className) {
+        const row = byId("row-template").content.firstElementChild.cloneNode(true);
+        row.className = className;
+        row.querySelector(".document-type").textContent = file.type || "FILE";
+        row.querySelector(".filename").textContent = file.name;
+        row.querySelector(".meta").textContent = sizeLabel(file.size);
+        return row;
+      }
+
+      function renderDocuments() {
+        const documents = showEmpty ? uploaded : [...uploaded, ...seed];
+        byId("documents").replaceChildren(
+          ...documents.map((file) => {
+            const row = makeRow(file, "document-row");
+            row.querySelector(".meta").textContent = [
+              file.type,
+              sizeLabel(file.size),
+              file.date,
+            ].join(" · ");
+            return row;
+          }),
+        );
+        byId("empty").hidden = documents.length > 0;
+        byId("document-count").textContent =
+          documents.length + (documents.length === 1 ? " document" : " documents");
+      }
+
+      function refreshControls() {
+        const active = files.some(
+          (file) => file.state === "uploading" || file.state === "checking",
+        );
+        const ready = files.filter((file) => file.state === "ready").length;
+        start.disabled = active || ready === 0;
+        start.textContent = active
+          ? "Uploading…"
+          : ready
+            ? "Upload " + ready + (ready === 1 ? " file" : " files")
+            : "Upload files";
+        chooser.disabled = active;
+        sample.disabled = active;
+      }
+
+      function selectFiles(selection) {
+        if (selection.length === 0 || chooser.disabled) return;
+        if (selection.length > 10) {
+          selectionError.textContent =
+            "You selected " + selection.length + " files. Choose up to 10 at a time.";
+          selectionError.hidden = false;
+          return;
+        }
+
+        selectionError.hidden = true;
+        files = Array.from(selection, (item) => {
+          const extension = item.name.split(".").pop().toLowerCase();
+          const type =
+            item.name.includes(".") && Object.hasOwn(types, extension) ? types[extension] : "";
+          let reason = "";
+          if (!type) reason = "Choose a PDF, DOCX, TXT or Markdown file.";
+          else if (item.size > 10000000) reason = "This file exceeds 10 MB.";
+          else if (item.size === 0) reason = "This file is empty.";
+          const file = {
+            name: item.name,
+            size: item.size,
+            type,
+            outcome: item.outcome,
+            reason,
+            state: reason ? "rejected" : "ready",
+          };
+          file.row = makeRow(file, "file-row");
+          const status = document.createElement("span");
+          status.className = "file-status";
+          file.row.querySelector(".file-copy").append(status);
+          updateFile(file, file.state, reason || "Ready to upload");
+          return file;
+        });
+
+        queue.replaceChildren(...files.map((file) => file.row));
+        queue.hidden = false;
+        refreshControls();
+        announce(files.length + (files.length === 1 ? " file selected." : " files selected."));
+      }
+
+      function updateFile(file, state, message) {
+        file.state = state;
+        file.row.dataset.state = state;
+        file.row.querySelector(".file-status").textContent = message;
+      }
+
+      function transfer(file, index = 0) {
+        const previousRetry = file.row.querySelector("button");
+        const restoreFocus =
+          document.activeElement === previousRetry || document.activeElement === start;
+        previousRetry?.remove();
+        updateFile(file, "uploading", "Uploading · 0%");
+        refreshControls();
+
+        const progress = document.createElement("progress");
+        progress.max = 100;
+        progress.value = 0;
+        progress.setAttribute("aria-label", "Upload progress for " + file.name);
+        file.row.querySelector(".file-copy").append(progress);
+        if (restoreFocus) {
+          file.row.tabIndex = -1;
+          file.row.focus();
+        }
+
+        const timer = window.setInterval(() => {
+          progress.value += Math.min(100 - progress.value, 14 - (index % 4) * 2);
+          updateFile(file, "uploading", "Uploading · " + progress.value + "%");
+          if (progress.value < 100) return;
+          window.clearInterval(timer);
+          progress.remove();
+
+          if (file.outcome === "interrupt") {
+            file.outcome = null;
+            updateFile(file, "failed", "Upload interrupted. Try again.");
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "quiet";
+            retry.textContent = "Retry";
+            retry.setAttribute("aria-label", "Retry " + file.name);
+            retry.addEventListener("click", () => transfer(file));
+            file.row.append(retry);
+            announce("Upload interrupted for " + file.name + ".");
+            refreshControls();
+            return;
+          }
+
+          const checking = file.outcome === "check";
+          updateFile(file, "checking", checking ? "Checking upload…" : "Saving to library…");
+          if (checking) announce("Checking upload for " + file.name + ".");
+          window.setTimeout(
+            () => {
+              updateFile(file, "stored", "Uploaded");
+              uploaded.unshift({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                date: "Added just now",
+              });
+              renderDocuments();
+              refreshControls();
+              const count = files.filter((item) => item.state === "stored").length;
+              announce(count + (count === 1 ? " file uploaded." : " files uploaded."));
+            },
+            checking ? 1900 : 300,
+          );
+        }, 130);
+      }
+
+      openUpload.addEventListener("click", () => setPanel(uploader.hidden));
+      byId("close-upload").addEventListener("click", () => setPanel(false));
+      chooser.addEventListener("click", () => picker.click());
+      picker.addEventListener("change", () => {
+        selectFiles(picker.files);
+        picker.value = "";
+      });
+      chooser.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        if (!chooser.disabled) chooser.classList.add("dragging");
+      });
+      chooser.addEventListener("dragleave", () => chooser.classList.remove("dragging"));
+      chooser.addEventListener("drop", (event) => {
+        event.preventDefault();
+        chooser.classList.remove("dragging");
+        if (event.dataTransfer) selectFiles(event.dataTransfer.files);
+      });
+      document.addEventListener("dragover", (event) => event.preventDefault());
+      document.addEventListener("drop", (event) => event.preventDefault());
+      start.addEventListener("click", () => {
+        files.filter((file) => file.state === "ready").forEach(transfer);
+      });
+      sample.addEventListener("click", () => {
+        setPanel(true);
+        selectFiles([
+          { name: "Roadmap.pdf", size: 2400000 },
+          { name: "Workshop notes.docx", size: 430000, outcome: "interrupt" },
+          { name: "Research summary.md", size: 18000, outcome: "check" },
+          { name: "Archive.zip", size: 840000 },
+        ]);
+        start.focus();
+      });
+      emptyToggle.addEventListener("click", () => {
+        showEmpty = !showEmpty;
+        emptyToggle.setAttribute("aria-pressed", String(showEmpty));
+        emptyToggle.textContent = showEmpty ? "Show example documents" : "Hide example documents";
+        renderDocuments();
+        announce(byId("document-count").textContent + " in the library.");
+      });
+
+      function setTheme(dark) {
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        theme.setAttribute("aria-pressed", String(dark));
+        theme.firstElementChild.textContent = dark ? "☀" : "☾";
+      }
+
+      theme.addEventListener("click", () =>
+        setTheme(document.documentElement.dataset.theme !== "dark"),
+      );
+      setTheme(window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false);
+      renderDocuments();
+    </script>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 # PRD-03 S01 — Workspace document foundation
 
-**Status:** In review. **Intended base:** `main` at `fe954ac` (PR #37). The Knowledge Hub module plan and revised PRD are working-tree planning documents, not part of that commit; incorporate their approved versions in the delivery branch without losing unrelated work.
+**Status:** Merged in [PR #39](https://github.com/Aum-06/MindFLow/pull/39) at `2a4bf0c`. **Intended base:** `main` at `fe954ac` (PR #37).
 
 ## Outcome and scope
 

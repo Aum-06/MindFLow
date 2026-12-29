@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { request, SignedOut } from "../workspace/api/workspace-api";
+import { UploadPanel } from "./UploadPanel";
 import "./library.css";
 
 type Document = {
@@ -11,7 +12,15 @@ type Document = {
   createdAt: string;
 };
 
-export function Library({ workspaceId, user }: { workspaceId: string; user: string }) {
+export function Library({
+  workspaceId,
+  user,
+  canUpload = false,
+}: {
+  workspaceId: string;
+  user: string;
+  canUpload?: boolean;
+}) {
   const navigate = useNavigate();
   const [documents, setDocuments] = useState<Document[] | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "error" | "missing">("loading");
@@ -86,6 +95,13 @@ export function Library({ workspaceId, user }: { workspaceId: string; user: stri
           <span className="library-count">{documents?.length ?? 0} documents</span>
         )}
       </header>
+      {state !== "missing" && canUpload && (
+        <UploadPanel
+          workspaceId={workspaceId}
+          user={user}
+          onUploaded={() => setAttempt((n) => n + 1)}
+        />
+      )}
       <div aria-live="polite">
         {state === "loading" && (
           <div className="library-loading" role="status" tabIndex={-1} ref={loading}>

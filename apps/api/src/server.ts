@@ -4,6 +4,9 @@ import { createApp } from "./app/create-app.js";
 import { hashPassword } from "./modules/auth/security/passwords.js";
 import { loadEnv } from "./config/env.js";
 import { createSourceSigner } from "./modules/document/storage/source-storage.js";
+import { createUploadRetentionRunner } from "./modules/document/services/upload-retention-runner.js";
+import { createUploadRecoveryRunner } from "./modules/document/services/upload-recovery-runner.js";
+import { createUploadStorage } from "./modules/document/storage/upload-storage.js";
 
 const env = loadEnv();
 const database = createDatabase(env.DATABASE_URL);
@@ -15,10 +18,21 @@ const logger = createLogger({
   service: "api",
   environment: env.NODE_ENV,
 });
+const stopUploadRetention = createUploadRetentionRunner(database, logger).start();
+const uploadStorage = createUploadStorage({
+  accountId: env.R2_ACCOUNT_ID,
+  accessKeyId: env.R2_ACCESS_KEY_ID,
+  secretAccessKey: env.R2_SECRET_ACCESS_KEY,
+  bucket: env.R2_BUCKET,
+});
+const uploadRecovery = createUploadRecoveryRunner(database, uploadStorage, logger);
+const stopUploadRecovery = uploadRecovery.start();
 
 const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGINS,
+  requestUploadRecovery: uploadRecovery.requestScan,
+  uploadStorage,
   signSource: createSourceSigner({
     accountId: env.R2_ACCOUNT_ID,
     accessKeyId: env.R2_ACCESS_KEY_ID,
@@ -64,6 +78,8 @@ function shutdown(signal: string): void {
       logger.error({ err }, "error during shutdown");
     }
     try {
+      await stopUploadRetention();
+      await stopUploadRecovery();
       await database.$disconnect();
       logger.info("shutdown complete");
       process.exit(err ? 1 : 0);
