@@ -2,8 +2,19 @@ import { describe, expect, it } from "vitest";
 import { PDFDocument } from "pdf-lib";
 import { deflateRawSync } from "node:zlib";
 import * as crc32 from "crc-32";
-import { admitUploadContentWithValidation } from "../../../src/modules/document/validation/content-admission.js";
+import { admitUploadContentWithValidation as admitInWorker } from "../../../src/modules/document/validation/content-admission.js";
+import {
+  validateDocx,
+  validatePdf,
+} from "../../../src/modules/document/validation/format-validation-worker.js";
 import { compileBoundedQpdf } from "../../../src/modules/document/validation/bounded-qpdf.js";
+
+async function admitUploadContentWithValidation(name: string, bytes: Buffer | Uint8Array) {
+  // Exercise the same parser paths in the test process for V8 coverage as well as in the worker.
+  if (name.endsWith(".docx")) await validateDocx(Buffer.from(bytes));
+  if (name.endsWith(".pdf")) await validatePdf(Buffer.from(bytes));
+  return admitInWorker(name, bytes);
+}
 
 function zip(entries: [string, string | Buffer][], deflateDirectories = false, forceZip64 = false) {
   const locals: Buffer[] = [];

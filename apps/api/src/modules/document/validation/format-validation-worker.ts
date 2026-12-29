@@ -18,7 +18,7 @@ const documentNs = new Set([
   "http://purl.oclc.org/ooxml/wordprocessingml/main",
 ]);
 
-async function validatePdf(bytes: Buffer): Promise<Result> {
+export async function validatePdf(bytes: Buffer): Promise<Result> {
   const signature = bytes.indexOf(Buffer.from("%PDF-"));
   if (signature < 0 || signature > 1023) return "invalid";
   try {
@@ -176,7 +176,7 @@ function validateXml(name: string, text: string, encoding: XmlEncoding): boolean
   }
 }
 
-async function validateDocx(bytes: Buffer): Promise<Result> {
+export async function validateDocx(bytes: Buffer): Promise<Result> {
   if (!bytes.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]))) return "invalid";
   return new Promise((resolve) => {
     let settled = false;
@@ -377,7 +377,9 @@ async function validateDocx(bytes: Buffer): Promise<Result> {
   });
 }
 
-const input = workerData as { kind: "pdf" | "docx"; bytes: Uint8Array };
-const bytes = Buffer.from(input.bytes);
-const result = input.kind === "pdf" ? await validatePdf(bytes) : await validateDocx(bytes);
-parentPort?.postMessage(result);
+if (parentPort) {
+  const input = workerData as { kind: "pdf" | "docx"; bytes: Uint8Array };
+  const bytes = Buffer.from(input.bytes);
+  const result = input.kind === "pdf" ? await validatePdf(bytes) : await validateDocx(bytes);
+  parentPort.postMessage(result);
+}
