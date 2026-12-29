@@ -14,6 +14,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [user, setUser] = useState<User | null>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [sessionError, setSessionError] = useState(false);
   const [sessionAttempt, setSessionAttempt] = useState(0);
   const signup = mode === "register";
@@ -26,6 +27,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   useEffect(() => {
     let mounted = true;
     setLoading(true);
+    setCheckingSession(true);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => {
       if (!mounted) return;
@@ -34,6 +36,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       setSessionError(true);
       setMessage({ text: "Could not check your session. Please try again.", error: true });
       setLoading(false);
+      setCheckingSession(false);
     }, 15000);
     async function restore() {
       try {
@@ -57,7 +60,10 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         }
       } finally {
         window.clearTimeout(timeout);
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+          setCheckingSession(false);
+        }
       }
     }
     void restore();
@@ -221,8 +227,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               <p className="mf-sub mf-password-hint" aria-hidden={!signup}>
                 {signup ? "At least 12 characters. Spaces are welcome." : "\u00a0"}
               </p>
-              <button disabled={loading || sessionError} className="mf-btn mf-submit">
-                {signup ? "Create account" : "Sign in"}
+              <button disabled={loading} className="mf-btn mf-submit">
+                {checkingSession ? "Checking session…" : signup ? "Create account" : "Sign in"}
               </button>
             </form>
             <p className="mf-sub mf-center">

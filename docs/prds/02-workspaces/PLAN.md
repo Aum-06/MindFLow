@@ -8,7 +8,7 @@ The proposed order is S01 → S02 → S03; S04's settings scope is folded into S
 | --- | --- | --- | --- | --- | --- |
 | [S01](slices/S01-workspace-foundation.md) | Establish workspace ownership, membership and server-side authorization; create and list personal workspaces through an authenticated service. | 001–003 service, 005 foundation, 010–017 foundation, 020 foundation, 022 foundation | Merged PRD-01 S01/S02; development database | Merged | [PR #33](https://github.com/Aum-06/MindFLow/pull/33); CI, Security and [verification](slices/S01-workspace-foundation.md#verification-evidence) passed |
 | [S02](slices/S02-first-workspace.md) | Connect the authenticated handoff to first-workspace creation and an honest workspace home. | 001–003, 005 partial, 011/015 partial, 022 partial, 024 partial | S01, merged PRD-01 S07, reviewed UI | Merged | [PR #35](https://github.com/Aum-06/MindFLow/pull/35); CI, security and [verification](slices/S02-first-workspace.md#verification-evidence) passed |
-| [S03](slices/S03-workspace-switching.md) | Create and switch workspaces, restore the last accessible selection per browser, and let an Owner edit workspace name and description. | 001–005, 006/011/017/022 partial | S01, S02, reviewed UI | In review | Combined scope and [UI](slices/S03-workspace-prototype.html) approved; [verification](slices/S03-workspace-switching.md#verification-evidence) passed locally |
+| [S03](slices/S03-workspace-switching.md) | Create and switch workspaces, restore the last accessible selection per browser, and let an Owner edit workspace name and description. | 001–005, 006/011/017/022 partial | S01, S02, reviewed UI | Merged | [PR #37](https://github.com/Aum-06/MindFLow/pull/37); CI, Security and [verification](slices/S03-workspace-switching.md#verification-evidence) passed |
 | S04 | Workspace name and description settings, folded into S03; retained here for traceability. | 006/011/017/022 partial | S03 | Absorbed | No separate implementation or merge |
 
 ## Slice acceptance and shared foundations
@@ -38,4 +38,4 @@ S01 provides the shared tenant boundary and role enforcement for the workspace o
 
 ## Active slice
 
-[S03](slices/S03-workspace-switching.md) is in progress on `workspace-s03-and-structure`, based on `d1cfb81`.
+[S03](slices/S03-workspace-switching.md) merged in [PR #37](https://github.com/Aum-06/MindFLow/pull/37). The next dependency-ready module is [Knowledge Hub](../03-knowledge-hub/PRD.md), which requires planning before implementation.

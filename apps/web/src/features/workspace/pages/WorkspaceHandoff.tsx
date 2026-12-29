@@ -323,14 +323,26 @@ export function WorkspaceHandoff() {
     setThemeBusy(true);
     setError("");
     const next: Theme = dark ? "light" : "dark";
+    applyTheme(next);
+    setDark(next === "dark");
     try {
       const response = await request("/api/auth/theme", jsonPost({ theme: next }));
       if (!response.ok) throw new Error("Theme save failed");
-      applyTheme(next);
-      setDark(next === "dark");
     } catch (err) {
       if (err instanceof SignedOut) navigate("/sign-in", { replace: true });
-      else setError("Could not save your theme. Please try again.");
+      else {
+        try {
+          const response = await request("/api/auth/theme");
+          const data: unknown = response.ok ? await response.json() : null;
+          if (data && typeof data === "object" && "theme" in data && data.theme === next) {
+            applyTheme(next);
+            setDark(next === "dark");
+          } else setError("Theme changed on this device, but could not sync.");
+        } catch (readError) {
+          if (readError instanceof SignedOut) navigate("/sign-in", { replace: true });
+          else setError("Theme changed on this device, but could not sync.");
+        }
+      }
     } finally {
       setThemeBusy(false);
     }
@@ -380,7 +392,10 @@ export function WorkspaceHandoff() {
             <details
               className="profile-menu"
               onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                if (
+                  event.relatedTarget &&
+                  !event.currentTarget.contains(event.relatedTarget as Node)
+                )
                   event.currentTarget.open = false;
               }}
               onKeyDown={(event) => {

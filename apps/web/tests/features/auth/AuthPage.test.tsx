@@ -131,7 +131,7 @@ it("does not hold successful sign-in for a stalled theme request", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   expect(await screen.findByText("Workspace handoff")).toBeTruthy();
 });
-it("shows a retryable session error rather than assuming an outage means signed out", async () => {
+it("allows sign-in after a session check fails", async () => {
   const fetcher = vi.fn(async () => ({ ok: false, status: 503 }));
   vi.stubGlobal("fetch", fetcher);
   render(
@@ -142,7 +142,7 @@ it("shows a retryable session error rather than assuming an outage means signed 
   expect((await screen.findByRole("alert")).textContent).toContain("Could not check your session");
   expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   expect((screen.getByRole("button", { name: "Sign in" }) as HTMLButtonElement).disabled).toBe(
-    true,
+    false,
   );
   expect(fetcher.mock.calls).toHaveLength(1);
 });
@@ -164,7 +164,7 @@ it("retains the session outage explanation when switching authentication screens
   expect((await screen.findByRole("alert")).textContent).toContain("Could not check your session");
   expect(
     (screen.getByRole("button", { name: "Create account" }) as HTMLButtonElement).disabled,
-  ).toBe(true);
+  ).toBe(false);
   expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });
 
