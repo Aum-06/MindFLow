@@ -4,8 +4,9 @@
   padding: 0 24px 70px;
 }
 .workspace-handoff:has(.library) {
-  margin-top: 40px;
-  max-width: 1228px;
+  margin-top: clamp(40px, 7vh, 80px);
+  max-width: 1054px;
+  padding-inline: 22px;
 }
 .workspace-handoff h1 {
   margin: 6px 0 9px;
@@ -88,8 +89,7 @@
   font-weight: 600;
   font-size: 15px;
 }
-.workspace-choice small,
-.workspace-description {
+.workspace-choice small {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -110,33 +110,20 @@
   margin-top: 16px;
   min-height: 46px;
 }
-.workspace-heading,
-.workspace-heading-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+.mf-app:has(.workspace-handoff .library) {
+  background:
+    radial-gradient(
+      ellipse 72% 53% at 50% 40%,
+      color-mix(in srgb, var(--accent) 15%, transparent),
+      transparent
+    ),
+    var(--card);
 }
-.workspace-heading > div:first-child {
-  min-width: 0;
+.mf-app:has(.workspace-handoff .library) .mf-nav {
+  padding-inline: max(5%, calc(50% - 505px));
 }
-.workspace-heading h1 {
-  margin: 4px 0 0;
-}
-.workspace-heading-actions {
-  flex: none;
-  gap: 10px;
-}
-.workspace-action {
-  min-height: 39px;
-  font-size: 13px;
-  padding: 9px 12px;
-}
-.workspace-action[title] {
-  padding: 9px;
-}
-.workspace-action svg {
-  color: var(--muted);
+.workspace-handoff:has(.library) > [role="status"] {
+  margin: 0 0 20px;
 }
 .workspace-theme,
 .profile-menu summary {
@@ -221,11 +208,6 @@
   .workspace-handoff:has(.library) {
     margin-top: 28px;
     padding: 0 17px 44px;
-  }
-  .workspace-heading {
-    align-items: start;
-    flex-direction: column;
-    gap: 15px;
   }
   .workspace-card {
     padding: 20px;

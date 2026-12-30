@@ -96,7 +96,8 @@ it("sends search, type, and sort to the server and distinguishes no matches", as
   fireEvent.click(screen.getByRole("button", { name: "Filters" }));
   fireEvent.change(screen.getByLabelText("File type"), { target: { value: "TXT" } });
   fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
-  fireEvent.change(screen.getByLabelText("Sort documents"), { target: { value: "name:asc" } });
+  fireEvent.click(screen.getByRole("button", { name: "Sort documents, Newest first" }));
+  fireEvent.click(screen.getByRole("menuitemradio", { name: "Name A–Z" }));
   expect(await screen.findByText("No matching documents")).toBeTruthy();
   await waitFor(() =>
     expect(
@@ -160,4 +161,40 @@ it("confirms deletion, preserves the document on cancel, and hides pending clean
   expect(await screen.findByText("No documents yet")).toBeTruthy();
   expect(screen.queryByText(/Cleanup pending/)).toBeNull();
   expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+});
+
+it("shows the workspace title, compact file size and collections without editing controls for viewers", async () => {
+  const label = { id: "research", name: "Research" };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url.endsWith("/organization")) return ok({ collections: [label], tags: [] });
+      if (url.endsWith("/deletions")) return ok([]);
+      return ok([
+        {
+          id: "doc",
+          displayName: "Interview notes",
+          sourceType: "PDF",
+          byteSize: "153600",
+          collections: [label],
+          createdAt: "2026-01-01",
+        },
+      ]);
+    }),
+  );
+  render(
+    <MemoryRouter>
+      <Library workspaceId="one" workspaceTitle={<h1>Studio</h1>} user="user" />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("heading", { name: "Studio" })).toBeTruthy();
+  expect(await screen.findByText("150 KB")).toBeTruthy();
+  expect(
+    screen.getByRole("group", { name: "Collections and tags for Interview notes" }).textContent,
+  ).toBe("Research");
+  fireEvent.click(await screen.findByRole("button", { name: "Research" }));
+  expect(await screen.findByRole("heading", { name: "Research" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Upload files" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Manage collections" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /Actions for/ })).toBeNull();
 });

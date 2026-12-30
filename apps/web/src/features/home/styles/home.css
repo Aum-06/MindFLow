@@ -110,103 +110,11 @@
   transform: rotate(-9deg) scale(0.81);
 }
 .sample {
-  display: grid;
-  grid-template-columns: 23% minmax(0, 1fr);
-  width: min(100%, 1010px);
-  margin: auto;
-  min-height: 492px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  box-shadow:
-    0 0 0 8px color-mix(in srgb, var(--card) 55%, transparent),
-    0 0 0 9px #7762c31c,
-    0 26px 66px #44368617,
-    0 4px 16px #2721440b;
-  border-radius: 16px;
   scroll-margin: 56px;
-  overflow: hidden;
 }
 .sample:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 8px;
-}
-.sample aside {
-  background: var(--bg);
-  border-right: 1px solid var(--line);
-  padding: 26px 14px;
-}
-.sample aside h2,
-.sample nav button,
-.sample header,
-.sample h2,
-.sample li,
-.sample-tools {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.sample aside h2 {
-  font-size: 15px;
-  margin: 3px 9px 26px;
-}
-.sample aside h2 .lucide {
-  width: 29px;
-  height: 29px;
-  padding: 5px;
-  background: var(--tint);
-  color: var(--accent);
-  border-radius: 7px;
-}
-.sample nav button {
-  padding: 10px 12px;
-  font-weight: 490;
-  border-radius: 8px;
-  width: 100%;
-  font-size: 13px;
-}
-.sample nav button:hover {
-  background: var(--line);
-}
-.sample nav button[aria-pressed="true"] {
-  background: var(--tint);
-  color: var(--accent);
-  font-weight: 620;
-}
-.sample nav strong {
-  display: block;
-  margin: 26px 12px 8px;
-  text-transform: uppercase;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 630;
-  letter-spacing: 0.07em;
-}
-.sample nav button:nth-of-type(2) svg {
-  color: #a47116;
-}
-.sample nav button:nth-of-type(3) svg {
-  color: #3983ec;
-}
-.sample nav button:nth-of-type(4) svg {
-  color: #13906c;
-}
-.sample-main {
-  padding: 30px 34px;
-}
-.sample header {
-  justify-content: space-between;
-  margin-bottom: 22px;
-}
-.sample h2 {
-  font-size: 24px;
-}
-.sample h2 span {
-  font-size: 12px;
-  letter-spacing: 0;
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: var(--tint);
-  color: var(--accent);
 }
 .sample-label {
   display: flex;
@@ -223,59 +131,6 @@
   background: #18ae7c;
   border-radius: 50%;
   box-shadow: 0 0 0 3px #18ae7c17;
-}
-.sample-tools label {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-}
-.sample-tools label svg {
-  position: absolute;
-  left: 12px;
-  top: 11px;
-  color: var(--muted);
-}
-.sample .sample-tools input[type="search"] {
-  min-height: 40px;
-  padding: 8px 12px 8px 39px;
-  background: var(--bg);
-  border-color: var(--line);
-}
-.sample-tools button {
-  font-size: 13px;
-  min-height: 40px;
-  border-color: var(--line);
-}
-.sample ul {
-  margin-top: 16px;
-}
-.sample li {
-  min-height: 66px;
-  border-bottom: 1px solid var(--line);
-  gap: 14px;
-  font-size: 14px;
-}
-.sample li strong {
-  font-weight: 560;
-  flex: 1;
-}
-.sample li:last-child {
-  border: none;
-}
-.sample li span,
-.sample li small {
-  color: var(--muted);
-  font-size: 12px;
-}
-.sample li span {
-  background: var(--bg);
-  padding: 3px 9px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-.sample li small {
-  text-align: right;
-  width: 65px;
 }
 .sample-empty {
   display: grid;
@@ -356,12 +211,6 @@
   .hero-files svg:nth-child(4) {
     right: 8%;
   }
-  .sample {
-    grid-template-columns: 200px minmax(0, 1fr);
-  }
-  .sample-main {
-    padding: 26px 20px;
-  }
   .home-links {
     gap: 20px;
   }
@@ -414,60 +263,10 @@
     min-height: 46px;
   }
   .sample {
-    display: block;
-    min-height: 486px;
     scroll-margin: 25px;
-  }
-  .sample aside {
-    border-right: none;
-    padding: 10px;
-    border-bottom: 1px solid var(--line);
-  }
-  .sample aside h2,
-  .sample nav strong,
-  .sample nav button svg,
-  .sample li span {
-    display: none;
-  }
-  .sample nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .sample nav button {
-    font-size: 12px;
-    padding: 8px;
-    width: auto;
-    justify-content: center;
-    flex: auto;
-  }
-  .sample-main {
-    padding: 21px 15px;
-  }
-  .sample h2 {
-    font-size: 19px;
-    gap: 5px;
   }
   .sample-label {
     font-size: 11px;
-  }
-  .sample-tools button {
-    padding: 8px;
-    font-size: 12px;
-  }
-  .sample-tools button svg {
-    display: none;
-  }
-  .sample li {
-    gap: 8px;
-    font-size: 13px;
-    min-height: 60px;
-  }
-  .sample li small {
-    width: auto;
-  }
-  .sample .file-badge {
-    width: 29px;
   }
   .home-info {
     padding: 76px 24px;
@@ -488,10 +287,6 @@
   }
   .home .mf-nav .mf-btn {
     padding-inline: 9px;
-  }
-  .sample nav {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
   }
   .sample-label {
     max-width: 77px;

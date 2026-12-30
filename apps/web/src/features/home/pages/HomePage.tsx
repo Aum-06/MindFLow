@@ -1,123 +1,131 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
-import {
-  ArrowRight,
-  ArrowUpDown,
-  Files,
-  Folder,
-  FolderPlus,
-  Layers,
-  Menu,
-  MousePointer2,
-  Plus,
-  Search,
-  Upload,
-  X,
-} from "lucide-react";
+import { ArrowRight, FolderPlus, Menu, MousePointer2, Plus, Search, Upload, X } from "lucide-react";
+import { SortMenu, type DocumentSort } from "../../library/SortMenu";
 import { Brand } from "../../../shared/Brand";
 import { FileBadge } from "../../../shared/FileBadge";
+import {
+  LibraryFrame,
+  LibraryNavigation,
+  LibraryHeader,
+  LibrarySearch,
+  DocumentRow,
+} from "../../library/LibraryView";
 
 const samples = [
-  { name: "Product roadmap", type: "PDF", collection: "Projects", size: "2.4 MB" },
-  { name: "User interview notes", type: "DOCX", collection: "Research", size: "148 KB" },
-  { name: "Design guidelines", type: "Markdown", collection: "Projects", size: "32 KB" },
-  { name: "Reading list", type: "TXT", collection: "Personal", size: "8 KB" },
-  { name: "Market research", type: "PDF", collection: "Research", size: "1.6 MB" },
+  {
+    name: "Product roadmap",
+    type: "PDF",
+    collection: "Projects",
+    size: "2.4 MB",
+    sizeKB: 2458,
+    modified: 3,
+  },
+  {
+    name: "User interview notes",
+    type: "DOCX",
+    collection: "Research",
+    size: "148 KB",
+    sizeKB: 148,
+    modified: 5,
+  },
+  {
+    name: "Design guidelines",
+    type: "Markdown",
+    collection: "Projects",
+    size: "32 KB",
+    sizeKB: 32,
+    modified: 2,
+  },
+  {
+    name: "Reading list",
+    type: "TXT",
+    collection: "Personal",
+    size: "8 KB",
+    sizeKB: 8,
+    modified: 1,
+  },
+  {
+    name: "Market research",
+    type: "PDF",
+    collection: "Research",
+    size: "1.6 MB",
+    sizeKB: 1638,
+    modified: 4,
+  },
 ];
-const collections = [...new Set(samples.map((item) => item.collection))];
+const collections = [...new Set(samples.map((item) => item.collection))].map((name) => ({
+  id: name,
+  name,
+}));
 
 function SampleLibrary() {
   const [collection, setCollection] = useState("");
   const [query, setQuery] = useState("");
-  const [ascending, setAscending] = useState(false);
+  const [sort, setSort] = useState<DocumentSort>("uploaded:desc");
   const matches = samples.filter(
     (item) =>
       (!collection || item.collection === collection) &&
       item.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
-  if (ascending) matches.sort((a, b) => a.name.localeCompare(b.name));
+  const [field, direction] = sort.split(":");
+  matches.sort((a, b) => {
+    if (field === "size") return a.sizeKB - b.sizeKB;
+    if (field === "modified") return a.modified - b.modified;
+    if (field === "name") return a.name.localeCompare(b.name);
+    return samples.indexOf(b) - samples.indexOf(a);
+  });
+  if (direction === "desc") matches.reverse();
   return (
-    <section className="sample" aria-label="Interactive sample workspace" tabIndex={-1} id="demo">
-      <aside>
-        <h2>
-          <Layers />
-          My workspace
-        </h2>
-        <nav aria-label="Sample collections">
-          <button aria-pressed={!collection} onClick={() => setCollection("")}>
-            <Files />
-            All documents
-          </button>
-          <strong>Collections</strong>
-          {collections.map((name) => (
-            <button
-              key={name}
-              aria-pressed={collection === name}
-              onClick={() => setCollection(name)}
-            >
-              <Folder />
-              {name}
-            </button>
-          ))}
-        </nav>
-      </aside>
-      <div className="sample-main">
-        <header>
-          <h2>
-            {collection || "Documents"} <span>{matches.length}</span>
-          </h2>
-          <span className="sample-label">Interactive demo</span>
-        </header>
-        <div className="sample-tools">
-          <label>
-            <Search />
-            <input
-              type="search"
-              aria-label="Search sample documents"
-              placeholder="Search…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <button
-            className="mf-secondary"
-            onClick={() => setAscending(!ascending)}
-            aria-pressed={ascending}
-          >
-            <ArrowUpDown />
-            {ascending ? "Name A–Z" : "Newest first"}
-          </button>
-        </div>
-        <div aria-live="polite">
-          {matches.length ? (
-            <ul>
-              {matches.map((item) => (
-                <li key={item.name}>
-                  <FileBadge type={item.type} />
-                  <strong>{item.name}</strong>
-                  <span>{item.collection}</span>
-                  <small>{item.size}</small>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="sample-empty">
-              No matching documents
-              <button
-                className="mf-secondary"
-                onClick={() => {
-                  setQuery("");
-                  setCollection("");
-                  setAscending(false);
-                }}
-              >
-                Reset demo
-              </button>
-            </div>
-          )}
-        </div>
+    <LibraryFrame
+      demo
+      workspace={<h2>My workspace</h2>}
+      sidebar={
+        <LibraryNavigation
+          collections={collections}
+          active={collection}
+          onSelect={setCollection}
+          label="Sample collections"
+        />
+      }
+    >
+      <LibraryHeader title={collection || "Documents"} count={matches.length}>
+        <span className="sample-label">Interactive demo</span>
+      </LibraryHeader>
+      <div className="library-toolbar">
+        <LibrarySearch label="Search sample documents" value={query} onChange={setQuery} />
+        <SortMenu value={sort} onChange={setSort} />
       </div>
-    </section>
+      <div aria-live="polite">
+        {matches.length ? (
+          <ul className="document-list">
+            {matches.map((item) => (
+              <DocumentRow
+                key={item.name}
+                name={item.name}
+                type={item.type}
+                labels={[item.collection]}
+                size={item.size}
+              />
+            ))}
+          </ul>
+        ) : (
+          <div className="sample-empty">
+            No matching documents
+            <button
+              className="mf-secondary"
+              onClick={() => {
+                setQuery("");
+                setCollection("");
+                setSort("uploaded:desc");
+              }}
+            >
+              Reset demo
+            </button>
+          </div>
+        )}
+      </div>
+    </LibraryFrame>
   );
 }
 

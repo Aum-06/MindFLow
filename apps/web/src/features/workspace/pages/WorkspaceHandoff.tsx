@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import {
   ArrowRight,
-  ArrowLeftRight,
   ChevronDown,
   LogOut,
   Moon,
@@ -379,6 +378,8 @@ export function WorkspaceHandoff() {
         ...jsonPost({}),
       });
       if (!response.ok && response.status !== 401) throw new Error();
+      // Invalidate pending workspace submissions before router cleanup runs.
+      generation.current += 1;
       navigate("/sign-in", { replace: true });
     } catch {
       setSigningOut(false);
@@ -431,7 +432,11 @@ export function WorkspaceHandoff() {
               <div className="profile-menu-items">
                 {visibleProfile && (
                   <div className="profile-menu-identity">
-                    <strong>{visibleProfile.displayName?.trim() || "Your account"}</strong>
+                    <strong>
+                      {pageView === "home" && visibleProfile.displayName?.trim()
+                        ? `Welcome back, ${visibleProfile.displayName.trim()}`
+                        : visibleProfile.displayName?.trim() || "Your account"}
+                    </strong>
                     <span>{visibleProfile.email}</span>
                   </div>
                 )}
@@ -580,49 +585,45 @@ export function WorkspaceHandoff() {
           <>
             {!editing && (
               <>
-                <span className="mf-eyebrow">
-                  {visibleProfile?.displayName?.trim()
-                    ? `Welcome back, ${visibleProfile.displayName.trim()}`
-                    : "Your workspace"}
-                </span>
-                <div className="workspace-heading">
-                  <div>
-                    <h1>{workspace.name}</h1>
-                    {workspace.description && (
-                      <p className="workspace-description">{workspace.description}</p>
-                    )}
-                  </div>
-                  <div className="workspace-heading-actions">
-                    <Link
-                      className="mf-secondary workspace-action"
-                      to="/workspace"
-                      state={{ choose: true }}
-                    >
-                      <ArrowLeftRight /> Switch workspace
-                    </Link>
-                    {workspace.role === "Owner" && (
-                      <button
-                        type="button"
-                        aria-label="Workspace settings"
-                        title="Workspace settings"
-                        className="mf-secondary workspace-action"
-                        onClick={() => {
-                          setName(workspace.name);
-                          setDescription(workspace.description ?? "");
-                          setError("");
-                          setSaved(false);
-                          setEditing(true);
-                        }}
-                      >
-                        <Settings />
-                      </button>
-                    )}
-                  </div>
-                </div>
                 {saved && <p role="status">Workspace details saved.</p>}
                 {profile && !signingOut && (
                   <Library
                     key={`${workspace.id}:${profile.user}`}
+                    workspaceTitle={
+                      <>
+                        <h1 aria-label={workspace.name}>
+                          <Link
+                            aria-label="Switch workspace"
+                            title={
+                              workspace.description
+                                ? workspace.description + " · Switch workspace"
+                                : "Switch workspace"
+                            }
+                            to="/workspace"
+                            state={{ choose: true }}
+                          >
+                            <span>{workspace.name}</span>
+                            <ChevronDown />
+                          </Link>
+                        </h1>
+                        {workspace.role === "Owner" && (
+                          <button
+                            type="button"
+                            aria-label="Workspace settings"
+                            title="Workspace settings"
+                            onClick={() => {
+                              setName(workspace.name);
+                              setDescription(workspace.description ?? "");
+                              setError("");
+                              setSaved(false);
+                              setEditing(true);
+                            }}
+                          >
+                            <Settings />
+                          </button>
+                        )}
+                      </>
+                    }
                     workspaceId={workspace.id}
                     user={profile.user}
                     canUpload={workspace.role !== "Viewer"}
