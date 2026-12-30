@@ -29,13 +29,14 @@ export class ErrorBoundary extends Component<Props, State> {
     if (this.state.hasError) {
       return (
         this.props.fallback ?? (
-          <main className="flex min-h-screen items-center justify-center bg-neutral-950 text-neutral-100">
-            <div className="max-w-md text-center">
-              <h1 className="text-xl font-semibold">Something went wrong</h1>
-              <p className="mt-2 text-sm text-neutral-400">
-                Please reload the page. If the problem continues, try again later.
-              </p>
-            </div>
+          <main className="mf-app">
+            <section className="mf-form">
+              <h1>Something went wrong</h1>
+              <p>Reload the page to try again. If the problem continues, try again later.</p>
+              <button className="mf-btn mf-submit" onClick={() => window.location.reload()}>
+                Reload page
+              </button>
+            </section>
           </main>
         )
       );

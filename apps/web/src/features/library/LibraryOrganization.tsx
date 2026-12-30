@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { LibraryNavigation } from "./LibraryView";
 import { useNavigate } from "react-router";
 import { jsonPost, request, SignedOut } from "../workspace/api/workspace-api";
 
@@ -47,9 +48,6 @@ export function LibraryOrganization({
   const [collections, setCollections] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [browseOpen, setBrowseOpen] = useState(
-    () => window.matchMedia?.("(min-width: 721px)").matches ?? true,
-  );
   const dialog = useRef<HTMLDialogElement>(null);
   const manageDialog = useRef<HTMLDialogElement>(null);
   const manageTrigger = useRef<HTMLButtonElement>(null);
@@ -106,13 +104,6 @@ export function LibraryOrganization({
       onCollectionsLoaded?.(labels.collections);
     }
   }, [labels, onTagsLoaded, onCollectionsLoaded]);
-  useEffect(() => {
-    const media = window.matchMedia?.("(min-width: 721px)");
-    if (!media) return;
-    const change = (event: MediaQueryListEvent) => setBrowseOpen(event.matches);
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
   useEffect(() => {
     const element = dialog.current;
     if (!item || !labels || !element) return;
@@ -188,53 +179,27 @@ export function LibraryOrganization({
   const toggle = (values: string[], id: string) =>
     values.includes(id) ? values.filter((value) => value !== id) : [...values, id];
   return (
-    <aside className="library-organization">
-      <details
-        open={browseOpen}
-        onToggle={(event) => setBrowseOpen(event.currentTarget.open)}
-        className="library-browse"
-      >
-        <summary>Browse collections</summary>
-        <nav aria-label="Document library">
-          <div className="library-sidebar-title">Library</div>
-          <button type="button" aria-current={!collection} onClick={() => onCollection("")}>
-            All documents
-          </button>
-          <div className="library-collection-heading">
-            <strong>Collections</strong>
-            {canEdit && labels && (
-              <button
-                type="button"
-                aria-label="Manage collections"
-                aria-haspopup="dialog"
-                ref={manageTrigger}
-                className="library-manage"
-                onClick={() => setManaging(true)}
-              >
-                Manage<span className="library-sr-only"> collections</span>
-              </button>
-            )}
-          </div>
-          {labels?.collections.length === 0 && (
-            <p className="library-sidebar-note">No collections yet</p>
-          )}
-          {labels && labels.collections.length > 0 && (
-            <ul className="library-collection-nav">
-              {labels.collections.map((value) => (
-                <li key={value.id}>
-                  <button
-                    type="button"
-                    aria-current={collection === value.id}
-                    onClick={() => onCollection(value.id)}
-                  >
-                    {value.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </nav>
-      </details>
+    <>
+      <LibraryNavigation
+        collections={labels?.collections}
+        active={collection}
+        onSelect={onCollection}
+        manage={
+          canEdit &&
+          labels && (
+            <button
+              type="button"
+              aria-label="Manage collections"
+              aria-haspopup="dialog"
+              ref={manageTrigger}
+              className="library-manage"
+              onClick={() => setManaging(true)}
+            >
+              Manage<span className="library-sr-only"> collections</span>
+            </button>
+          )
+        }
+      />
       {error && !managing && (!item || !labels) && (
         <div role="alert">
           {error}{" "}
@@ -434,6 +399,6 @@ export function LibraryOrganization({
           </form>
         </dialog>
       )}
-    </aside>
+    </>
   );
 }

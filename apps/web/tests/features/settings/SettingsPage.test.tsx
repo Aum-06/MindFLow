@@ -161,3 +161,34 @@ it("lets an existing account without a display name save other preferences", asy
   );
   expect(await screen.findByText("Settings saved.")).toBeTruthy();
 });
+it("preserves form edits while choosing a theme and saves the selected preference", async () => {
+  const profile = {
+    displayName: "Alex",
+    email: "alex@example.test",
+    theme: "system",
+    timezone: "UTC",
+    emailVerifiedAt: null,
+  };
+  const fetcher = vi.fn(async () => ({ ok: true, status: 200, json: async () => profile }));
+  vi.stubGlobal("fetch", fetcher);
+  render(
+    <MemoryRouter>
+      <SettingsPage />
+    </MemoryRouter>,
+  );
+  fireEvent.change(await screen.findByLabelText("Display name"), {
+    target: { value: "Alex Morgan" },
+  });
+  fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+  fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
+  expect(await screen.findByText("Settings saved.")).toBeTruthy();
+  expect(fetcher).toHaveBeenCalledWith(
+    "/api/auth/profile",
+    expect.objectContaining({
+      body: JSON.stringify({ displayName: "Alex Morgan", theme: "dark", timezone: "UTC" }),
+    }),
+  );
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  fireEvent.change(screen.getByLabelText("Time zone"), { target: { value: "Europe/London" } });
+  expect(screen.queryByText("Settings saved.")).toBeNull();
+});

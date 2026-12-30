@@ -1,3 +1,4 @@
+import { Upload, CloudUpload } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { request, SignedOut } from "../workspace/api/workspace-api";
@@ -406,7 +407,7 @@ export function UploadPanel({
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <span aria-hidden="true">+</span>
+        <Upload />
         Upload files
       </button>
       {open && (
@@ -462,6 +463,7 @@ export function UploadPanel({
             }}
             aria-describedby="upload-limits"
           >
+            <CloudUpload />
             <strong>Choose files</strong> or drag them here{" "}
             <span id="upload-limits">PDF, DOCX, TXT or Markdown · Up to 10 files, 10 MB each</span>
           </button>

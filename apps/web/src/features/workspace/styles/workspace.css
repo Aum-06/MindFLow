@@ -1,370 +1,219 @@
 .workspace-handoff {
-  max-width: 760px;
-  margin: 54px auto 0;
-  padding: 0 24px 64px;
+  max-width: 590px;
+  margin: clamp(50px, 10vh, 105px) auto 0;
+  padding: 0 24px 70px;
+}
+.workspace-handoff:has(.library) {
+  margin-top: clamp(40px, 7vh, 80px);
+  max-width: 1054px;
+  padding-inline: 22px;
 }
 .workspace-handoff h1 {
-  font-size: clamp(32px, 6vw, 48px);
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-  margin: 12px 0;
+  margin: 6px 0 9px;
 }
-.workspace-card {
+.mf-eyebrow {
+  color: var(--accent);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.workspace-card,
+.workspace-grid {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 26px;
-  margin-top: 20px;
-  box-shadow: 0 12px 35px #292c5b0a;
+  margin-top: 25px;
+  box-shadow: var(--shadow);
 }
-.workspace-card label {
-  display: block;
-  font-weight: 650;
-  margin-bottom: 8px;
-}
-.workspace-card input,
-.workspace-card textarea {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--fg);
+.workspace-card label:first-child {
+  margin-top: 0;
 }
 .workspace-card textarea {
-  min-height: 64px;
   resize: vertical;
-  font: inherit;
+  min-height: 94px;
 }
 .workspace-card small {
   display: block;
+  font-size: 12px;
   color: var(--muted);
-  margin: 5px 0 14px;
+  margin-top: 5px;
+}
+.workspace-card textarea + small {
+  text-align: right;
+}
+.workspace-card button,
+.workspace-card a {
+  margin: 20px 9px 0 0;
+}
+.workspace-card [role="alert"],
+.workspace-handoff > [role="alert"] {
+  margin-top: 16px;
+}
+.workspace-handoff > [role="status"]:not(.mf-loading) {
+  color: var(--accent);
+  margin-top: 8px;
+}
+.workspace-handoff-settings {
+  margin-top: 40px;
+}
+.workspace-back {
+  margin-bottom: 20px;
+}
+.workspace-grid {
+  padding: 6px;
 }
 .workspace-choice {
-  display: block;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px;
-  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 9px;
   overflow-wrap: anywhere;
 }
-
-.workspace-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin: 30px 0 18px;
+.workspace-choice:hover {
+  background: var(--bg);
 }
-
-.workspace-grid .workspace-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 16px;
-  min-height: 152px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  position: relative;
+.workspace-choice:nth-child(3n + 2) .mf-tile-icon {
+  color: light-dark(#187261, #8ee0c6);
+  background: light-dark(#ddf7ef, #1b3935);
+}
+.workspace-choice:nth-child(3n) .mf-tile-icon {
+  color: light-dark(#99602a, #facc9e);
+  background: light-dark(#ffedd7, #473322);
+}
+.workspace-choice-content {
   min-width: 0;
-  margin: 0;
-  background: var(--card);
-  box-shadow: 0 10px 30px #292c5b0a;
+  flex: 1;
 }
-
-.workspace-back {
-  display: block;
-  margin-bottom: 18px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+.workspace-choice-content strong {
+  font-weight: 600;
+  font-size: 15px;
 }
 .workspace-choice small {
-  margin: 3px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin-top: 2px;
 }
-.workspace-icon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  background: #efedff;
-  color: #5549db;
-  font-size: 23px;
-  margin-bottom: 18px;
+.workspace-choice-arrow {
+  color: var(--muted);
 }
-.workspace-theme {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
+.workspace-choice:hover .workspace-choice-arrow {
+  color: var(--accent);
+}
+.workspace-new {
+  width: 100%;
+  margin-top: 16px;
+  min-height: 46px;
+}
+.mf-app:has(.workspace-handoff .library) {
+  background:
+    radial-gradient(
+      ellipse 72% 53% at 50% 40%,
+      color-mix(in srgb, var(--accent) 15%, transparent),
+      transparent
+    ),
+    var(--card);
+}
+.mf-app:has(.workspace-handoff .library) .mf-nav {
+  padding-inline: max(5%, calc(50% - 505px));
+}
+.workspace-handoff:has(.library) > [role="status"] {
+  margin: 0 0 20px;
+}
+.workspace-theme,
+.profile-menu summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 9px;
-  background: transparent;
-  color: var(--fg);
-  cursor: pointer;
+  gap: 6px;
+  min-height: 38px;
+  min-width: 38px;
+  color: var(--muted);
 }
-.workspace-theme svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.workspace-theme:hover,
+.profile-menu summary:hover {
+  color: var(--fg);
+  background: var(--bg);
 }
 .profile-menu {
   position: relative;
 }
-.profile-menu summary {
-  list-style: none;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  cursor: pointer;
+.profile-menu summary::-webkit-details-marker {
+  display: none;
 }
-.profile-menu summary:has(.profile-avatar) {
-  border: 0;
+.profile-menu summary .lucide-chevron-down {
+  width: 15px;
 }
 .profile-avatar {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
-  background: #5549db;
-  color: white;
+  background: var(--tint);
+  color: var(--accent);
   font-size: 13px;
-  font-weight: 750;
-  letter-spacing: 0.02em;
-}
-.profile-menu summary::-webkit-details-marker {
-  display: none;
-}
-.profile-menu summary svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
+  font-weight: 650;
 }
 .profile-menu-items {
   position: absolute;
   right: 0;
-  top: calc(100% + 8px);
-  min-width: 230px;
-  padding: 6px;
-  z-index: 2;
+  top: calc(100% + 9px);
+  width: min(255px, calc(100vw - 36px));
+  padding: 5px;
+  z-index: 4;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 10px 28px #11153324;
+  border-radius: 12px;
+  box-shadow: 0 8px 36px #1615331c;
 }
 .profile-menu-identity {
-  padding: 10px 12px 12px;
+  padding: 10px 12px 14px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 4px;
   overflow-wrap: anywhere;
 }
-.profile-menu-identity strong,
 .profile-menu-identity span {
   display: block;
-}
-.profile-menu-identity span {
-  color: var(--muted);
   font-size: 13px;
+  color: var(--muted);
   margin-top: 2px;
+  font-weight: 430;
 }
-.profile-menu-items a,
-.profile-menu-items button {
-  display: block;
+.profile-menu-items :is(a, button) {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  text-align: left;
   width: 100%;
   padding: 10px 12px;
-  text-align: left;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--fg);
-  font: inherit;
-  cursor: pointer;
-}
-.profile-menu-items a:hover,
-.profile-menu-items button:hover {
-  background: var(--bg);
-}
-.profile-menu summary:focus-visible,
-.profile-menu-items a:focus-visible,
-.profile-menu-items button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.workspace-secondary {
-  margin-left: 12px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--fg);
-  cursor: pointer;
-}
-.workspace-handoff h1 {
-  overflow-wrap: anywhere;
-}
-.workspace-card button {
-  margin-top: 18px;
-}
-.workspace-card .mf-btn:disabled {
-  cursor: not-allowed;
-}
-
-/* Workspace surfaces share the same tokens as the rest of the app. */
-.workspace-handoff h1 {
-  font-size: clamp(32px, 5vw, 42px);
-}
-.workspace-card h2 {
-  color: var(--fg);
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-.workspace-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 20px;
-}
-.workspace-heading > div:first-child {
-  min-width: 0;
-}
-.workspace-heading p {
-  margin: 0;
-}
-.workspace-heading-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.workspace-action,
-.mf-app a.workspace-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--accent);
-  padding: 10px 14px;
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-}
-.workspace-action:hover,
-.mf-app a.workspace-action:hover {
-  border-color: var(--accent);
-}
-.workspace-grid .workspace-choice:hover {
-  border-color: var(--accent);
-  box-shadow: 0 12px 30px #5549db18;
-}
-.workspace-choice-content {
-  display: block;
-  min-width: 0;
-}
-.workspace-choice-content strong {
-  display: block;
-  font-size: 16px;
-  line-height: 1.35;
-}
-.workspace-choice-content small {
-  display: block;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-  margin: 5px 0 0;
-  overflow-wrap: anywhere;
-}
-.workspace-choice-arrow {
-  position: absolute;
-  right: 20px;
-  top: 20px;
-  color: var(--muted);
-}
-.workspace-handoff > .workspace-secondary {
-  margin-left: 0;
-}
-.workspace-settings-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 20px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--line);
-}
-.workspace-settings-head p {
-  margin: 5px 0 0;
+  border-radius: 7px;
+  font-weight: 500;
   font-size: 14px;
 }
-.workspace-settings-head .workspace-icon {
-  margin: 0;
-  flex: none;
+.profile-menu-items :is(a, button):hover {
+  background: var(--bg);
 }
-.workspace-handoff-settings {
-  margin-top: 16px;
-  padding-bottom: 12px;
+.profile-menu-items svg {
+  color: var(--muted);
 }
-.workspace-handoff-settings .workspace-back {
-  margin-bottom: 14px;
-}
-.workspace-handoff-settings h1 {
-  margin: 8px 0;
-}
-.workspace-handoff-settings .workspace-card {
-  margin-top: 14px;
-  padding: 20px 24px;
-}
-.workspace-handoff-settings .workspace-settings-head {
-  padding-bottom: 14px;
-  margin-bottom: 14px;
-}
-.workspace-handoff-settings .workspace-card small {
-  margin-bottom: 10px;
-}
-.workspace-handoff-settings .workspace-card button {
-  margin-top: 12px;
-}
-
-@media (max-width: 700px) {
-  .workspace-handoff {
-    margin-top: 36px;
-    padding: 0 20px 48px;
-  }
-  .workspace-handoff.workspace-handoff-settings {
-    margin-top: 16px;
-    padding-bottom: 12px;
-  }
-  .workspace-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .workspace-heading-actions {
-    flex-shrink: 1;
-  }
-  .workspace-grid {
-    grid-template-columns: 1fr;
-  }
-  .workspace-grid .workspace-choice {
-    min-height: 120px;
+@media (max-width: 720px) {
+  .workspace-handoff,
+  .workspace-handoff:has(.library) {
+    margin-top: 28px;
+    padding: 0 17px 44px;
   }
   .workspace-card {
-    padding: 22px;
+    padding: 20px;
+  }
+  .workspace-choice {
+    padding: 12px 9px;
+    gap: 10px;
   }
 }

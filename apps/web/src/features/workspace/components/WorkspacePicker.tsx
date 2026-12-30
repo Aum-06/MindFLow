@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import type { Workspace } from "../types";
 
@@ -18,7 +19,7 @@ export function WorkspacePicker({ items }: { items: Workspace[] }) {
             {item.description && <small>{item.description}</small>}
           </span>
           <span className="workspace-choice-arrow" aria-hidden="true">
-            ↗
+            <ChevronRight />
           </span>
         </Link>
       ))}
