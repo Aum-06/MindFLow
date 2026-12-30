@@ -1,14 +1,14 @@
 # MindFlow progress
 
-**Baseline** Main at 734b830 (PR #40). Authentication S01, S02, S06 and S07, workspace S01–S03, and Knowledge Hub S01–S02 are merged.
+**Baseline** Authentication S01, S02, S06 and S07, workspace S01–S03, and Knowledge Hub S01–S02 are merged. Knowledge Hub S03/S05 delivery and closeout are tracked in [PR #43](https://github.com/Aum-06/MindFLow/pull/43); its status is authoritative.
 
-**Active** [Combined Knowledge Hub S03/S05](prds/03-knowledge-hub/slices/S03-document-organization-and-deletion.md) · branch `feature/knowledge-hub-s03-organization` · base `cfc8e61` (`main`, PR #41). Organization UI/API and deletion recovery are in progress; migrations through `20261229060000_document_source_proof` were applied to isolated Neon `test-prd03-s03-s05` and, at the owner's request, the Neon development branch. At the owner's request, deletion endpoints, API cleanup runner, and library confirmation are wired locally despite the unresolved lease/provider-operation boundary. Documents without retained completion proof remain pending or failed. Next: fix and test stale-worker/provider fencing, verify proof recovery and retention across mixed-version uploads, run full Neon/race/browser verification and repeat security review. A synthetic browser-test account and workspace remain on the test branch. S02's deferred checks remain in its brief.
+**Handoff** [Combined Knowledge Hub S03/S05](prds/03-knowledge-hub/slices/S03-document-organization-and-deletion.md) · [PR #43](https://github.com/Aum-06/MindFLow/pull/43). The owner deferred stale-worker/provider fencing; the enabled runner retains that deletion correctness risk. Documents without retained completion proof can remain failed. Follow up with fencing, mixed-version proof and retention checks, full race and provider verification, and security review. Migrations through `20261229060000_document_source_proof` were applied to the isolated Neon test branch and, at the owner's request, development. Synthetic browser-test fixtures remain on the test branch. S02's deferred checks remain in its brief. After PR #43 merges, the next planned work is ingestion foundations; Knowledge Hub S04 depends on processing and a reviewed UI.
 
 | Module | Requirements | Delivery |
 | --- | --- | --- |
 | 01 | [Authentication and User Management](prds/01-authentication/PRD.md) | [Delivery plan](prds/01-authentication/PLAN.md) · 4/7 merged |
 | 02 | [Workspaces and Collaboration](prds/02-workspaces/PRD.md) | [Delivery plan](prds/02-workspaces/PLAN.md) · 3/3 merged; S04 folded into S03 |
-| 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | [Delivery plan](prds/03-knowledge-hub/PLAN.md) · 2/4 merged, S05 folded into S03 |
+| 03 | [Knowledge Hub](prds/03-knowledge-hub/PRD.md) | [Delivery plan](prds/03-knowledge-hub/PLAN.md) · 2/4 merged plus [S03/S05 PR](https://github.com/Aum-06/MindFLow/pull/43); 3/4 when it merges |
 | 04 | [Document Ingestion and Processing](prds/04-ingestion/PRD.md) | Planned |
 | 05 | [Search and Retrieval](prds/05-retrieval/PRD.md) | Planned |
 | 06 | [AI Knowledge Assistant](prds/06-assistant/PRD.md) | Planned |
