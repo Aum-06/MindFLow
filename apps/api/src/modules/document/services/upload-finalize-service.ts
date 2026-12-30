@@ -92,6 +92,7 @@ export async function finalizeUpload(
         objectKey: attempt.objectKey,
       },
     });
+    await tx.$executeRaw`INSERT INTO "DocumentSourceProof" ("documentId", "workspaceId", "writeId", "uploadId", "partEtag") VALUES (${documentId}::uuid, ${attempt.slot.workspaceId}::uuid, ${attempt.id}::uuid, ${attempt.uploadId}, ${attempt.partEtag})`;
     await tx.documentUploadAttempt.update({ where: { id: attempt.id }, data: { state: "stored" } });
     await tx.documentUploadSlot.update({
       where: { id: lease.slotId },

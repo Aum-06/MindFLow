@@ -83,3 +83,81 @@ it("ignores an old workspace response after switching", async () => {
   });
   await waitFor(() => expect(screen.queryByText("Old")).toBeNull());
 });
+it("sends search, type, and sort to the server and distinguishes no matches", async () => {
+  const fetcher = vi.fn().mockResolvedValue(ok([]));
+  vi.stubGlobal("fetch", fetcher);
+  render(
+    <MemoryRouter>
+      <Library workspaceId="one" user="user" />
+    </MemoryRouter>,
+  );
+  await screen.findByText("No documents yet");
+  fireEvent.change(screen.getByLabelText("Search by name"), { target: { value: "notes" } });
+  fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+  fireEvent.change(screen.getByLabelText("File type"), { target: { value: "TXT" } });
+  fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+  fireEvent.change(screen.getByLabelText("Sort documents"), { target: { value: "name:asc" } });
+  expect(await screen.findByText("No matching documents")).toBeTruthy();
+  await waitFor(() =>
+    expect(
+      fetcher.mock.calls.some(
+        (call) =>
+          String(call[0]).includes("search=notes") &&
+          String(call[0]).includes("type=TXT") &&
+          String(call[0]).includes("sort=name") &&
+          String(call[0]).includes("direction=asc"),
+      ),
+    ).toBe(true),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Clear search and filters" }));
+  expect(await screen.findByText("No documents yet")).toBeTruthy();
+});
+
+it("confirms deletion, preserves the document on cancel, and hides pending cleanup", async () => {
+  let deleted = false;
+  const fetcher = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.endsWith("/organization")) return ok({ collections: [], tags: [] });
+    if (url.endsWith("/deletions"))
+      return ok(deleted ? [{ documentId: "doc", name: "Notes.txt", state: "pending" }] : []);
+    if (url.endsWith("/doc/deletion") && init?.method === "POST") {
+      deleted = true;
+      return ok({ state: "pending" });
+    }
+    return ok(
+      deleted
+        ? []
+        : [
+            {
+              id: "doc",
+              displayName: "Notes.txt",
+              sourceType: "TXT",
+              byteSize: "10",
+              createdAt: "2026-01-01",
+              updatedAt: "2026-01-01",
+            },
+          ],
+    );
+  });
+  vi.stubGlobal("fetch", fetcher);
+  render(
+    <MemoryRouter>
+      <Library workspaceId="one" user="user" canUpload />
+    </MemoryRouter>,
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Actions for Notes.txt" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  expect(screen.getByRole("dialog", { name: "Delete document?" }).textContent).toContain(
+    "Notes.txt",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.getByText("Notes.txt")).toBeTruthy();
+  expect(fetcher.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+
+  fireEvent.click(screen.getByRole("button", { name: "Actions for Notes.txt" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete permanently" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(await screen.findByText("No documents yet")).toBeTruthy();
+  expect(screen.queryByText(/Cleanup pending/)).toBeNull();
+  expect(fetcher.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+});

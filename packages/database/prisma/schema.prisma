@@ -39,6 +39,13 @@ enum UploadSlotState {
   rejected
   retryable
   reconciling
+  deleted
+}
+
+enum DocumentDeletionState {
+  pending
+  failed
+  complete
 }
 
 enum UploadAttemptState {
@@ -94,6 +101,9 @@ model Workspace {
   memberships WorkspaceMembership[]
   documents Document[]
   uploadBatches DocumentUploadBatch[]
+  collections DocumentCollection[]
+  tags DocumentTag[]
+  deletionJobs DocumentDeletionJob[]
 }
 
 model Document {
@@ -108,10 +118,87 @@ model Document {
   objectKey String @unique
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  deletionRequestedAt DateTime? @db.Timestamptz(3)
   uploadSlot DocumentUploadSlot?
+  deletionJob DocumentDeletionJob?
+  sourceProof DocumentSourceProof?
+  collections DocumentCollectionMembership[]
+  tags DocumentTagMembership[]
   @@index([workspaceId, createdAt, id])
   @@index([uploaderId])
   @@unique([id, workspaceId, uploaderId, objectKey])
+  @@unique([id, workspaceId])
+}
+
+// Minimal multipart identity remains after the upload batch's retry window.
+model DocumentSourceProof {
+  documentId String @id @db.Uuid
+  workspaceId String @db.Uuid
+  writeId String @unique @db.Uuid
+  uploadId String
+  partEtag String
+  document Document @relation(fields: [documentId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  @@unique([documentId, workspaceId])
+}
+
+// The receipt remains after document removal; provider details are cleared on completion.
+model DocumentDeletionJob {
+  documentId String @id @db.Uuid
+  workspaceId String @db.Uuid
+  documentRefId String? @unique @db.Uuid
+  objectKey String?
+  state DocumentDeletionState @default(pending)
+  leaseOwner String? @db.Uuid
+  leaseGeneration Int @default(0)
+  leaseExpiresAt DateTime? @db.Timestamptz(3)
+  nextRetryAt DateTime? @db.Timestamptz(3)
+  retryCount Int @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  completedAt DateTime? @db.Timestamptz(3)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  document Document? @relation(fields: [documentRefId, workspaceId], references: [id, workspaceId], onDelete: Restrict)
+  deletedUploadSlot DocumentUploadSlot? @relation("DeletedUploadReceipt")
+  @@index([state, nextRetryAt, leaseExpiresAt])
+  @@unique([documentId, workspaceId])
+  @@unique([documentRefId, workspaceId])
+}
+
+model DocumentCollection {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid
+  name String @db.VarChar(255)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  documents DocumentCollectionMembership[]
+  @@unique([id, workspaceId])
+}
+
+model DocumentTag {
+  id String @id @default(uuid()) @db.Uuid
+  workspaceId String @db.Uuid
+  name String @db.VarChar(255)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  documents DocumentTagMembership[]
+  @@unique([id, workspaceId])
+}
+
+model DocumentCollectionMembership {
+  workspaceId String @db.Uuid
+  documentId String @db.Uuid
+  collectionId String @db.Uuid
+  document Document @relation(fields: [documentId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  collection DocumentCollection @relation(fields: [collectionId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  @@id([workspaceId, documentId, collectionId])
+  @@index([workspaceId, collectionId, documentId])
+}
+
+model DocumentTagMembership {
+  workspaceId String @db.Uuid
+  documentId String @db.Uuid
+  tagId String @db.Uuid
+  document Document @relation(fields: [documentId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  tag DocumentTag @relation(fields: [tagId, workspaceId], references: [id, workspaceId], onDelete: Cascade)
+  @@id([workspaceId, documentId, tagId])
+  @@index([workspaceId, tagId, documentId])
 }
 
 model DocumentUploadBatch {
@@ -142,17 +229,20 @@ model DocumentUploadSlot {
   state UploadSlotState @default(pending)
   rejectionCode String? @db.VarChar(48)
   documentId String? @unique @db.Uuid
+  deletedDocumentId String? @unique @db.Uuid
   storedObjectKey String?
   storedAttemptId String? @db.Uuid
   storedAttemptState UploadAttemptState?
   batch DocumentUploadBatch @relation(fields: [batchId, workspaceId, uploaderId], references: [id, workspaceId, uploaderId], onDelete: Restrict, map: "UploadSlot_batch_scope_fkey")
   document Document? @relation(fields: [documentId, workspaceId, uploaderId, storedObjectKey], references: [id, workspaceId, uploaderId, objectKey], onDelete: Restrict, map: "UploadSlot_document_scope_fkey")
-  storedAttempt DocumentUploadAttempt? @relation("StoredUploadAttempt", fields: [storedAttemptId, id, storedObjectKey, storedAttemptState, contentHash], references: [id, slotId, objectKey, state, fingerprint], onDelete: Restrict, map: "DocumentUploadSlot_stored_attempt_fkey")
+  storedAttempt DocumentUploadAttempt? @relation("StoredUploadAttempt", fields: [storedAttemptId, id, storedObjectKey, storedAttemptState, contentHash], references: [id, slotId, objectKey, state, fingerprint], onDelete: NoAction, map: "DocumentUploadSlot_stored_attempt_fkey")
+  deletionReceipt DocumentDeletionJob? @relation("DeletedUploadReceipt", fields: [deletedDocumentId, workspaceId], references: [documentId, workspaceId], onDelete: Restrict, map: "DocumentUploadSlot_deleted_receipt_fkey")
   attempts DocumentUploadAttempt[] @relation("UploadSlotAttempts")
   @@unique([batchId, position])
   @@unique([id, uploaderId])
   @@unique([documentId, workspaceId, uploaderId, storedObjectKey], map: "UploadSlot_document_scope_key")
   @@unique([storedAttemptId, id, storedObjectKey, storedAttemptState, contentHash], map: "UploadSlot_stored_attempt_key")
+  @@unique([deletedDocumentId, workspaceId])
 }
 
 model DocumentUploadAttempt {

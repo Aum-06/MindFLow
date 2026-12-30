@@ -14,6 +14,8 @@ pnpm dev
 
 To run one app, use `pnpm --filter @mindflow/web dev`, `pnpm --filter @mindflow/api dev`, or `pnpm --filter @mindflow/worker dev`. Shared packages live under `packages/`.
 
+For a local build that first applies checked-in migrations to the Neon development branch, set `DEV_MIGRATION_DATABASE_URL` in `.env` to its direct connection URL, then run `pnpm build:local`. The migration target must match `DATABASE_URL`'s branch and database; the application URL may use Neon's pooler. `pnpm db:migrate:local` runs the migration step alone. Regular `pnpm build` and `pnpm verify` do not migrate a database.
+
 ## Where code goes
 
 Keep production code in `src/` and tests in `tests/` within the app or package that owns the behavior.

@@ -70,6 +70,8 @@ export function createUploadTransferController(
       if (claim.kind === "denied") return reject(404, "NOT_FOUND", "Resource not found");
       if (claim.kind === "expired")
         return reject(410, "UPLOAD_REFERENCE_EXPIRED", "Select the files again.");
+      if (claim.kind === "deleted")
+        return reject(410, "UPLOAD_DOCUMENT_DELETED", "This document was deleted.");
       if (claim.kind === "busy")
         return reject(409, "UPLOAD_PENDING", "Checking upload. Try again shortly.");
       if (claim.kind === "rejected")
@@ -87,6 +89,8 @@ export function createUploadTransferController(
         if (current.kind === "denied") return reject(404, "NOT_FOUND", "Resource not found");
         if (current.kind === "expired")
           return reject(410, "UPLOAD_REFERENCE_EXPIRED", "Select the files again.");
+        if (current.kind === "deleted")
+          return reject(410, "UPLOAD_DOCUMENT_DELETED", "This document was deleted.");
         if (current.kind !== "stored") return reject(503, "UPLOAD_PENDING", "Checking upload.");
         if (hash !== current.contentHash)
           return reject(409, "UPLOAD_CONFLICT", "This slot contains a different file.");

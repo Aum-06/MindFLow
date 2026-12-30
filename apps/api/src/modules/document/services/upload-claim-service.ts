@@ -50,6 +50,7 @@ export async function claimUploadSlot(
     if (ref.kind !== "valid" || ref.expiresAt.getTime() !== batch.expiresAt.getTime())
       return { kind: "expired" } as const;
     const slot = await tx.documentUploadSlot.findUniqueOrThrow({ where: { id: slotId } });
+    if (slot.state === "deleted") return { kind: "deleted" } as const;
     if (slot.state === "stored")
       return {
         kind: "stored",

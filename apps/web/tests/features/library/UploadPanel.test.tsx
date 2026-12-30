@@ -74,7 +74,7 @@ it("rejects an oversized selection and never sends it", () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-it("aborts an active transfer when the workspace view unmounts", async () => {
+it("keeps a transfer running when its dialog is hidden and aborts it on workspace unmount", async () => {
   vi.stubGlobal(
     "fetch",
     vi.fn().mockResolvedValue({
@@ -110,10 +110,19 @@ it("aborts an active transfer when the workspace view unmounts", async () => {
   const start = screen.getByRole("button", { name: "Upload selected files" });
   start.focus();
   fireEvent.click(start);
-  expect(document.activeElement?.getAttribute("aria-live")).toBe("polite");
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Hide upload" }));
   await waitFor(() =>
     expect(screen.getByRole("progressbar", { name: "Uploading note.txt" })).toBeTruthy(),
   );
+  fireEvent.click(screen.getByRole("button", { name: "Hide upload" }));
+  expect(screen.queryByRole("dialog", { name: "Upload files" })).toBeNull();
+  expect(abort).not.toHaveBeenCalled();
+
+  const trigger = screen.getByRole("button", { name: "Upload files" });
+  await waitFor(() => expect(document.activeElement).toBe(trigger));
+  fireEvent.click(trigger);
+  expect(screen.getByRole("progressbar", { name: "Uploading note.txt" })).toBeTruthy();
+
   view.unmount();
   expect(abort).toHaveBeenCalledOnce();
 });

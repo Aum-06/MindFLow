@@ -5,6 +5,8 @@ import { createDatabase } from "@mindflow/database";
 import { createSilentLogger } from "@mindflow/observability";
 import { createApp } from "../../../src/app/create-app.js";
 import { issueToken } from "../../../src/modules/auth/security/tokens.js";
+import { acceptDocumentDeletion } from "../../../src/modules/document/services/document-delete-accept.js";
+import { claimDeletion } from "../../../src/modules/document/services/document-delete-cleanup.js";
 
 const url = process.env.TEST_DATABASE_URL;
 const db = url ? createDatabase(url) : undefined;
@@ -112,6 +114,426 @@ const db = url ? createDatabase(url) : undefined;
       expect(source.body.url).toBe(`signed:${objectKey}`);
     }
   }, 60000);
+  it("does not list, sign, or modify a document marked for deletion", async () => {
+    await database.document.update({
+      where: { id: documentId },
+      data: { deletionRequestedAt: new Date() },
+    });
+    try {
+      expect((await request(app).get(base()).set("Cookie", cookies[0]!)).body).toEqual([]);
+      const signedBefore = sign.mock.calls.length;
+      expect(
+        (await request(app).get(`${base()}/${documentId}/source`).set("Cookie", cookies[0]!))
+          .status,
+      ).toBe(404);
+      expect(sign.mock.calls.length).toBe(signedBefore);
+      const updatedAt = (
+        await database.document.findUniqueOrThrow({ where: { id: documentId } })
+      ).updatedAt.toISOString();
+      const response = await request(app)
+        .patch(`${base()}/${documentId}`)
+        .set("Cookie", cookies[0]!)
+        .set("Origin", "http://localhost:5173")
+        .set("X-MindFlow-Request", "1")
+        .send({ name: "Forbidden", expectedUpdatedAt: updatedAt });
+      expect(response.status).toBe(404);
+    } finally {
+      await database.document.update({
+        where: { id: documentId },
+        data: { deletionRequestedAt: null },
+      });
+    }
+  }, 60000);
+  it("keeps deletion jobs scoped and retains source identity until completion", async () => {
+    const key = `synthetic-${randomUUID()}`;
+    await expect(
+      database.documentDeletionJob.create({
+        data: {
+          documentId,
+          documentRefId: documentId,
+          workspaceId: workspaces[1]!,
+          objectKey: key,
+        },
+      }),
+    ).rejects.toThrow();
+    await database.documentDeletionJob.create({
+      data: { documentId, documentRefId: documentId, workspaceId: workspaces[0]!, objectKey: key },
+    });
+    try {
+      await expect(
+        database.documentDeletionJob.update({ where: { documentId }, data: { state: "complete" } }),
+      ).rejects.toThrow();
+      await expect(database.document.delete({ where: { id: documentId } })).rejects.toThrow();
+      await database.documentDeletionJob.update({
+        where: { documentId },
+        data: { state: "complete", documentRefId: null, objectKey: null, completedAt: new Date() },
+      });
+      expect(
+        await database.documentDeletionJob.findUnique({ where: { documentId } }),
+      ).toMatchObject({ state: "complete", objectKey: null });
+    } finally {
+      await database.documentDeletionJob.delete({ where: { documentId } });
+    }
+  }, 60000);
+  it("atomically accepts a deletion only for authorized workspace members", async () => {
+    const owner = { userId: users[0]!, sessionId: sessions[0]! };
+    const viewer = { userId: users[3]!, sessionId: sessions[3]! };
+    expect(await acceptDocumentDeletion(database, workspaces[0]!, documentId, viewer)).toBeNull();
+    expect(await acceptDocumentDeletion(database, workspaces[1]!, documentId, owner)).toBeNull();
+    try {
+      expect(await acceptDocumentDeletion(database, workspaces[0]!, documentId, owner)).toEqual({
+        state: "pending",
+      });
+      expect(await acceptDocumentDeletion(database, workspaces[0]!, documentId, owner)).toEqual({
+        state: "pending",
+      });
+      expect((await request(app).get(base()).set("Cookie", cookies[0]!)).body).toEqual([]);
+      expect(
+        (await request(app).get(`${base()}/${documentId}/source`).set("Cookie", cookies[0]!))
+          .status,
+      ).toBe(404);
+    } finally {
+      await database.documentDeletionJob.deleteMany({ where: { documentId } });
+      await database.document.update({
+        where: { id: documentId },
+        data: { deletionRequestedAt: null },
+      });
+    }
+  }, 120000);
+  it("exposes deletion acceptance and scoped status through the API", async () => {
+    const id = randomUUID();
+    await database.document.create({
+      data: {
+        id,
+        workspaceId: workspaces[0]!,
+        uploaderId: users[0]!,
+        displayName: "API deletion.txt",
+        sourceType: "TXT",
+        byteSize: 1,
+        objectKey: randomUUID(),
+      },
+    });
+    const endpoint = `${base()}/${id}/deletion`;
+    try {
+      const viewer = await request(app)
+        .post(endpoint)
+        .set("Cookie", cookies[3]!)
+        .set("Origin", "http://localhost:5173")
+        .set("X-MindFlow-Request", "1")
+        .send({});
+      expect(viewer.status).toBe(404);
+      const accepted = await request(app)
+        .post(endpoint)
+        .set("Cookie", cookies[0]!)
+        .set("Origin", "http://localhost:5173")
+        .set("X-MindFlow-Request", "1")
+        .send({});
+      expect(accepted.status).toBe(202);
+      expect(accepted.body).toEqual({ state: "pending" });
+      expect((await request(app).get(endpoint).set("Cookie", cookies[0]!)).body).toEqual({
+        state: "pending",
+      });
+      expect(
+        (
+          await request(app)
+            .get(`${base(workspaces[1])}/${id}/deletion`)
+            .set("Cookie", cookies[0]!)
+        ).status,
+      ).toBe(404);
+    } finally {
+      await database.documentDeletionJob.deleteMany({ where: { documentId: id } });
+      await database.document.deleteMany({ where: { id } });
+    }
+  }, 120000);
+  it("serializes deletion acceptance with an in-flight source-signing request", async () => {
+    const id = randomUUID();
+    await database.document.create({
+      data: {
+        id,
+        workspaceId: workspaces[0]!,
+        uploaderId: users[0]!,
+        displayName: "Signing race.txt",
+        sourceType: "TXT",
+        byteSize: 1,
+        objectKey: randomUUID(),
+      },
+    });
+    let entered!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const proceed = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    sign.mockImplementationOnce(async () => {
+      entered();
+      await proceed;
+      return "synthetic-signed-value";
+    });
+    const source = request(app)
+      .get(`${base()}/${id}/source`)
+      .set("Cookie", cookies[0]!)
+      .then((response) => response);
+    try {
+      await started;
+      let accepted = false;
+      const deletion = acceptDocumentDeletion(database, workspaces[0]!, id, {
+        userId: users[0]!,
+        sessionId: sessions[0]!,
+      }).then((value) => {
+        accepted = true;
+        return value;
+      });
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      expect(accepted).toBe(false);
+      release();
+      expect((await source).status).toBe(200);
+      expect(await deletion).toEqual({ state: "pending" });
+      expect(
+        (await request(app).get(`${base()}/${id}/source`).set("Cookie", cookies[0]!)).status,
+      ).toBe(404);
+    } finally {
+      release();
+      await source.catch(() => {});
+      await database.documentDeletionJob.deleteMany({ where: { documentId: id } });
+      await database.document.deleteMany({ where: { id } });
+    }
+  }, 120000);
+  it("retains deletion work when upload completion evidence is missing", async () => {
+    const id = randomUUID();
+    const key = `synthetic-${randomUUID()}`;
+    await database.document.create({
+      data: {
+        id,
+        workspaceId: workspaces[0]!,
+        uploaderId: users[0]!,
+        displayName: "Cleanup.txt",
+        sourceType: "TXT",
+        byteSize: 1,
+        objectKey: key,
+      },
+    });
+    try {
+      expect(
+        await acceptDocumentDeletion(database, workspaces[0]!, id, {
+          userId: users[0]!,
+          sessionId: sessions[0]!,
+        }),
+      ).toEqual({ state: "pending" });
+      expect(await claimDeletion(database, workspaces[1]!, id)).toBeNull();
+      expect(await claimDeletion(database, workspaces[0]!, id)).toBeNull();
+      expect(
+        (await database.documentDeletionJob.findUniqueOrThrow({ where: { documentId: id } })).state,
+      ).toBe("failed");
+      expect(await database.document.findUnique({ where: { id } })).not.toBeNull();
+    } finally {
+      await database.documentDeletionJob.deleteMany({ where: { documentId: id } });
+      await database.document.deleteMany({ where: { id } });
+    }
+  }, 120000);
+  it("filters and sorts the complete workspace library with literal name matching", async () => {
+    const ids = [randomUUID(), randomUUID(), randomUUID()];
+    try {
+      await database.document.createMany({
+        data: [
+          {
+            id: ids[0]!,
+            workspaceId: workspaces[0]!,
+            uploaderId: users[0]!,
+            displayName: "Alpha_100%.txt",
+            sourceType: "TXT",
+            byteSize: 10,
+            objectKey: randomUUID(),
+          },
+          {
+            id: ids[1]!,
+            workspaceId: workspaces[0]!,
+            uploaderId: users[0]!,
+            displayName: "alpha other.pdf",
+            sourceType: "PDF",
+            byteSize: 20,
+            objectKey: randomUUID(),
+          },
+          {
+            id: ids[2]!,
+            workspaceId: workspaces[1]!,
+            uploaderId: users[0]!,
+            displayName: "Alpha_100%.txt",
+            sourceType: "TXT",
+            byteSize: 30,
+            objectKey: randomUUID(),
+          },
+        ],
+      });
+      const get = (query: Record<string, string>) =>
+        request(app).get(base()).query(query).set("Cookie", cookies[0]!);
+      expect(
+        (await get({ search: "ALPHA", type: "TXT" })).body.map((item: { id: string }) => item.id),
+      ).toEqual([ids[0]]);
+      expect((await get({ search: "_100%" })).body.map((item: { id: string }) => item.id)).toEqual([
+        ids[0],
+      ]);
+      expect((await get({ search: "not present" })).body).toEqual([]);
+      expect(
+        (await get({ sort: "size", direction: "asc" })).body.map((item: { id: string }) => item.id),
+      ).toEqual([documentId, ids[0], ids[1]]);
+      expect(
+        (await get({ sort: "size", direction: "desc" })).body.map(
+          (item: { id: string }) => item.id,
+        ),
+      ).toEqual([ids[1], ids[0], documentId]);
+      expect((await get({ sort: "unknown" })).status).toBe(400);
+      await get({ search: "private-search-marker" });
+      expect(logLines.join("")).not.toContain("private-search-marker");
+    } finally {
+      await database.document.deleteMany({ where: { id: { in: ids } } });
+    }
+  }, 60000);
+  it("organizes documents with workspace and role boundaries", async () => {
+    const collectionIds: string[] = [];
+    const tagIds: string[] = [];
+    const write = async (
+      method: "post" | "patch",
+      path: string,
+      cookie: string,
+      body: Record<string, unknown>,
+    ) => {
+      if (method === "patch" && path.endsWith(`/${documentId}`) && !("expectedUpdatedAt" in body)) {
+        const current = await database.document.findUniqueOrThrow({
+          where: { id: documentId },
+          select: { updatedAt: true },
+        });
+        body = { ...body, expectedUpdatedAt: current.updatedAt.toISOString() };
+      }
+      return (method === "post" ? request(app).post(path) : request(app).patch(path))
+        .set("Cookie", cookie)
+        .set("Origin", "http://localhost:5173")
+        .set("X-MindFlow-Request", "1")
+        .send(body);
+    };
+    try {
+      const first = await write("post", `${base()}/collections`, cookies[2]!, { name: " First " });
+      expect(first.status).toBe(201);
+      expect(first.body.name).toBe("First");
+      collectionIds.push(first.body.id);
+      const second = await write("post", `${base()}/collections`, cookies[0]!, { name: "Second" });
+      expect(second.status).toBe(201);
+      collectionIds.push(second.body.id);
+      const previous = await database.document.findUniqueOrThrow({
+        where: { id: documentId },
+        select: { updatedAt: true },
+      });
+      expect(
+        (await write("post", `${base()}/collections`, cookies[0]!, { name: "first" })).status,
+      ).toBe(409);
+      expect(
+        (await write("post", `${base()}/collections`, cookies[3]!, { name: "Viewer" })).status,
+      ).toBe(404);
+      expect(
+        (
+          await request(app)
+            .post(`${base()}/collections`)
+            .set("Cookie", cookies[0]!)
+            .set("Origin", "http://localhost:5173")
+            .set("X-MindFlow-Request", "1")
+            .set("X-MindFlow-Expected-User", users[2]!)
+            .send({ name: "Wrong identity" })
+        ).status,
+      ).toBe(409);
+      const tag = await write("post", `${base()}/tags`, cookies[2]!, { name: "Topic" });
+      expect(tag.status).toBe(201);
+      tagIds.push(tag.body.id);
+      expect((await write("post", `${base()}/tags`, cookies[0]!, { name: "topic" })).status).toBe(
+        409,
+      );
+      expect(
+        (
+          await write("patch", `${base()}/${documentId}`, cookies[2]!, {
+            name: "Renamed.txt",
+            collections: collectionIds,
+            tags: tagIds,
+          })
+        ).status,
+      ).toBe(200);
+      expect(
+        (
+          await write("patch", `${base()}/${documentId}`, cookies[0]!, {
+            name: "Stale",
+            expectedUpdatedAt: previous.updatedAt.toISOString(),
+          })
+        ).status,
+      ).toBe(409);
+      const filtered = await request(app)
+        .get(base())
+        .query({ collection: collectionIds[0], tag: tagIds[0] })
+        .set("Cookie", cookies[3]!);
+      expect(filtered.body).toMatchObject([
+        { id: documentId, displayName: "Renamed.txt", sourceType: "TXT", byteSize: "4" },
+      ]);
+      expect(
+        (
+          await write("patch", `${base()}/${documentId}`, cookies[0]!, {
+            collections: [collectionIds[1]],
+          })
+        ).status,
+      ).toBe(200);
+      expect(
+        (
+          await request(app)
+            .get(base())
+            .query({ collection: collectionIds[0] })
+            .set("Cookie", cookies[0]!)
+        ).body,
+      ).toEqual([]);
+      expect(
+        (
+          await request(app)
+            .get(base())
+            .query({ collection: collectionIds[1], tag: tagIds[0] })
+            .set("Cookie", cookies[0]!)
+        ).body,
+      ).toHaveLength(1);
+      expect(
+        (
+          await write("patch", `${base(workspaces[1])}/${documentId}`, cookies[0]!, {
+            tags: tagIds,
+          })
+        ).status,
+      ).toBe(404);
+      expect(
+        (
+          await write("patch", `${base()}/${documentId}`, cookies[0]!, {
+            collections: [randomUUID()],
+          })
+        ).status,
+      ).toBe(404);
+      expect(
+        (await write("patch", `${base()}/${documentId}`, cookies[3]!, { name: "Forbidden" }))
+          .status,
+      ).toBe(404);
+      const other = await database.documentCollection.create({
+        data: { workspaceId: workspaces[1]!, name: "Other" },
+      });
+      collectionIds.push(other.id);
+      expect(
+        (await write("patch", `${base()}/${documentId}`, cookies[0]!, { collections: [other.id] }))
+          .status,
+      ).toBe(404);
+      await expect(
+        database.documentCollectionMembership.create({
+          data: { workspaceId: workspaces[0]!, documentId, collectionId: other.id },
+        }),
+      ).rejects.toThrow();
+    } finally {
+      await database.document.update({
+        where: { id: documentId },
+        data: { displayName: "Synthetic.txt" },
+      });
+      await database.documentCollection.deleteMany({ where: { id: { in: collectionIds } } });
+      await database.documentTag.deleteMany({ where: { id: { in: tagIds } } });
+    }
+  }, 240000);
   it("denies nonmembers, mismatched and guessed IDs, and signed-out requests", async () => {
     expect((await request(app).get(base())).status).toBe(401);
     expect((await request(app).get(`${base()}/${documentId}/source`)).status).toBe(401);
