@@ -1,8 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Monitor, Moon, Palette, Shield, Sun, UserRound } from "lucide-react";
+import { Brand } from "../../../shared/Brand";
 import { Link, useLocation } from "react-router";
 import { applyTheme, currentThemeVersion } from "../../../shared/theme/theme";
 import { SessionExpired, request } from "../api/settings-api";
 
+const themes = [
+  { id: "system", label: "System", Icon: Monitor },
+  { id: "light", label: "Light", Icon: Sun },
+  { id: "dark", label: "Dark", Icon: Moon },
+] as const;
+const zones = ["UTC", ...Intl.supportedValuesOf("timeZone")];
 type Profile = {
   displayName: string | null;
   email: string;
@@ -27,13 +35,16 @@ export function SettingsPage() {
   const [confirmed, setConfirmed] = useState(false);
   const [dialog, setDialog] = useState(false);
   const [deleted, setDeleted] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [action, setAction] = useState<"save" | "sessions" | "delete" | null>(null);
+  const busy = action !== null;
+  const [feedback, setFeedback] = useState<"save" | "sessions" | "delete">("save");
   const dialogRef = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (dialog) dialogRef.current?.showModal();
   }, [dialog]);
   function closeDialog() {
     setDialog(false);
+    setMessage("");
     setPassword("");
     setConfirmed(false);
   }
@@ -70,7 +81,8 @@ export function SettingsPage() {
   async function save(event: FormEvent) {
     event.preventDefault();
     if (!profile) return;
-    setBusy(true);
+    setAction("save");
+    setFeedback("save");
     setMessage("");
     try {
       await request("profile", {
@@ -83,11 +95,12 @@ export function SettingsPage() {
     } catch {
       setMessage("Could not save settings. Check your values and try again.");
     } finally {
-      setBusy(false);
+      setAction(null);
     }
   }
   async function others() {
-    setBusy(true);
+    setAction("sessions");
+    setFeedback("sessions");
     setMessage("");
     try {
       await request("sessions/others", {});
@@ -95,12 +108,13 @@ export function SettingsPage() {
     } catch {
       setMessage("Could not sign out other sessions. Try again.");
     } finally {
-      setBusy(false);
+      setAction(null);
     }
   }
   async function remove(event: FormEvent) {
     event.preventDefault();
-    setBusy(true);
+    setAction("delete");
+    setFeedback("delete");
     setMessage("");
     try {
       await request("refresh", {});
@@ -111,24 +125,21 @@ export function SettingsPage() {
     } catch {
       setMessage("Could not request deletion. Check your password and try again.");
     } finally {
-      setBusy(false);
+      setAction(null);
     }
   }
   return (
     <main className="mf-app">
       <header className="mf-nav">
-        <Link className="mf-logo" to={deleted ? "/" : backTo}>
-          <span className="mf-mark">✦</span>MindFlow
-        </Link>
-      </header>
-      <div className="settings">
+        <Brand to={deleted ? "/" : backTo} />
         {!deleted && (
           <Link className="settings-back" to={backTo}>
             ← Back to workspace
           </Link>
         )}
+      </header>
+      <div className="settings">
         <div className="settings-intro">
-          <span className="mf-eyebrow">Your account</span>
           <h1>Settings</h1>
           <p>Manage your profile, preferences, and account.</p>
         </div>
@@ -139,7 +150,9 @@ export function SettingsPage() {
             <Link to="/">Return home</Link>
           </section>
         ) : loadState === "loading" ? (
-          <p role="status">Loading your settings…</p>
+          <p className="mf-loading" role="status">
+            Loading your settings…
+          </p>
         ) : loadState === "signed-out" ? (
           <p>
             Please sign in to view settings. <Link to="/sign-in">Sign in</Link>
@@ -154,26 +167,28 @@ export function SettingsPage() {
         ) : profile ? (
           <div className="settings-layout">
             <nav className="settings-nav" aria-label="Settings sections">
-              <span>Account settings</span>
-              <a href="#profile">Profile</a>
-              <a href="#preferences">Preferences</a>
-              <a href="#account">Account</a>
+              <a href="#profile">
+                <UserRound />
+                Profile
+              </a>
+              <a href="#preferences">
+                <Palette />
+                Preferences
+              </a>
+              <a href="#account">
+                <Shield />
+                Account
+              </a>
             </nav>
             <div>
-              <form onSubmit={(event) => void save(event)}>
+              <form onChange={() => setMessage("")} onSubmit={(event) => void save(event)}>
                 <section id="profile" className="settings-card">
-                  <div className="settings-section-heading">
-                    <span className="mf-tile-icon" aria-hidden="true">
-                      ✦
-                    </span>
-                    <div>
-                      <h2>Profile</h2>
-                      <p>Your personal details and email address.</p>
-                    </div>
-                  </div>
+                  <h2>Profile</h2>
                   <label htmlFor="displayName">Display name</label>
                   <input
                     id="displayName"
+                    disabled={busy}
+                    autoComplete="name"
                     maxLength={100}
                     value={profile.displayName ?? ""}
                     onChange={(e) => setProfile({ ...profile, displayName: e.target.value })}
@@ -182,65 +197,69 @@ export function SettingsPage() {
                     <span className="settings-field-label">Email address</span>
                     <div className="settings-email-value">
                       <strong>{profile.email}</strong>
-                      <span className="settings-status">
+                      <span className="settings-status" data-verified={!!profile.emailVerifiedAt}>
                         {profile.emailVerifiedAt ? "Verified" : "Not verified"}
                       </span>
                     </div>
-                    <p>Your email address and verification status are read-only.</p>
                   </div>
                 </section>
                 <section id="preferences" className="settings-card">
-                  <div className="settings-section-heading">
-                    <span className="mf-tile-icon" aria-hidden="true">
-                      ☼
-                    </span>
-                    <div>
-                      <h2>Preferences</h2>
-                      <p>Choose how MindFlow looks and works for you.</p>
-                    </div>
-                  </div>
-                  <label htmlFor="theme">Theme</label>
-                  <select
-                    id="theme"
-                    value={profile.theme}
-                    onChange={(e) =>
-                      setProfile({ ...profile, theme: e.target.value as Profile["theme"] })
-                    }
-                  >
-                    <option value="system">System</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                  </select>
+                  <h2>Preferences</h2>
+                  <fieldset className="settings-theme" disabled={busy}>
+                    <legend>Theme</legend>
+                    {themes.map(({ id, Icon, label }) => (
+                      <label key={id}>
+                        <input
+                          type="radio"
+                          name="theme"
+                          value={id}
+                          checked={profile.theme === id}
+                          onChange={() => setProfile({ ...profile, theme: id })}
+                        />
+                        <Icon />
+                        {label}
+                      </label>
+                    ))}
+                  </fieldset>
                   <label htmlFor="timezone">Time zone</label>
                   <input
                     id="timezone"
+                    list="timezones"
+                    disabled={busy}
+                    aria-describedby="zone-hint"
                     required
                     value={profile.timezone}
                     onChange={(e) => setProfile({ ...profile, timezone: e.target.value })}
                   />
-                  <p className="settings-hint">
+                  <datalist id="timezones">
+                    {zones.map((zone) => (
+                      <option value={zone} key={zone} />
+                    ))}
+                  </datalist>
+                  <p className="settings-hint" id="zone-hint">
                     Use an IANA time zone, such as UTC or America/New_York.
                   </p>
-                  <button className="mf-btn" disabled={busy}>
-                    Save settings
-                  </button>
                 </section>
+                <div className="settings-save">
+                  {feedback === "save" && message && <p role="status">{message}</p>}
+                  <button className="mf-btn" disabled={busy}>
+                    {action === "save" ? "Saving…" : "Save settings"}
+                  </button>
+                </div>
               </form>
               <section id="account" className="settings-card">
-                <div className="settings-section-heading">
-                  <span className="mf-tile-icon" aria-hidden="true">
-                    ◎
-                  </span>
-                  <div>
-                    <h2>Account</h2>
-                    <p>Manage your sessions and account access.</p>
-                  </div>
-                </div>
+                <h2>Account</h2>
                 <h3>Other sessions</h3>
                 <p>Sign out on your other devices and browsers. You’ll stay signed in here.</p>
-                <button type="button" disabled={busy} onClick={() => void others()}>
-                  Sign out all other sessions
+                <button
+                  type="button"
+                  className="mf-secondary"
+                  disabled={busy}
+                  onClick={() => void others()}
+                >
+                  {action === "sessions" ? "Signing out…" : "Sign out all other sessions"}
                 </button>
+                {feedback === "sessions" && message && <p role="status">{message}</p>}
               </section>
               <section className="settings-card settings-danger">
                 <h2>Request account deletion</h2>
@@ -250,6 +269,8 @@ export function SettingsPage() {
                 </p>
                 <button
                   type="button"
+                  className="mf-secondary"
+                  disabled={busy}
                   onClick={() => {
                     setMessage("");
                     setDialog(true);
@@ -265,7 +286,7 @@ export function SettingsPage() {
                   aria-labelledby="delete-title"
                   onCancel={(event) => {
                     event.preventDefault();
-                    closeDialog();
+                    if (!busy) closeDialog();
                   }}
                 >
                   <h2 id="delete-title">Request account deletion?</h2>
@@ -289,8 +310,15 @@ export function SettingsPage() {
                       />{" "}
                       I understand that my account will be disabled.
                     </label>
-                    <button disabled={!confirmed || busy}>Confirm deletion</button>{" "}
-                    <button type="button" onClick={closeDialog}>
+                    <button className="mf-btn" disabled={!confirmed || busy}>
+                      {busy ? "Requesting…" : "Confirm deletion"}
+                    </button>{" "}
+                    <button
+                      type="button"
+                      className="mf-secondary"
+                      disabled={busy}
+                      onClick={closeDialog}
+                    >
                       Cancel
                     </button>
                   </form>
@@ -299,7 +327,6 @@ export function SettingsPage() {
             </div>
           </div>
         ) : null}
-        {message && !dialog && <p role="status">{message}</p>}
       </div>
     </main>
   );

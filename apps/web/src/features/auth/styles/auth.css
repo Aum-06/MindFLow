@@ -1,103 +1,62 @@
-.mf-auth-split {
-  max-width: 1080px;
-  margin: 8px auto 42px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  overflow: hidden;
-  background: var(--card);
-  box-shadow: 0 22px 70px #11153318;
-  min-height: 500px;
+.auth-page {
+  background: radial-gradient(ellipse 60% 55% at top, var(--tint), transparent), var(--bg);
+  padding-bottom: 50px;
 }
-.mf-auth-story {
-  padding: 52px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: linear-gradient(145deg, #332e91, #6256df 60%, #8a80f2);
-  color: white;
-  position: relative;
-  overflow: hidden;
-}
-.mf-auth-story::after {
-  content: "";
-  position: absolute;
-  width: 310px;
-  height: 310px;
-  border: 1px solid #ffffff30;
-  border-radius: 50%;
-  right: -70px;
-  bottom: -90px;
-  box-shadow:
-    0 0 0 38px #ffffff0d,
-    0 0 0 80px #ffffff0a;
-  pointer-events: none;
-}
-.mf-auth-story h2 {
-  font-size: 38px;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-  max-width: 350px;
-  position: relative;
-  z-index: 1;
-}
-.mf-auth-story p {
-  color: #e2dfff;
-  max-width: 330px;
-  position: relative;
-  z-index: 1;
-}
-.mf-story-tag {
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  font-weight: 700;
+.auth-page .mf-nav {
+  background: none;
+  border: 0;
 }
 .mf-form {
-  width: 100%;
-  padding: 24px clamp(28px, 5vw, 64px);
-  align-self: center;
+  width: min(430px, calc(100% - 32px));
+  margin: clamp(28px, 8vh, 105px) auto 0;
+  padding: 36px 38px 31px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.mf-form:has(#display-name) {
+  margin-top: clamp(18px, 4vh, 60px);
+}
+.mf-form .mf-tile-icon {
+  margin: 0 auto 19px;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+}
+.mf-form .mf-tile-icon svg {
+  width: 23px;
+  height: 23px;
 }
 .mf-form h1,
-.mf-member h1 {
-  font-size: 34px;
-  letter-spacing: -0.05em;
-  line-height: 1.1;
-  margin: 12px 0;
+.mf-form > p {
+  text-align: center;
 }
-.mf-form label {
-  display: block;
-  font-size: 13px;
-  font-weight: 650;
-  margin: 10px 0 5px;
+.mf-form h1 {
+  font-size: 29px;
+  margin-bottom: 6px;
 }
-.mf-form input {
-  width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  color: var(--fg);
-  padding: 10px 44px;
-  font: inherit;
-}
-.mf-form input::placeholder {
-  color: var(--muted);
-  opacity: 0.9;
+.mf-form form {
+  margin: 25px 0 21px;
 }
 .mf-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
 }
+.mf-app .mf-input-wrap input:not([type="checkbox"], [type="file"]) {
+  padding-inline: 41px 44px;
+  min-height: 46px;
+}
 .mf-input-icon,
 .mf-password-toggle svg {
-  width: 19px;
-  height: 19px;
-  fill: none;
+  width: 18px;
+  height: 18px;
   stroke: currentColor;
-  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-width: 1.7;
+  fill: none;
 }
 .mf-input-icon {
   position: absolute;
@@ -107,92 +66,54 @@
 }
 .mf-password-toggle {
   position: absolute;
-  right: 5px;
+  right: 4px;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 8px;
+  width: 38px;
+  height: 38px;
   color: var(--muted);
-  background: transparent;
-  cursor: pointer;
+  border-radius: 6px;
 }
 .mf-password-toggle:hover {
+  background: var(--bg);
   color: var(--fg);
 }
-.mf-password-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-}
-.mf-text-button {
-  border: 0;
-  background: none;
-  color: var(--fg);
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-  margin-top: 8px;
-  padding: 0;
-}
-.mf-form .mf-submit {
+.mf-submit {
+  margin-top: 23px;
+  min-height: 46px;
   width: 100%;
-  margin-top: 14px;
-  padding: 12px;
-}
-.mf-sub {
-  font-size: 13px;
 }
 .mf-password-hint {
-  min-height: 20px;
-  margin: 4px 0 0;
+  font-size: 12px;
+  margin: 6px 0 0;
 }
-.mf-center {
-  text-align: center;
-}
-.mf-form .mf-center a {
+.mf-center a {
   color: var(--accent);
+  font-weight: 600;
+}
+.mf-center a:hover {
+  text-decoration: underline;
 }
 .mf-message {
-  border: 1px solid var(--line);
-  padding: 14px;
-  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--tint);
+  border-radius: 8px;
+  margin: 0 0 18px;
+  font-size: 13px;
 }
-.mf-app .mf-message-error {
-  color: #b42338;
-  border-color: #e8a9b0;
-  background: #fff1f2;
+.mf-form .mf-message[role="alert"] {
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
 }
-:root[data-theme="dark"] .mf-app .mf-message-error {
-  color: #ffbac2;
-  border-color: #a74c5a;
-  background: #46232d;
+.mf-form .mf-secondary {
+  margin: 15px auto 0;
+  display: flex;
 }
-.mf-member {
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 20px;
-  box-shadow: 0 20px 50px #11153310;
-  max-width: 420px;
-  margin: 30px auto;
-  padding: 32px;
-}
-@media (max-width: 700px) {
-  .mf-auth-split {
-    grid-template-columns: 1fr;
-    margin: 8px 16px 30px;
-  }
-  .mf-auth-story {
-    padding: 25px 28px;
-    min-height: 155px;
-  }
-  .mf-auth-story h2 {
-    font-size: 26px;
-    margin: 14px 0;
-  }
-  .mf-auth-story p {
-    display: none;
-  }
+@media (max-width: 500px) {
   .mf-form {
-    padding: 24px 28px;
+    padding: 26px 21px;
+    margin-top: 30px;
+  }
+  .mf-form h1 {
+    font-size: 26px;
   }
 }

@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
+import {
+  ArrowRight,
+  ArrowLeftRight,
+  ChevronDown,
+  LogOut,
+  Moon,
+  Plus,
+  Settings,
+  Sun,
+  UserRound,
+} from "lucide-react";
+import { Brand } from "../../../shared/Brand";
 import { WorkspacePicker } from "../components/WorkspacePicker";
 import type { AccountProfile, Workspace } from "../types";
 import { applyTheme, restoreTheme, type Theme } from "../../../shared/theme/theme";
@@ -49,6 +61,15 @@ export function WorkspaceHandoff() {
   const [saveUncertain, setSaveUncertain] = useState(false);
   const [saved, setSaved] = useState(false);
   const submitting = useRef(false);
+  const profileMenu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    function dismiss(event: PointerEvent) {
+      const menu = profileMenu.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
   const currentPath = useRef(location.pathname);
   const generation = useRef(0);
   currentPath.current = location.pathname;
@@ -59,6 +80,8 @@ export function WorkspaceHandoff() {
     setSaveUncertain(false);
     setCreating(false);
     setSaved(false);
+    setError("");
+    setUncertain(false);
     let active = true;
     const controller = new AbortController();
     let workspaceComplete = false;
@@ -366,9 +389,7 @@ export function WorkspaceHandoff() {
   return (
     <main className="mf-app">
       <header className="mf-nav">
-        <Link className="mf-logo" to={id ? `/workspace/${encodeURIComponent(id)}` : "/workspace"}>
-          <span className="mf-mark">✦</span>MindFlow
-        </Link>
+        <Brand to={id ? `/workspace/${encodeURIComponent(id)}` : "/workspace"} />
         {pageView !== "loading" && (
           <nav className="mf-nav-links" aria-label="Account">
             <button
@@ -378,19 +399,11 @@ export function WorkspaceHandoff() {
               aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
               title={dark ? "Switch to light theme" : "Switch to dark theme"}
             >
-              {dark ? (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
-                </svg>
-              )}
+              {dark ? <Sun /> : <Moon />}
             </button>
             <details
               className="profile-menu"
+              ref={profileMenu}
               onBlur={(event) => {
                 if (
                   event.relatedTarget &&
@@ -411,11 +424,9 @@ export function WorkspaceHandoff() {
                     {initials(visibleProfile)}
                   </span>
                 ) : (
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="8" r="3.5" />
-                    <path d="M5 20a7 7 0 0 1 14 0" />
-                  </svg>
+                  <UserRound />
                 )}
+                <ChevronDown />
               </summary>
               <div className="profile-menu-items">
                 {visibleProfile && (
@@ -425,10 +436,10 @@ export function WorkspaceHandoff() {
                   </div>
                 )}
                 <Link to="/settings" state={{ from: location.pathname }}>
-                  Settings
+                  <Settings /> Settings
                 </Link>
                 <button type="button" onClick={() => void signOut()}>
-                  Sign out
+                  <LogOut /> Sign out
                 </button>
               </div>
             </details>
@@ -438,7 +449,11 @@ export function WorkspaceHandoff() {
       <div
         className={`workspace-handoff${pageView === "home" && editing ? " workspace-handoff-settings" : ""}`}
       >
-        {pageView === "loading" && <p role="status">Loading your workspace…</p>}
+        {pageView === "loading" && (
+          <p className="mf-loading" role="status">
+            Loading your workspace…
+          </p>
+        )}
         {pageView === "error" && (
           <>
             <h1>We couldn’t load your workspace{id ? "" : "s"}.</h1>
@@ -468,11 +483,11 @@ export function WorkspaceHandoff() {
                 ? `Welcome, ${visibleProfile.displayName.trim()}`
                 : "Your workspace"}
             </span>
-            <h1>{pageView === "empty" ? "Make space for your ideas." : "Create a workspace."}</h1>
+            <h1>{pageView === "empty" ? "Create your first workspace" : "Create a workspace"}</h1>
             <p>
               {pageView === "empty"
-                ? "A workspace is where your ideas and information will come together. Start by giving yours a name."
-                : "Give your new space a name. You can add a description, too."}
+                ? "Give your library a name. You can upload documents and organize them into collections next."
+                : "Keep documents for a new project in a separate library."}
             </p>
             <form className="workspace-card" onSubmit={(event) => void create(event)}>
               <label htmlFor="workspace-name">Workspace name</label>
@@ -483,9 +498,9 @@ export function WorkspaceHandoff() {
                 onChange={(e) => setName(e.target.value)}
                 maxLength={100}
                 required
-                placeholder="e.g. My workspace"
+                placeholder="e.g. Research notes"
               />
-              <small>You can change this later. Up to 100 characters.</small>
+              <small>You can rename this later.</small>
               <label htmlFor="workspace-description">Description (optional)</label>
               <textarea
                 id="workspace-description"
@@ -495,15 +510,21 @@ export function WorkspaceHandoff() {
                 maxLength={2000}
                 placeholder="What will you use this space for?"
               />
-              <small>Up to 2,000 characters.</small>
+              <small>{description.length.toLocaleString()} / 2,000</small>
               {error && <p role="alert">{error}</p>}
               <button className="mf-btn" disabled={busy || uncertain}>
-                {busy ? "Creating…" : "Create workspace"}
+                {busy ? (
+                  "Creating…"
+                ) : (
+                  <>
+                    Create workspace <ArrowRight />
+                  </>
+                )}
               </button>
               {uncertain && (
                 <button
                   type="button"
-                  className="workspace-secondary"
+                  className="mf-secondary"
                   disabled={busy}
                   onClick={() => {
                     setError("");
@@ -518,9 +539,13 @@ export function WorkspaceHandoff() {
               {pageView === "chooser" && (
                 <button
                   type="button"
-                  className="workspace-secondary"
+                  className="mf-secondary"
                   disabled={busy}
-                  onClick={() => setCreating(false)}
+                  onClick={() => {
+                    setCreating(false);
+                    setError("");
+                    if (uncertain) setAttempt((n) => n + 1);
+                  }}
                 >
                   Cancel
                 </button>
@@ -536,18 +561,18 @@ export function WorkspaceHandoff() {
                 : "Your workspaces"}
             </span>
             <h1>Choose a workspace.</h1>
-            <p>Open a space to pick up where you left off.</p>
+            <p>Choose a library to open or start a new one.</p>
             <WorkspacePicker items={items} />
             <button
               type="button"
-              className="workspace-secondary"
+              className="mf-secondary workspace-new"
               onClick={() => {
                 setName("");
                 setDescription("");
                 setCreating(true);
               }}
             >
-              Create workspace
+              <Plus /> Create workspace
             </button>
           </>
         )}
@@ -563,16 +588,24 @@ export function WorkspaceHandoff() {
                 <div className="workspace-heading">
                   <div>
                     <h1>{workspace.name}</h1>
-                    <p>Your space for ideas and information.</p>
+                    {workspace.description && (
+                      <p className="workspace-description">{workspace.description}</p>
+                    )}
                   </div>
                   <div className="workspace-heading-actions">
-                    <Link className="workspace-action" to="/workspace" state={{ choose: true }}>
-                      Switch workspace <span aria-hidden="true">↗</span>
+                    <Link
+                      className="mf-secondary workspace-action"
+                      to="/workspace"
+                      state={{ choose: true }}
+                    >
+                      <ArrowLeftRight /> Switch workspace
                     </Link>
                     {workspace.role === "Owner" && (
                       <button
                         type="button"
-                        className="workspace-action"
+                        aria-label="Workspace settings"
+                        title="Workspace settings"
+                        className="mf-secondary workspace-action"
                         onClick={() => {
                           setName(workspace.name);
                           setDescription(workspace.description ?? "");
@@ -581,7 +614,7 @@ export function WorkspaceHandoff() {
                           setEditing(true);
                         }}
                       >
-                        Workspace settings
+                        <Settings />
                       </button>
                     )}
                   </div>
@@ -610,19 +643,9 @@ export function WorkspaceHandoff() {
                 >
                   ← Back to workspace
                 </button>
-                <span className="mf-eyebrow">Workspace settings</span>
-                <h1>Make this space yours.</h1>
-                <p>Update the details for your current workspace.</p>
+                <h1>Workspace settings</h1>
+                <p>Update the name and description of this workspace.</p>
                 <form className="workspace-card" onSubmit={(event) => void saveSettings(event)}>
-                  <div className="workspace-settings-head">
-                    <div>
-                      <h2>Workspace details</h2>
-                      <p>These details identify your workspace.</p>
-                    </div>
-                    <span className="workspace-icon" aria-hidden="true">
-                      ✦
-                    </span>
-                  </div>
                   <label htmlFor="settings-name">Workspace name</label>
                   <input
                     id="settings-name"
@@ -647,7 +670,7 @@ export function WorkspaceHandoff() {
                   </button>
                   <button
                     type="button"
-                    className="workspace-secondary"
+                    className="mf-secondary"
                     disabled={busy}
                     onClick={() => {
                       setEditing(false);
@@ -659,7 +682,7 @@ export function WorkspaceHandoff() {
                   {saveUncertain && (
                     <button
                       type="button"
-                      className="workspace-secondary"
+                      className="mf-secondary"
                       onClick={() => {
                         setSaveUncertain(false);
                         setEditing(false);

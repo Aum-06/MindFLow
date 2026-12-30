@@ -1,9 +1,10 @@
-﻿import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, LogIn, UserPlus } from "lucide-react";
+import { Brand } from "../../../shared/Brand";
 import { Link, useNavigate } from "react-router";
 import { restoreTheme } from "../../../shared/theme/theme";
 import { AuthRequestError, authRequest, submitAuth } from "../api/auth-api";
 
-type User = { email: string };
 export type AuthMode = "login" | "register";
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const navigate = useNavigate();
@@ -11,7 +12,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
+  const [opening, setOpening] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   const [loading, setLoading] = useState(true);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -40,16 +41,15 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
     }, 15000);
     async function restore() {
       try {
-        let current: User;
         try {
-          current = await authRequest<User>("me", undefined, controller.signal);
+          await authRequest("me", undefined, controller.signal);
         } catch (error) {
           if (!(error instanceof AuthRequestError) || error.status !== 401) throw error;
           await authRequest("refresh", {}, controller.signal);
-          current = await authRequest<User>("me", undefined, controller.signal);
+          await authRequest("me", undefined, controller.signal);
         }
         if (mounted) {
-          setUser(current);
+          setOpening(true);
           navigate("/workspace", { replace: true });
           void restoreTheme(controller.signal);
         }
@@ -87,9 +87,13 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         await submitAuth("register", { email, password, displayName: displayName.trim() });
         setShowPassword(false);
         navigate("/sign-in");
-        setMessage({ text: "If registration is available, you can sign in.", error: false });
+        setMessage({
+          text: "If your account is ready, you can sign in with your password.",
+          error: false,
+        });
       } else {
-        setUser(await submitAuth<User>("login", { email, password }));
+        await submitAuth("login", { email, password });
+        setOpening(true);
         void restoreTheme(new AbortController().signal);
         navigate("/workspace", { replace: true });
       }
@@ -103,168 +107,145 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       setLoading(false);
     }
   }
-  async function logout() {
-    setLoading(true);
-    setMessage(null);
-    try {
-      await authRequest("logout", {});
-      setUser(null);
-      navigate("/sign-in");
-    } catch {
-      setMessage({ text: "Could not sign out. Please try again.", error: true });
-    } finally {
-      setLoading(false);
-    }
-  }
-
   return (
-    <main className="mf-app">
+    <main className="mf-app auth-page">
       <header className="mf-nav">
-        <Link className="mf-logo" to="/">
-          <span className="mf-mark">✦</span>MindFlow
+        <Brand />
+        <Link className="settings-back" to="/">
+          <ArrowLeft />
+          Back home
         </Link>
-        <nav className="mf-nav-links">
-          <Link to="/sign-in">Sign in</Link>
-          <Link className="mf-btn" to="/sign-up">
-            Get started
-          </Link>
-        </nav>
       </header>
-      {user ? (
-        <section className="mf-member">
-          <span className="mf-eyebrow">Your account</span>
-          <h1>Welcome to MindFlow</h1>
-          <p>Signed in as {user.email}</p>
-          <p>
-            <Link to="/settings">Account settings</Link>
-          </p>
-          <button className="mf-btn" disabled={loading} onClick={() => void logout()}>
-            Sign out
-          </button>
-          {message && <p role={message.error ? "alert" : "status"}>{message.text}</p>}
-        </section>
+      {opening ? (
+        <p className="mf-loading" role="status">
+          Opening your workspace…
+        </p>
       ) : (
-        <div className="mf-auth-split">
-          <aside className="mf-auth-story">
-            <span className="mf-story-tag">✦ MINDFLOW</span>
-            <div>
-              <h2>Make room for clearer thinking.</h2>
-              <p>One calm place for the ideas and information that move your work forward.</p>
-            </div>
-            <span className="mf-story-tag">YOUR IDEAS. IN FLOW.</span>
-          </aside>
-          <section className="mf-form">
-            <span className="mf-eyebrow">{signup ? "Start here" : "Welcome back"}</span>
-            <h1>{signup ? "Create your account" : "Welcome back"}</h1>
-            <p>{signup ? "Bring your ideas into focus." : "Continue where you left off."}</p>
-            <form onSubmit={(event) => void submit(event)}>
-              {signup && (
-                <>
-                  <label htmlFor="display-name">Name</label>
-                  <div className="mf-input-wrap">
-                    <svg className="mf-input-icon" viewBox="0 0 24 24" aria-hidden="true">
-                      <circle cx="12" cy="8" r="3.5" />
-                      <path d="M5 20a7 7 0 0 1 14 0" />
-                    </svg>
-                    <input
-                      id="display-name"
-                      required
-                      maxLength={100}
-                      autoComplete="name"
-                      placeholder="e.g. Alex Morgan"
-                      value={displayName}
-                      onChange={(event) => setDisplayName(event.target.value)}
-                    />
-                  </div>
-                </>
-              )}
-              <label htmlFor="email">Email</label>
-              <div className="mf-input-wrap">
-                <svg className="mf-input-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="m4 7 8 6 8-6" />
-                </svg>
-                <input
-                  id="email"
-                  required
-                  type="email"
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </div>
-              <label htmlFor="password">Password</label>
-              <div className="mf-input-wrap">
-                <svg className="mf-input-icon" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="5" y="10" width="14" height="10" rx="2" />
-                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
-                </svg>
-                <input
-                  id="password"
-                  required
-                  type={showPassword ? "text" : "password"}
-                  placeholder={signup ? "At least 12 characters" : "Enter your password"}
-                  minLength={signup ? 12 : undefined}
-                  autoComplete={signup ? "new-password" : "current-password"}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-                <button
-                  className="mf-password-toggle"
-                  type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  title={showPassword ? "Hide password" : "Show password"}
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
-                    <circle cx="12" cy="12" r="2.5" />
-                    {showPassword && <path d="M4 4l16 16" />}
+        <section className="mf-form">
+          <span className="mf-tile-icon">{signup ? <UserPlus /> : <LogIn />}</span>
+          <h1>{signup ? "Create your account" : "Welcome back"}</h1>
+          <p>
+            {signup
+              ? "Set up your MindFlow workspace in a few steps."
+              : "Sign in to your MindFlow workspace."}
+          </p>
+          <form onSubmit={(event) => void submit(event)}>
+            {signup && (
+              <>
+                <label htmlFor="display-name">Name</label>
+                <div className="mf-input-wrap">
+                  <svg className="mf-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M5 20a7 7 0 0 1 14 0" />
                   </svg>
-                </button>
-              </div>
-              <p className="mf-sub mf-password-hint" aria-hidden={!signup}>
-                {signup ? "At least 12 characters. Spaces are welcome." : "\u00a0"}
-              </p>
-              <button disabled={loading} className="mf-btn mf-submit">
-                {checkingSession ? "Checking session…" : signup ? "Create account" : "Sign in"}
-              </button>
-            </form>
-            <p className="mf-sub mf-center">
-              {signup ? (
-                <>
-                  Already have an account? <Link to="/sign-in">Sign in</Link>
-                </>
-              ) : (
-                <>
-                  New to MindFlow? <Link to="/sign-up">Create account</Link>
-                </>
-              )}
-            </p>
-            {message && (
-              <p
-                role={message.error ? "alert" : "status"}
-                className={`mf-message${message.error ? " mf-message-error" : ""}`}
-              >
-                {message.text}
-              </p>
+                  <input
+                    id="display-name"
+                    required
+                    maxLength={100}
+                    autoComplete="name"
+                    placeholder="e.g. Alex Morgan"
+                    value={displayName}
+                    onChange={(event) => setDisplayName(event.target.value)}
+                  />
+                </div>
+              </>
             )}
-            {sessionError && (
+            <label htmlFor="email">Email</label>
+            <div className="mf-input-wrap">
+              <svg className="mf-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m4 7 8 6 8-6" />
+              </svg>
+              <input
+                id="email"
+                required
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </div>
+            <label htmlFor="password">Password</label>
+            <div className="mf-input-wrap">
+              <svg className="mf-input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="10" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              </svg>
+              <input
+                id="password"
+                required
+                type={showPassword ? "text" : "password"}
+                placeholder={signup ? "Create a password" : "Enter your password"}
+                aria-describedby={signup ? "password-hint" : undefined}
+                minLength={signup ? 12 : undefined}
+                autoComplete={signup ? "new-password" : "current-password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
               <button
+                className="mf-password-toggle"
                 type="button"
-                className="mf-btn"
-                onClick={() => {
-                  setSessionError(false);
-                  setMessage(null);
-                  setSessionAttempt((value) => value + 1);
-                }}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword(!showPassword)}
               >
-                Try again
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  {showPassword && <path d="M4 4l16 16" />}
+                </svg>
               </button>
+            </div>
+            {signup && (
+              <p className="mf-sub mf-password-hint" id="password-hint">
+                At least 12 characters. Spaces are welcome.
+              </p>
             )}
-          </section>
-        </div>
+            <button disabled={loading} className="mf-btn mf-submit">
+              {checkingSession
+                ? "Checking session…"
+                : loading
+                  ? signup
+                    ? "Creating account…"
+                    : "Signing in…"
+                  : signup
+                    ? "Create account"
+                    : "Sign in"}
+              {!loading && <ArrowRight />}
+            </button>
+          </form>
+          {message && (
+            <p role={message.error ? "alert" : "status"} className="mf-message">
+              {message.text}
+            </p>
+          )}
+          <p className="mf-sub mf-center">
+            {signup ? (
+              <>
+                Already have an account? <Link to="/sign-in">Sign in</Link>
+              </>
+            ) : (
+              <>
+                New to MindFlow? <Link to="/sign-up">Create account</Link>
+              </>
+            )}
+          </p>
+
+          {sessionError && (
+            <button
+              type="button"
+              className="mf-secondary"
+              onClick={() => {
+                setSessionError(false);
+                setMessage(null);
+                setSessionAttempt((value) => value + 1);
+              }}
+            >
+              Try again
+            </button>
+          )}
+        </section>
       )}
     </main>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Files, Folder, Layers } from "lucide-react";
 import { useNavigate } from "react-router";
 import { jsonPost, request, SignedOut } from "../workspace/api/workspace-api";
 
@@ -50,6 +51,12 @@ export function LibraryOrganization({
   const [browseOpen, setBrowseOpen] = useState(
     () => window.matchMedia?.("(min-width: 721px)").matches ?? true,
   );
+  useEffect(() => {
+    const screen = window.matchMedia?.("(min-width: 721px)");
+    const update = () => setBrowseOpen(!!screen?.matches);
+    screen?.addEventListener?.("change", update);
+    return () => screen?.removeEventListener?.("change", update);
+  }, []);
   const dialog = useRef<HTMLDialogElement>(null);
   const manageDialog = useRef<HTMLDialogElement>(null);
   const manageTrigger = useRef<HTMLButtonElement>(null);
@@ -196,9 +203,11 @@ export function LibraryOrganization({
       >
         <summary>Browse collections</summary>
         <nav aria-label="Document library">
-          <div className="library-sidebar-title">Library</div>
+          <div className="library-sidebar-title">
+            <Layers /> Library
+          </div>
           <button type="button" aria-current={!collection} onClick={() => onCollection("")}>
-            All documents
+            <Files /> All documents
           </button>
           <div className="library-collection-heading">
             <strong>Collections</strong>
@@ -227,7 +236,7 @@ export function LibraryOrganization({
                     aria-current={collection === value.id}
                     onClick={() => onCollection(value.id)}
                   >
-                    {value.name}
+                    <Folder /> {value.name}
                   </button>
                 </li>
               ))}

@@ -1,4 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  Ellipsis,
+  FolderInput,
+  FolderOpen,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+  X,
+} from "lucide-react";
+import { FileBadge } from "../../shared/FileBadge";
 import { useNavigate } from "react-router";
 import { request, SignedOut } from "../workspace/api/workspace-api";
 import { UploadPanel } from "./UploadPanel";
@@ -17,6 +27,11 @@ type Document = {
   tags?: Label[];
 };
 
+function describeSize(bytes: string) {
+  const size = Number(bytes);
+  if (size < 1024) return size === 1 ? "1 byte" : `${size} bytes`;
+  return size < 1048576 ? `${Math.round(size / 1024)} KB` : `${(size / 1048576).toFixed(1)} MB`;
+}
 export function Library({
   workspaceId,
   user,
@@ -52,6 +67,19 @@ export function Library({
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const filterDialog = useRef<HTMLDialogElement>(null);
   const refreshLibrary = useCallback(() => setAttempt((value) => value + 1), []);
+  const activeActions = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!actionsFor) return;
+    function dismiss(event: Event) {
+      if (!activeActions.current?.contains(event.target as Node)) setActionsFor("");
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [actionsFor]);
   const filterCount = Number(Boolean(fileType)) + Number(Boolean(tag));
   const filtered = Boolean(search || fileType || collection || tag);
   function closeFilters() {
@@ -91,6 +119,7 @@ export function Library({
         setState("error");
       }
     }, 15000);
+    setActionsFor("");
     setDocuments(null);
     setState("loading");
     void (async () => {
@@ -201,10 +230,10 @@ export function Library({
         <div className="library-toolbar" role="group" aria-label="Library controls">
           <label className="library-search">
             <span className="library-sr-only">Search by name</span>
-            <span className="library-search-icon" aria-hidden="true" />
+            <Search className="library-search-icon" />
             <input
               type="search"
-              placeholder="Search by name"
+              placeholder="Search documents…"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -221,7 +250,8 @@ export function Library({
               setFiltersOpen(true);
             }}
           >
-            Filters{filterCount > 0 && <span className="library-filter-count">{filterCount}</span>}
+            <SlidersHorizontal /> Filters
+            {filterCount > 0 && <span className="library-filter-count">{filterCount}</span>}
           </button>
           <label>
             <span className="library-sr-only">Sort documents</span>
@@ -308,9 +338,37 @@ export function Library({
             </form>
           </dialog>
         )}
+        {filterCount > 0 && (
+          <div className="library-active-filters">
+            {fileType && (
+              <button
+                aria-label={`Remove ${fileType} filter`}
+                onClick={() => {
+                  setFileType("");
+                  filterTrigger.current?.focus();
+                }}
+              >
+                {fileType}
+                <X />
+              </button>
+            )}
+            {tag && (
+              <button
+                aria-label="Remove tag filter"
+                onClick={() => {
+                  setTag("");
+                  filterTrigger.current?.focus();
+                }}
+              >
+                #{availableTags.find((entry) => entry.id === tag)?.name ?? "Tag"}
+                <X />
+              </button>
+            )}
+          </div>
+        )}
         <div className="library-results" aria-live="polite">
           {state === "loading" && (
-            <div className="library-loading" role="status" tabIndex={-1} ref={loading}>
+            <div className="library-loading mf-loading" role="status" tabIndex={-1} ref={loading}>
               Loading documents…
             </div>
           )}
@@ -341,21 +399,22 @@ export function Library({
           {state === "ready" && documents?.length === 0 && (
             <div className="library-state">
               <span className="library-state-icon mf-tile-icon" aria-hidden="true">
-                <span className="library-file-icon" />
+                {filtered ? <Search /> : <FolderOpen />}
               </span>
               <h3>{filtered ? "No matching documents" : "No documents yet"}</h3>
               <p>
                 {filtered
                   ? "Try another search or filter."
                   : canUpload
-                    ? "Upload your first file to get started."
+                    ? "Use Upload files to add a PDF, Word document, text file or Markdown note."
                     : "Documents added to this workspace will appear here."}
               </p>
-              {(search || fileType || tag) && (
+              {filtered && (
                 <button
                   className="library-button"
                   onClick={() => {
                     setSearch("");
+                    setCollection("");
                     setFileType("");
                     setTag("");
                   }}
@@ -369,13 +428,11 @@ export function Library({
             <ul className="document-list" aria-label="Workspace documents">
               {documents.map((item) => (
                 <li className="document-row" key={item.id}>
-                  <span className="document-type" data-type={item.sourceType} aria-hidden="true">
-                    {item.sourceType}
-                  </span>
+                  <FileBadge type={item.sourceType} />
                   <div className="document-copy">
                     <strong className="document-name">{item.displayName}</strong>
                     <span className="document-meta">
-                      {item.sourceType} · {item.byteSize} bytes · Added{" "}
+                      {item.sourceType} · {describeSize(item.byteSize)} · Added{" "}
                       {new Date(item.createdAt).toLocaleDateString()}
                     </span>
                     {!!(item.collections?.length || item.tags?.length) && (
@@ -393,7 +450,16 @@ export function Library({
                     )}
                   </div>
                   {canUpload && (
-                    <div className="library-row-actions">
+                    <div
+                      className="library-row-actions"
+                      ref={actionsFor === item.id ? activeActions : null}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          setActionsFor("");
+                          event.currentTarget.querySelector("button")?.focus();
+                        }
+                      }}
+                    >
                       <button
                         type="button"
                         className="library-button library-more"
@@ -401,7 +467,7 @@ export function Library({
                         aria-expanded={actionsFor === item.id}
                         onClick={() => setActionsFor(actionsFor === item.id ? "" : item.id)}
                       >
-                        ⋯
+                        <Ellipsis />
                       </button>
                       {actionsFor === item.id && (
                         <div className="library-action-list">
@@ -417,7 +483,7 @@ export function Library({
                               setActionsFor("");
                             }}
                           >
-                            Organize
+                            <FolderInput /> Organize
                           </button>
                           <button
                             type="button"
@@ -431,7 +497,7 @@ export function Library({
                               setActionsFor("");
                             }}
                           >
-                            Delete
+                            <Trash2 /> Delete
                           </button>
                         </div>
                       )}
