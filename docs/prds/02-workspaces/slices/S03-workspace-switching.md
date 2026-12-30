@@ -1,6 +1,6 @@
 # PRD-02 S03 — Workspace creation, switching and settings
 
-**Status:** Scope and [switching and settings UI](S03-workspace-prototype.html) approved on 2026-12-26; in review on `workspace-s03-and-structure`. **Intended base:** `main` at `d1cfb81` (PR #36), containing S01 [PR #33](https://github.com/Aum-06/MindFLow/pull/33), S02 [PR #35](https://github.com/Aum-06/MindFLow/pull/35) at `a166015`, and S02 closeout [PR #36](https://github.com/Aum-06/MindFLow/pull/36).
+**Status:** Merged in [PR #37](https://github.com/Aum-06/MindFLow/pull/37) at `fe954ac`. Scope and [switching and settings UI](S03-workspace-prototype.html) were approved on 2026-12-26. **Base:** `main` at `d1cfb81` (PR #36), containing S01 [PR #33](https://github.com/Aum-06/MindFLow/pull/33), S02 [PR #35](https://github.com/Aum-06/MindFLow/pull/35) at `a166015`, and S02 closeout [PR #36](https://github.com/Aum-06/MindFLow/pull/36).
 
 ## Outcome and requirements
 
@@ -39,7 +39,7 @@ S04's name and description settings are absorbed into this slice, not delivered 
 - Settings persistence, role denial, invalid inputs, guessed IDs and overlapping revocation are covered by [workspace API integration tests](../../../../apps/api/tests/integration/workspace/router.integration.test.ts) and [policy tests](../../../../apps/api/tests/unit/workspace/policy.test.ts).
 - `pnpm verify` passed with 113 tests using disposable PostgreSQL. `pnpm test:coverage` passed with 91.41% API lines; `pnpm docs:check` passed.
 - Desktop and mobile browser checks used an isolated in-memory fixture for workspace selection, creation, settings and account settings. Failure and concurrency cases were exercised in automated tests.
-- Independent change and security reviews found no remaining concrete defects after fixes. CI and merge remain pending.
+- Independent change and security reviews found no remaining concrete defects after fixes. CI and Security passed on [PR #37](https://github.com/Aum-06/MindFLow/pull/37), which merged at `fe954ac`.
 
 ## Base reconciliation
 

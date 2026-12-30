@@ -422,6 +422,19 @@ it("signs out and reports failed sign-out", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
   expect(await screen.findByText("Sign-in page")).toBeTruthy();
 });
+it("keeps the profile menu open when touch moves focus without a related target", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => (url === "/api/workspaces" ? ok([]) : ok({ theme: "light" }))),
+  );
+  show();
+  const profile = await screen.findByLabelText("Profile");
+  fireEvent.click(profile);
+  const menu = profile.closest("details")!;
+  fireEvent.blur(profile, { relatedTarget: null });
+  expect(menu.open).toBe(true);
+  expect(screen.getByRole("link", { name: "Settings" })).toBeTruthy();
+});
 it("saves theme without changing profile fields", async () => {
   const fetcher = vi.fn(async (url: string, init?: RequestInit) =>
     url === "/api/workspaces"
@@ -444,6 +457,43 @@ it("saves theme without changing profile fields", async () => {
     ),
   );
   expect(await screen.findByRole("button", { name: "Switch to light theme" })).toBeTruthy();
+});
+it("confirms a theme save when its response is lost", async () => {
+  let saved = false;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/workspaces") return ok([]);
+      if (url === "/api/auth/theme" && init?.method === "POST") {
+        saved = true;
+        throw new Error("connection lost");
+      }
+      return ok({ theme: saved ? "dark" : "light" });
+    }),
+  );
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Switch to dark theme" }));
+  expect(await screen.findByRole("button", { name: "Switch to light theme" })).toBeTruthy();
+  await waitFor(() => expect(screen.queryByText(/could not sync/)).toBeNull());
+});
+it("changes theme immediately while the server save is pending", async () => {
+  let finish!: (value: ReturnType<typeof ok>) => void;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === "/api/workspaces") return ok([]);
+      if (url === "/api/auth/theme" && init?.method === "POST")
+        return new Promise((resolve) => {
+          finish = resolve;
+        });
+      return ok({ theme: "light" });
+    }),
+  );
+  show();
+  fireEvent.click(await screen.findByRole("button", { name: "Switch to dark theme" }));
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeTruthy();
+  await act(async () => finish(ok()));
 });
 it("restores the saved theme on direct workspace entry", async () => {
   vi.stubGlobal(
