@@ -25,6 +25,7 @@ export interface CreateAppOptions {
   signSource?: SourceSigner;
   uploadStorage?: UploadStorage;
   requestUploadRecovery?: (workspaceId: string, batchId: string) => void;
+  requestDeletionRecovery?: () => void;
 }
 
 // An unauthenticated peer must not hold a raw request open indefinitely.
@@ -78,6 +79,7 @@ export function createApp(options: CreateAppOptions): Express {
             throw new Error("Storage unavailable");
           }),
         options.requestUploadRecovery,
+        options.requestDeletionRecovery,
       ),
     );
   }

@@ -10,6 +10,7 @@ import type { Logger } from "@mindflow/observability";
  * non-redacted values (ENGINEERING_STANDARDS §4).
  */
 export function requestLogger(logger: Logger) {
+  const pathOnly = (url: string | undefined) => (url ?? "").split("?", 1)[0];
   const options: Options = {
     logger,
     genReqId: (req: IncomingMessage) => {
@@ -21,7 +22,7 @@ export function requestLogger(logger: Logger) {
         return {
           id: req.id,
           method: req.method,
-          url: req.url,
+          url: pathOnly(req.url),
         };
       },
       res(res: ServerResponse) {
@@ -34,7 +35,8 @@ export function requestLogger(logger: Logger) {
       if (res.statusCode >= 400) return "warn";
       return "info";
     },
-    customSuccessMessage: (req, res) => `${req.method ?? ""} ${req.url ?? ""} ${res.statusCode}`,
+    customSuccessMessage: (req, res) =>
+      `${req.method ?? ""} ${pathOnly(req.url)} ${res.statusCode}`,
   };
   return pinoHttp(options);
 }

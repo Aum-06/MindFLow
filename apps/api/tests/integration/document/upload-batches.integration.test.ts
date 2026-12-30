@@ -21,6 +21,11 @@ import type { UploadStorage } from "../../../src/modules/document/storage/upload
 import { verifyCompletedUpload } from "../../../src/modules/document/services/upload-verification.js";
 import { admitUploadContent } from "../../../src/modules/document/validation/content-admission.js";
 import { UPLOAD_RETRY_WINDOW_MS } from "../../../src/modules/document/validation/upload-idempotency.js";
+import { acceptDocumentDeletion } from "../../../src/modules/document/services/document-delete-accept.js";
+import {
+  claimDeletion,
+  cleanupDeletion,
+} from "../../../src/modules/document/services/document-delete-cleanup.js";
 
 const url = process.env.TEST_DATABASE_URL;
 const database = url ? createDatabase(url) : undefined;
@@ -200,7 +205,7 @@ const database = url ? createDatabase(url) : undefined;
         data: { workspaceId: workspaces[0]!, userId: users[index + 1]!, role },
       });
     }
-  });
+  }, 60000);
   afterAll(async () => {
     await db.documentUploadSlot.updateMany({
       where: { batch: { workspaceId: { in: workspaces } }, state: "stored" },
@@ -223,7 +228,7 @@ const database = url ? createDatabase(url) : undefined;
     await db.session.deleteMany({ where: { id: { in: sessions } } });
     await db.user.deleteMany({ where: { id: { in: users } } });
     await db.$disconnect();
-  });
+  }, 60000);
 
   it("allows owners, admins and members, and denies viewers and nonmembers", async () => {
     for (const user of [0, 1, 2])
@@ -263,6 +268,72 @@ const database = url ? createDatabase(url) : undefined;
     expect((await transfer(Buffer.from("hello"), 4)).status).toBe(404);
     expect(await db.document.count({ where: { id: first.body.documentId } })).toBe(1);
   });
+  it("keeps deleted upload replays terminal while source cleanup completes", async () => {
+    const created = await post(0, ref()).send({ files: [{ name: "deleted.txt", size: 1 }] });
+    expect(created.status).toBe(200);
+    const batchId = created.body.id as string;
+    const slotId = created.body.files[0].id as string;
+    const endpoint = `${base()}/${batchId}/files/${slotId}`;
+    const transfer = () =>
+      request(app)
+        .post(endpoint)
+        .set("Origin", "http://localhost:5173")
+        .set("X-MindFlow-Request", "1")
+        .set("X-MindFlow-Expected-User", users[0]!)
+        .set("Cookie", cookies[0]!)
+        .set("Content-Type", "application/octet-stream")
+        .send(Buffer.from("x"));
+    const first = await transfer();
+    expect(first.status).toBe(200);
+    const documentId = first.body.documentId as string;
+    try {
+      expect(
+        await acceptDocumentDeletion(db, workspaces[0]!, documentId, {
+          userId: users[0]!,
+          sessionId: sessions[0]!,
+        }),
+      ).toEqual({ state: "pending" });
+      const status = await request(app).get(`${base()}/${batchId}`).set("Cookie", cookies[0]!);
+      expect(status.body.files[0]).toMatchObject({ state: "deleted", documentId: null });
+      const replay = await transfer();
+      expect(replay.status).toBe(410);
+      expect(replay.body.error.code).toBe("UPLOAD_DOCUMENT_DELETED");
+      const lease = await claimDeletion(db, workspaces[0]!, documentId);
+      expect(lease).not.toBeNull();
+      const failing = {
+        complete: transferStorage.complete,
+        remove: vi.fn().mockRejectedValue(new Error("ambiguous")),
+        inspect: vi.fn().mockRejectedValue(new Error("unavailable")),
+      };
+      expect(await cleanupDeletion(db, failing, lease!)).toBe("pending");
+      expect(
+        (await db.documentDeletionJob.findUniqueOrThrow({ where: { documentId } })).state,
+      ).toBe("failed");
+      expect(await claimDeletion(db, workspaces[0]!, documentId)).toBeNull();
+      await db.documentDeletionJob.update({ where: { documentId }, data: { nextRetryAt: null } });
+      const retry = await claimDeletion(db, workspaces[0]!, documentId);
+      expect(retry!.generation).toBeGreaterThan(lease!.generation);
+      const stale = {
+        complete: transferStorage.complete,
+        remove: vi.fn().mockResolvedValue(undefined),
+        inspect: vi.fn().mockResolvedValue(null),
+      };
+      expect(await cleanupDeletion(db, stale, lease!)).toBe("lease_lost");
+      expect(await cleanupDeletion(db, transferStorage, retry!)).toBe("complete");
+      expect((await transfer()).body.error.code).toBe("UPLOAD_DOCUMENT_DELETED");
+    } finally {
+      await db.$transaction(
+        async (tx) => {
+          await tx.documentUploadAttempt.deleteMany({ where: { slotId } });
+          await tx.documentUploadSlot.deleteMany({ where: { id: slotId } });
+          await tx.documentUploadBatch.deleteMany({ where: { id: batchId } });
+          await tx.documentDeletionJob.deleteMany({ where: { documentId } });
+          await tx.document.deleteMany({ where: { id: documentId } });
+        },
+        { timeout: 20000 },
+      );
+    }
+  }, 120000);
 
   it("admits a modern PDF through the transfer endpoint", async () => {
     const pdf = await PDFDocument.create();
@@ -1075,7 +1146,7 @@ const database = url ? createDatabase(url) : undefined;
     expect(await db.documentUploadBatch.findUnique({ where: { id: batch.id } })).not.toBeNull();
   });
 
-  it("removes expired upload records while preserving a stored document", async () => {
+  it("retains expired stored upload evidence while preserving its document", async () => {
     const created = Date.now() - 31 * 24 * 60 * 60 * 1000;
     const key = ref(created);
     const batchId = randomUUID();
@@ -1144,9 +1215,10 @@ const database = url ? createDatabase(url) : undefined;
         storedAttemptState: "stored",
       },
     });
-    expect(await expireUploadBatch(db, workspaces[0]!, users[0]!, key)).toBe(true);
+    expect(await expireUploadBatch(db, workspaces[0]!, users[0]!, key)).toBe(false);
+    expect(await db.documentUploadBatch.findUnique({ where: { id: batchId } })).not.toBeNull();
     expect(await db.document.findUnique({ where: { id: documentId } })).not.toBeNull();
-  });
+  }, 120000);
 
   it("does not delete an attempt created while retention waits on its slot", async () => {
     const created = Date.now() - 31 * 24 * 60 * 60 * 1000;

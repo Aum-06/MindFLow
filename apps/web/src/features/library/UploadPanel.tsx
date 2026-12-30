@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { request, SignedOut } from "../workspace/api/workspace-api";
 
@@ -51,8 +51,12 @@ export function UploadPanel({
   const batchRef = useRef<Batch | null>(null);
   const reference = useRef("");
   const picker = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const chooseFiles = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
   const startButton = useRef<HTMLButtonElement>(null);
-  const status = useRef<HTMLSpanElement>(null);
+  const hideButton = useRef<HTMLButtonElement>(null);
   const live = useRef(true);
   const fetchAbort = useRef(new AbortController());
   const xhr = useRef<XMLHttpRequest | null>(null);
@@ -71,6 +75,22 @@ export function UploadPanel({
       window.clearTimeout(poll.current);
     };
   }, [workspaceId, user]);
+  useEffect(() => {
+    const element = dialog.current;
+    if (!open || !element) return;
+    if (typeof element.showModal === "function") element.showModal();
+    else element.setAttribute("open", "");
+    const focusTarget = chooseFiles.current?.disabled ? hideButton.current : chooseFiles.current;
+    focusTarget?.focus();
+    return () => {
+      if (element.open && typeof element.close === "function") element.close();
+    };
+  }, [open]);
+  function closeUpload() {
+    setOpen(false);
+    setDragging(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
   function update(index: number, value: Partial<Row>) {
     if (!live.current || !rowsRef.current[index]) return;
     rowsRef.current = rowsRef.current.map((row, i) => (i === index ? { ...row, ...value } : row));
@@ -95,14 +115,14 @@ export function UploadPanel({
     if (live.current) {
       if (value && document.activeElement === startButton.current) {
         setAnnouncement("Uploading files.");
-        status.current?.focus();
+        hideButton.current?.focus();
       }
       if (
         !value &&
         document.activeElement === startButton.current &&
         !rowsRef.current.some((row) => row.state === "ready")
       )
-        status.current?.focus();
+        hideButton.current?.focus();
       setBusy(value);
     }
   }
@@ -149,6 +169,9 @@ export function UploadPanel({
       if (item.state === "stored") {
         if (previous !== "stored") uploaded++;
         update(index, { state: "stored", message: "Uploaded", progress: 100 });
+      } else if (item.state === "deleted") {
+        if (previous !== "rejected") failed++;
+        update(index, { state: "rejected", message: "This document was deleted." });
       } else if (item.state === "rejected") {
         if (previous !== "rejected") failed++;
         update(index, { state: "rejected", message: errorText(item.error) });
@@ -270,7 +293,9 @@ export function UploadPanel({
               message: body.error?.message || "This file could not be accepted.",
             });
             setAnnouncement(`${row.file.name} could not be uploaded.`);
-          } else if (req.status === 410)
+          } else if (req.status === 410 && body.error?.code === "UPLOAD_DOCUMENT_DELETED")
+            update(index, { state: "rejected", message: "This document was deleted." });
+          else if (req.status === 410)
             update(index, {
               state: "rejected",
               message: "This upload expired. Select the file again.",
@@ -333,6 +358,8 @@ export function UploadPanel({
           update(target.index, { slotId: item.id });
           if (item.state === "rejected")
             update(target.index, { state: "rejected", message: errorText(item.error) });
+          else if (item.state === "deleted")
+            update(target.index, { state: "rejected", message: "This document was deleted." });
         }
       }
       for (const { index } of selected)
@@ -371,15 +398,38 @@ export function UploadPanel({
   }
   return (
     <div className="upload-area">
-      <button type="button" className="mf-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? "Close upload" : "Upload files"}
+      <button
+        type="button"
+        className="mf-btn library-primary upload-toggle"
+        ref={trigger}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <span aria-hidden="true">+</span>
+        Upload files
       </button>
       {open && (
-        <div className="upload-panel">
-          <p>
-            Upload sources to this workspace. Uploaded files aren’t searchable until they are
-            processed.
-          </p>
+        <dialog
+          className="library-edit upload-panel"
+          ref={dialog}
+          aria-labelledby={titleId}
+          onCancel={(event) => {
+            event.preventDefault();
+            closeUpload();
+          }}
+        >
+          <div className="library-dialog-heading">
+            <h3 id={titleId}>Upload files</h3>
+            <button
+              className="library-button library-close"
+              type="button"
+              aria-label="Close upload"
+              onClick={closeUpload}
+            >
+              ×
+            </button>
+          </div>
           <input
             ref={picker}
             id="upload-files"
@@ -396,6 +446,7 @@ export function UploadPanel({
           />
           <button
             type="button"
+            ref={chooseFiles}
             className={`upload-drop${dragging ? " dragging" : ""}`}
             disabled={busy}
             onClick={() => picker.current?.click()}
@@ -424,18 +475,26 @@ export function UploadPanel({
                     <span>
                       {row.file.size.toLocaleString()} bytes · {row.message}
                     </span>
-                    {row.state === "uploading" && (
-                      <progress
-                        max={100}
-                        value={row.progress}
-                        aria-label={`Uploading ${row.file.name}`}
-                      />
+                    {(row.state === "uploading" || row.state === "checking") && (
+                      <div className="upload-progress">
+                        <div className="upload-progress-label">
+                          <span>
+                            {row.state === "checking" ? "Confirming upload" : "Uploading"}
+                          </span>
+                          {row.state === "uploading" && <span>{row.progress}%</span>}
+                        </div>
+                        <progress
+                          max={100}
+                          value={row.state === "uploading" ? row.progress : undefined}
+                          aria-label={`${row.state === "checking" ? "Confirming" : "Uploading"} ${row.file.name}`}
+                        />
+                      </div>
                     )}
                   </div>
                   {row.state === "retryable" && (
                     <button
                       type="button"
-                      className="workspace-secondary"
+                      className="library-button"
                       disabled={busy}
                       onClick={() => void retry(index)}
                       aria-label={`Retry ${row.file.name}`}
@@ -447,25 +506,35 @@ export function UploadPanel({
               ))}
             </ul>
           )}
-          {(busy || rows.some((row) => row.state === "ready")) && (
-            <button
-              ref={startButton}
-              className="mf-btn"
-              type="button"
-              disabled={busy}
-              onClick={() => void start()}
-            >
-              {busy ? "Uploading…" : "Upload selected files"}
-            </button>
-          )}
+          <span className="upload-announcement" aria-live="polite">
+            {announcement}
+          </span>
           <p className="upload-note">
             Leaving this workspace interrupts transfers. Already uploaded files remain available.
           </p>
-        </div>
+          <div className="library-dialog-actions">
+            <button ref={hideButton} className="library-button" type="button" onClick={closeUpload}>
+              {busy ? "Hide upload" : "Close"}
+            </button>
+            {(busy || rows.some((row) => row.state === "ready")) && (
+              <button
+                ref={startButton}
+                className="mf-btn library-primary"
+                type="button"
+                disabled={busy}
+                onClick={() => void start()}
+              >
+                {busy ? "Uploading…" : "Upload selected files"}
+              </button>
+            )}
+          </div>
+        </dialog>
       )}
-      <span ref={status} tabIndex={-1} className="upload-announcement" aria-live="polite">
-        {announcement}
-      </span>
+      {!open && (
+        <span className="upload-announcement" aria-live="polite">
+          {announcement}
+        </span>
+      )}
     </div>
   );
 }

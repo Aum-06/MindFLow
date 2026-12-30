@@ -3,7 +3,7 @@ import type { createDatabase } from "@mindflow/database";
 import type { SessionClaims } from "../../auth/security/tokens.js";
 import { createDocumentService } from "../services/document-service.js";
 import type { SourceSigner } from "../storage/source-storage.js";
-import { documentIdentifier } from "../validation/document-inputs.js";
+import { documentIdentifier, documentListQuery } from "../validation/document-inputs.js";
 
 const denied = { error: { code: "NOT_FOUND", message: "Resource not found" } };
 const unavailable = {
@@ -22,7 +22,16 @@ export function createDocumentController(
       (req.params as Record<string, string>).workspaceId,
     );
     const claims = res.locals.workspaceClaims as SessionClaims;
-    const result = workspaceId.success ? await service.list(workspaceId.data, claims.userId) : null;
+    const query = documentListQuery.safeParse(req.query);
+    if (!query.success) {
+      res
+        .status(400)
+        .json({ error: { code: "INVALID_QUERY", message: "Invalid document filters" } });
+      return;
+    }
+    const result = workspaceId.success
+      ? await service.list(workspaceId.data, claims.userId, query.data)
+      : null;
     if (!result) {
       res.status(404).json(denied);
       return;
@@ -37,7 +46,9 @@ export function createDocumentController(
     const claims = res.locals.workspaceClaims as SessionClaims;
     const result =
       workspaceId.success && documentId.success
-        ? await service.source(workspaceId.data, documentId.data, claims.userId)
+        ? await service.source(workspaceId.data, documentId.data, claims, (value) =>
+            res.json(value),
+          )
         : null;
     if (!result) {
       res.status(404).json(denied);
@@ -47,7 +58,6 @@ export function createDocumentController(
       res.status(503).json(unavailable);
       return;
     }
-    res.json(result);
   };
   return { list, source };
 }

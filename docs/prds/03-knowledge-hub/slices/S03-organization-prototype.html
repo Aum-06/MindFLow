@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Documents · MindFlow</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --page: #f7f8fb;
+        --surface: #fff;
+        --ink: #22263a;
+        --muted: #596277;
+        --edge: #dce0e9;
+        --accent: #5143bd;
+        --tint: #efedfc;
+        --danger: #a32436;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --page: #151722;
+          --surface: #202331;
+          --ink: #eff0f8;
+          --muted: #b9bfd1;
+          --edge: #3b4052;
+          --accent: #c4baff;
+          --tint: #352e58;
+          --danger: #ff9ca9;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+        background: var(--surface);
+      }
+      header div,
+      main {
+        max-width: 1080px;
+        margin: auto;
+        padding-inline: 24px;
+      }
+      header div {
+        padding-block: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand {
+        font-weight: 750;
+      }
+      .brand span {
+        color: var(--accent);
+      }
+      .muted,
+      small {
+        color: var(--muted);
+      }
+      main {
+        display: grid;
+        grid-template-columns: 208px minmax(0, 1fr);
+        gap: 32px;
+        align-items: start;
+        padding-block: 42px 56px;
+      }
+      h1 {
+        margin: 0 0 20px;
+        font-size: clamp(28px, 5vw, 36px);
+        letter-spacing: -0.035em;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+      }
+      h2 {
+        margin: 0 0 16px;
+        font-size: 20px;
+        overflow-wrap: anywhere;
+      }
+      p {
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      input:not([type="checkbox"]),
+      select {
+        min-height: 42px;
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+        background: var(--surface);
+        padding: 8px 12px;
+      }
+      button {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--tint);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .sidebar {
+        min-width: 0;
+      }
+      .sidebar summary {
+        display: none;
+      }
+      .sidebar-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 14px;
+        padding-inline: 10px;
+      }
+      .sidebar-heading h2 {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .view-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .view-button {
+        width: 100%;
+        text-align: start;
+        border-color: transparent;
+        background: transparent;
+        overflow-wrap: anywhere;
+      }
+      .view-button[aria-current="true"] {
+        background: var(--tint);
+        color: var(--accent);
+      }
+      .toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 8px;
+      }
+      .toolbar input {
+        width: 100%;
+      }
+      .toolbar select {
+        max-width: 100%;
+      }
+      .library {
+        margin-top: 16px;
+        border: 1px solid var(--edge);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      .count {
+        padding: 12px 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .documents {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px solid var(--edge);
+        padding: 12px 16px;
+      }
+      .type {
+        display: grid;
+        place-items: center;
+        min-height: 36px;
+        background: var(--tint);
+        color: var(--accent);
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 750;
+      }
+      .name {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .meta {
+        display: block;
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .row-actions {
+        position: relative;
+      }
+      .more {
+        width: 42px;
+        padding: 0;
+        border-color: transparent;
+        font-size: 22px;
+      }
+      .action-list {
+        position: absolute;
+        z-index: 1;
+        inset-inline-end: 0;
+        min-width: 140px;
+        padding: 4px;
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        background: var(--surface);
+        box-shadow: 0 8px 24px #141b3222;
+      }
+      .action-list button {
+        display: block;
+        width: 100%;
+        text-align: start;
+        border: 0;
+      }
+      .delete-label {
+        color: var(--danger);
+      }
+      .empty {
+        border-top: 1px solid var(--edge);
+        padding: 26px 16px;
+        text-align: center;
+      }
+      .empty button {
+        margin-top: 12px;
+      }
+      .feedback {
+        margin-top: 12px;
+        padding: 12px 16px;
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .feedback button {
+        margin-top: 8px;
+      }
+      .prototype-note {
+        margin-top: 14px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      dialog {
+        width: min(440px, calc(100% - 32px));
+        max-height: calc(100dvh - 32px);
+        border: 1px solid var(--edge);
+        border-radius: 14px;
+        padding: 22px;
+        background: var(--surface);
+        color: var(--ink);
+      }
+      dialog::backdrop {
+        background: #15182a88;
+      }
+      dialog:focus {
+        outline: none;
+      }
+      .dialog-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .dialog-heading h2 {
+        margin: 5px 0 0;
+      }
+      .close {
+        min-width: 42px;
+        padding: 0;
+        border-color: transparent;
+        font-size: 20px;
+      }
+      .field {
+        display: grid;
+        gap: 5px;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+      .field input {
+        width: 100%;
+      }
+      fieldset {
+        margin: 12px 0;
+        padding: 8px 12px;
+        border: 1px solid var(--edge);
+        border-radius: 8px;
+      }
+      legend {
+        font-weight: 600;
+      }
+      .choice {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 36px;
+        overflow-wrap: anywhere;
+      }
+      .choice input {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 18px;
+      }
+      .primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--surface);
+      }
+      .primary:hover {
+        background: var(--accent);
+        filter: brightness(0.9);
+      }
+      .danger {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: var(--surface);
+      }
+      .danger:hover {
+        background: var(--danger);
+        filter: brightness(0.9);
+      }
+      .text-button {
+        color: var(--accent);
+        border-color: transparent;
+        padding-inline: 0;
+      }
+      .collection-list {
+        list-style: none;
+        margin: 0 0 12px;
+        padding: 0;
+      }
+      .collection-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid var(--edge);
+        padding-block: 4px;
+        overflow-wrap: anywhere;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      @media (max-width: 720px) {
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 18px;
+          padding-top: 24px;
+        }
+        .sidebar {
+          border: 1px solid var(--edge);
+          border-radius: 8px;
+          background: var(--surface);
+        }
+        .sidebar summary {
+          display: list-item;
+          padding: 10px 12px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .sidebar nav {
+          border-top: 1px solid var(--edge);
+          padding: 8px;
+        }
+        .sidebar-heading {
+          margin-top: 6px;
+        }
+      }
+      @media (max-width: 540px) {
+        header div,
+        main {
+          padding-inline: 16px;
+        }
+        .toolbar {
+          grid-template-columns: auto minmax(0, 1fr);
+        }
+        .toolbar input {
+          grid-column: 1 / -1;
+        }
+        .toolbar select {
+          justify-self: end;
+        }
+        .row {
+          padding-inline: 12px;
+          gap: 8px;
+          grid-template-columns: 42px minmax(0, 1fr) auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <span class="brand"><span aria-hidden="true">✦</span> MindFlow</span
+        ><span class="muted">Workspace</span>
+      </div>
+    </header>
+    <main>
+      <details class="sidebar" id="library-sidebar" open>
+        <summary>Browse collections</summary>
+        <nav aria-label="Document library" id="library-nav">
+          <button type="button" class="view-button" data-collection="" aria-current="true">
+            All documents
+          </button>
+          <div class="sidebar-heading">
+            <h2 id="sidebar-collections">Collections</h2>
+            <button
+              type="button"
+              class="text-button"
+              id="manage-collections"
+              aria-label="Manage collections"
+              aria-haspopup="dialog"
+            >
+              Manage
+            </button>
+          </div>
+          <ul class="view-list" id="collection-nav" aria-labelledby="sidebar-collections"></ul>
+        </nav>
+      </details>
+      <section aria-labelledby="view-title">
+        <h1 id="view-title" tabindex="-1">Documents</h1>
+        <div class="toolbar" aria-label="Library controls" role="group">
+          <label class="sr-only" for="search">Search by name</label>
+          <input id="search" type="search" placeholder="Search by name" />
+          <button id="open-filters" type="button" aria-haspopup="dialog">Filters</button>
+          <label class="sr-only" for="sort">Sort documents</label>
+          <select id="sort">
+            <option value="created:desc">Newest first</option>
+            <option value="created:asc">Oldest first</option>
+            <option value="name:asc">Name A–Z</option>
+            <option value="name:desc">Name Z–A</option>
+            <option value="updated:desc">Recently modified</option>
+            <option value="updated:asc">Least recently modified</option>
+            <option value="size:desc">Largest first</option>
+            <option value="size:asc">Smallest first</option>
+          </select>
+        </div>
+        <section class="library" aria-label="Document results">
+          <p class="count" id="count" role="status"></p>
+          <ul class="documents" id="documents" aria-label="Workspace documents"></ul>
+          <div class="empty" id="empty" hidden>
+            <p id="empty-message"></p>
+            <button type="button" id="clear-search" hidden>Clear search and filters</button>
+          </div>
+        </section>
+        <div class="feedback" id="feedback" hidden>
+          <p id="deletion-status" role="status"></p>
+          <button type="button" id="check-cleanup" hidden>Check deletion status</button>
+        </div>
+        <p class="prototype-note">Prototype · Sample documents reset when you reload.</p>
+      </section>
+    </main>
+
+    <dialog id="filters" aria-labelledby="filters-title">
+      <form id="filter-form">
+        <div class="dialog-heading">
+          <h2 id="filters-title">Filters</h2>
+          <button type="button" class="close" id="close-filters" aria-label="Close filters">
+            ×
+          </button>
+        </div>
+        <label class="field">File type<select name="type" autofocus></select></label>
+        <label class="field">Tag<select name="tag"></select></label>
+        <div class="actions">
+          <button type="button" id="reset-filters">Clear filters</button>
+          <button class="primary">Apply filters</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="collections" aria-labelledby="collections-title">
+      <h2 id="collections-title">Collections</h2>
+      <ul class="collection-list" id="collection-list"></ul>
+      <form id="collection-form">
+        <label class="field"
+          ><span id="collection-label">New collection</span
+          ><input name="title" maxlength="255" placeholder="Collection name" required
+        /></label>
+        <div class="actions">
+          <button type="button" id="close-collections" autofocus>Done</button>
+          <button class="primary" id="save-collection">Create collection</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="organizer" aria-labelledby="organizer-title">
+      <form id="organize-form">
+        <h2 id="organizer-title">Organize document</h2>
+        <p class="muted" id="document-details"></p>
+        <label class="field"
+          >Document name<input name="title" maxlength="255" required autofocus
+        /></label>
+        <fieldset>
+          <legend>Collections</legend>
+          <div id="collection-choices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Tags</legend>
+          <div id="tag-choices"></div>
+          <label class="field"
+            >New tag <small>Optional</small><input name="newTag" maxlength="255"
+          /></label>
+        </fieldset>
+        <div class="actions">
+          <button type="button" id="cancel-organize">Cancel</button
+          ><button class="primary">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+      <form id="delete-form">
+        <h2 id="delete-title">Delete document?</h2>
+        <p id="delete-description"></p>
+        <div class="actions">
+          <button type="button" id="cancel-delete" autofocus>Cancel</button
+          ><button class="danger">Delete permanently</button>
+        </div>
+      </form>
+    </dialog>
+
+    <template id="document-row">
+      <li class="row">
+        <span class="type"></span>
+        <div><strong class="name"></strong><small class="meta"></small></div>
+        <div class="row-actions">
+          <button type="button" class="more" aria-expanded="false">
+            <span aria-hidden="true">⋯</span>
+          </button>
+          <div class="action-list" hidden>
+            <button type="button" data-action="organize" aria-haspopup="dialog">Organize</button>
+            <button type="button" data-action="delete" class="delete-label" aria-haspopup="dialog">
+              Delete
+            </button>
+          </div>
+        </div>
+      </li>
+    </template>
+
+    <script>
+      const byId = (id) => document.getElementById(id);
+      const search = byId("search");
+      const sort = byId("sort");
+      const list = byId("documents");
+      const sidebar = byId("library-sidebar");
+      const libraryNav = byId("library-nav");
+      const narrowScreen = window.matchMedia("(max-width: 720px)");
+      const filters = byId("filters");
+      const filterForm = byId("filter-form");
+      const collectionsDialog = byId("collections");
+      const collectionForm = byId("collection-form");
+      const organizer = byId("organizer");
+      const organizeForm = byId("organize-form");
+      const deleteDialog = byId("delete-dialog");
+      const collections = new Map([
+        ["research", "Research"],
+        ["project", "Project notes"],
+      ]);
+      const tags = new Map([
+        ["planning", "Planning"],
+        ["interviews", "Interviews"],
+      ]);
+      const documents = [
+        {
+          id: 1,
+          name: "Project brief.pdf",
+          type: "PDF",
+          size: 2400000,
+          bytes: "2.4 MB",
+          created: "2026-12-20",
+          updated: "2026-12-21",
+          collections: ["research", "project"],
+          tags: ["planning"],
+        },
+        {
+          id: 2,
+          name: "Interview notes.txt",
+          type: "TXT",
+          size: 12000,
+          bytes: "12 KB",
+          created: "2026-12-18",
+          updated: "2026-12-18",
+          collections: ["research"],
+          tags: ["interviews"],
+        },
+        {
+          id: 3,
+          name: "Roadmap.docx",
+          type: "DOCX",
+          size: 840000,
+          bytes: "840 KB",
+          created: "2026-12-12",
+          updated: "2026-12-19",
+          collections: ["project"],
+          tags: ["planning"],
+        },
+      ];
+      const noFilters = () => ({ type: "", tag: "" });
+      const date = (value) =>
+        new Date(value + "T00:00:00").toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+        });
+      let active = noFilters();
+      let collectionScope = "";
+      let editingDocument;
+      let editingCollection;
+      let openActions;
+      let nextCollectionId = 1;
+      const pending = [];
+
+      function closeActions(restoreFocus = false) {
+        if (!openActions) return;
+        openActions.querySelector(".action-list").hidden = true;
+        const button = openActions.querySelector(".more");
+        button.setAttribute("aria-expanded", "false");
+        if (restoreFocus) button.focus();
+        openActions = undefined;
+      }
+
+      function render() {
+        closeActions();
+        const query = search.value.trim().toLowerCase();
+        const [field, direction] = sort.value.split(":");
+        const visible = documents.filter(
+          (document) =>
+            document.name.toLowerCase().includes(query) &&
+            (!active.type || document.type === active.type) &&
+            (!collectionScope || document.collections.includes(collectionScope)) &&
+            (!active.tag || document.tags.includes(active.tag)),
+        );
+        visible.sort((a, b) => {
+          const order =
+            field === "size"
+              ? a.size - b.size
+              : a[field].localeCompare(b[field], undefined, { sensitivity: "base" });
+          return (direction === "desc" ? -order : order) || a.id - b.id;
+        });
+        list.replaceChildren(
+          ...visible.map((file) => {
+            const row = byId("document-row").content.firstElementChild.cloneNode(true);
+            row.querySelector(".type").textContent = file.type;
+            row.querySelector(".name").textContent = file.name;
+            row.querySelector(".meta").textContent = file.bytes + " · Added " + date(file.created);
+            const actions = row.querySelector(".row-actions");
+            const trigger = row.querySelector(".more");
+            const actionList = row.querySelector(".action-list");
+            actionList.id = "actions-" + file.id;
+            trigger.setAttribute("aria-label", "Actions for " + file.name);
+            trigger.setAttribute("aria-controls", actionList.id);
+            trigger.addEventListener("click", () => {
+              const wasOpen = openActions === actions;
+              closeActions();
+              if (wasOpen) return;
+              openActions = actions;
+              actionList.hidden = false;
+              trigger.setAttribute("aria-expanded", "true");
+            });
+            actionList.addEventListener("click", (event) => {
+              const action = event.target.dataset.action;
+              if (!action) return;
+              closeActions(true);
+              if (action === "organize") openOrganizer(file);
+              else openDelete(file);
+            });
+            return row;
+          }),
+        );
+        const filterCount = Object.values(active).filter(Boolean).length;
+        const viewTitle = collections.get(collectionScope) ?? "Documents";
+        if (byId("view-title").textContent !== viewTitle)
+          byId("view-title").textContent = viewTitle;
+        for (const button of libraryNav.querySelectorAll("[data-collection]")) {
+          if (button.dataset.collection === collectionScope)
+            button.setAttribute("aria-current", "true");
+          else button.removeAttribute("aria-current");
+        }
+        byId("open-filters").textContent = filterCount
+          ? "Filters (" + filterCount + ")"
+          : "Filters";
+        byId("count").textContent =
+          visible.length + (visible.length === 1 ? " document" : " documents");
+        byId("empty").hidden = visible.length > 0;
+        const emptyView = collectionScope ? "This collection is empty." : "No documents yet.";
+        byId("empty-message").textContent =
+          query || filterCount ? "No documents match your search or filters." : emptyView;
+        byId("clear-search").hidden = !query && !filterCount;
+      }
+
+      function options(name, blank, values, selected) {
+        const select = filterForm.elements.namedItem(name);
+        select.replaceChildren(
+          new Option(blank, ""),
+          ...Array.from(values, ([key, label]) => new Option(label, key)),
+        );
+        select.value = selected;
+      }
+
+      function loadFilters(values) {
+        options(
+          "type",
+          "All file types",
+          ["PDF", "DOCX", "TXT", "Markdown"].map((type) => [type, type]),
+          values.type,
+        );
+        options("tag", "All tags", tags, values.tag);
+      }
+
+      function filterValues() {
+        return Object.fromEntries(new FormData(filterForm));
+      }
+
+      function resetCollectionForm() {
+        editingCollection = undefined;
+        collectionForm.reset();
+        collectionForm.elements.title.setCustomValidity("");
+        byId("collection-label").textContent = "New collection";
+        byId("save-collection").textContent = "Create collection";
+      }
+
+      function renderCollections() {
+        byId("collection-list").replaceChildren(
+          ...Array.from(collections, ([id, name]) => {
+            const item = document.createElement("li");
+            const label = document.createElement("span");
+            label.textContent = name;
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "text-button";
+            button.textContent = "Rename";
+            button.setAttribute("aria-label", "Rename " + name);
+            button.addEventListener("click", () => {
+              resetCollectionForm();
+              editingCollection = id;
+              collectionForm.elements.title.value = name;
+              byId("collection-label").textContent = "Collection name";
+              byId("save-collection").textContent = "Save name";
+              collectionForm.elements.title.select();
+              collectionForm.elements.title.focus();
+            });
+            item.append(label, button);
+            return item;
+          }),
+        );
+      }
+
+      function renderCollectionNavigation() {
+        byId("collection-nav").replaceChildren(
+          ...Array.from(collections, ([id, name]) => {
+            const item = document.createElement("li");
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "view-button";
+            button.dataset.collection = id;
+            button.textContent = name;
+            item.append(button);
+            return item;
+          }),
+        );
+      }
+
+      function choices(container, name, values, selected) {
+        container.replaceChildren(
+          ...Array.from(values, ([id, value]) => {
+            const label = document.createElement("label");
+            label.className = "choice";
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.name = name;
+            input.value = id;
+            input.checked = selected.includes(id);
+            label.append(input, value);
+            return label;
+          }),
+        );
+      }
+
+      function openOrganizer(file) {
+        editingDocument = file;
+        organizeForm.reset();
+        organizeForm.elements.title.value = file.name;
+        byId("document-details").textContent =
+          file.type + " · " + file.bytes + " · Modified " + date(file.updated);
+        choices(byId("collection-choices"), "collection", collections, file.collections);
+        choices(byId("tag-choices"), "tag", tags, file.tags);
+        organizer.showModal();
+      }
+
+      function openDelete(file) {
+        editingDocument = file;
+        byId("delete-title").textContent = "Delete " + file.name + "?";
+        byId("delete-description").textContent =
+          "This permanently removes the document and any data created from it. You can’t undo this.";
+        deleteDialog.showModal();
+      }
+
+      function showCleanup(message) {
+        byId("feedback").hidden = false;
+        byId("deletion-status").textContent = message;
+        byId("check-cleanup").hidden = pending.length === 0;
+      }
+
+      function validName(input) {
+        input.setCustomValidity(input.value.trim() ? "" : "Enter a name.");
+        return input.reportValidity();
+      }
+
+      document.addEventListener("click", (event) => {
+        if (openActions && !openActions.contains(event.target)) closeActions();
+      });
+      document.addEventListener("focusin", (event) => {
+        if (openActions && !openActions.contains(event.target)) closeActions();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && openActions) closeActions(true);
+      });
+
+      search.addEventListener("input", render);
+      sort.addEventListener("change", render);
+      function sizeSidebar() {
+        sidebar.open = !narrowScreen.matches;
+      }
+      narrowScreen.addEventListener("change", sizeSidebar);
+      sizeSidebar();
+      libraryNav.addEventListener("click", (event) => {
+        const view = event.target.closest("[data-collection]");
+        if (!view) return;
+        collectionScope = view.dataset.collection;
+        render();
+        if (narrowScreen.matches) {
+          sidebar.open = false;
+          byId("view-title").focus();
+        }
+      });
+      byId("clear-search").addEventListener("click", () => {
+        search.value = "";
+        active = noFilters();
+        render();
+        search.focus();
+      });
+      byId("open-filters").addEventListener("click", () => {
+        loadFilters(active);
+        filters.showModal();
+      });
+      byId("reset-filters").addEventListener("click", () => loadFilters(noFilters()));
+      byId("close-filters").addEventListener("click", () => filters.close());
+      filterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        active = filterValues();
+        filters.close();
+        render();
+      });
+      byId("manage-collections").addEventListener("click", () => {
+        resetCollectionForm();
+        renderCollections();
+        collectionsDialog.showModal();
+      });
+      byId("close-collections").addEventListener("click", () => collectionsDialog.close());
+      collectionForm.elements.title.addEventListener("input", (event) =>
+        event.target.setCustomValidity(""),
+      );
+      collectionForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = collectionForm.elements.title;
+        if (!validName(input)) return;
+        const name = input.value.trim();
+        const duplicate = Array.from(collections).some(
+          ([id, value]) => id !== editingCollection && value.toLowerCase() === name.toLowerCase(),
+        );
+        if (duplicate) {
+          input.setCustomValidity("A collection with this name already exists.");
+          input.reportValidity();
+          return;
+        }
+        collections.set(editingCollection ?? "collection-" + nextCollectionId++, name);
+        renderCollectionNavigation();
+        render();
+        resetCollectionForm();
+        renderCollections();
+        input.focus();
+      });
+
+      byId("cancel-organize").addEventListener("click", () => organizer.close());
+      organizeForm.elements.title.addEventListener("input", (event) =>
+        event.target.setCustomValidity(""),
+      );
+      organizeForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = organizeForm.elements.title;
+        if (!validName(input)) return;
+        const data = new FormData(organizeForm);
+        const selectedTags = new Set(data.getAll("tag"));
+        const newTag = data.get("newTag").trim();
+        if (newTag) {
+          const key = newTag.toLowerCase();
+          if (!tags.has(key)) tags.set(key, newTag);
+          selectedTags.add(key);
+        }
+        editingDocument.name = input.value.trim();
+        editingDocument.collections = data.getAll("collection");
+        editingDocument.tags = Array.from(selectedTags);
+        editingDocument.updated = new Date().toISOString().slice(0, 10);
+        const id = editingDocument.id;
+        organizer.close();
+        render();
+        (document.querySelector('[aria-controls="actions-' + id + '"]') ?? search).focus();
+      });
+
+      byId("cancel-delete").addEventListener("click", () => deleteDialog.close());
+      byId("check-cleanup").addEventListener("click", () => {
+        const name = pending.shift();
+        const remaining = pending.length ? " " + pending.length + " still pending." : "";
+        showCleanup("Deleted “" + name + "”." + remaining);
+        if (!pending.length) search.focus();
+      });
+      byId("delete-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const index = documents.indexOf(editingDocument);
+        if (index === -1) return;
+        documents.splice(index, 1);
+        pending.push(editingDocument.name);
+        deleteDialog.close();
+        render();
+        showCleanup("Deleting “" + editingDocument.name + "”…");
+        byId("check-cleanup").focus();
+      });
+
+      renderCollectionNavigation();
+      render();
+    </script>
+  </body>
+</html>

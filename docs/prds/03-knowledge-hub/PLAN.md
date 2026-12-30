@@ -2,15 +2,17 @@
 
 Planned against the first-release scope approved 2026-12-27 · [Requirements](PRD.md) · [Decision register](../../planning/ASSUMPTIONS_AND_OPEN_QUESTIONS.md) · [Architecture](../../architecture/OVERVIEW.md)
 
-The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be sequenced around their cross-module prerequisites. Each slice requires its own scope review before implementation. IDs share the KH prefix. Q2 sets demo upload limits; Q15 sets permanent demo document deletion while broader retention remains open. Q5 includes collection scope in the first Assistant release. Dependencies are prerequisites, not approval. Review UI before implementing UI slices.
+The proposed order is S01 → S02 → combined S03/S05 and S04; the latter slices can be sequenced around their cross-module prerequisites. Each slice requires its own scope review before implementation. IDs share the KH prefix. Q2 sets demo upload limits; Q15 sets permanent demo document deletion while broader retention remains open. Q5 includes collection scope in the first Assistant release. Dependencies are prerequisites, not approval. Review UI before implementing UI slices.
 
 | Slice | Outcome | IDs | Needs | State | PR / evidence |
 | --- | --- | --- | --- | --- | --- |
 | [S01](slices/S01-document-foundation.md) | Establish workspace-scoped document records and private source access foundations, with authorization and an honest empty library. | 007, 011–012 foundations, 017 access foundation, 021 foundation | Merged PRD-01/02 foundations; storage design and development resources | Merged | [PR #39](https://github.com/Aum-06/MindFLow/pull/39) · [Verification evidence](slices/S01-document-foundation.md#implementation-evidence-and-remaining-work) |
 | [S02](slices/S02-document-upload.md) | Upload supported documents individually and in batches; show progress, failure and appropriate retry in the library. | 001–005, 007, 012 partial, 021 partial, 024 | S01 merged, upload validation boundary and UI approved | Merged | [PR #40](https://github.com/Aum-06/MindFLow/pull/40) · [Verification evidence](slices/S02-document-upload.md) |
-| S03 | Find and organize documents using name search, filters, sorting, collections and tags; update document details. | 008–012, 014, 016, 018 partial | S02; reviewed UI | Planned | — |
+| [S03](slices/S03-document-organization-and-deletion.md) (includes S05) | Find and organize documents, update their details, and confirm deletion with recoverable cleanup. | 008–012, 014, 016, 018 partial, 019 partial | S02 merged; PRD-04/05 cleanup contracts when their data exists | See PR status | [PR #43](https://github.com/Aum-06/MindFLow/pull/43) · stale-worker fencing deferred; KH-019 partial |
 | S04 | Display document details, authorized preview and actual processing status as ingestion provides them. | 006, 011–012, 017, 021 partial | S02; PRD-04 processing and extraction; reviewed UI | Planned; cross-module dependency | — |
-| S05 | Confirm and permanently delete documents and their available derived data with reliable cleanup and no continued access. | 019 | S02; PRD-04/05 cleanup contracts when their data exists; reviewed UI | Planned | — |
+| S05 | Folded into S03; deletion remains part of the combined slice. | 019 | See S03 | Folded into S03 | [Combined brief](slices/S03-document-organization-and-deletion.md) |
+
+For the combined slice, Owners, Admins and Members can organize and delete documents, with Viewers limited to browsing. The owner accepted the existing 60-second signed-link window for links issued before deletion starts. The combined brief records the access and cleanup behavior.
 
 ## Slice acceptance and shared foundations
 
@@ -33,9 +35,9 @@ The proposed order is S01 → S02 → S03, S04 and S05; the latter slices can be
 
 - KH-013 and KH-022 folder management and hierarchy are deferred under Q3; KH-018 folder moves follow them. KH-020 restore remains future scope.
 - KH-015 collection-scoped AI depends on PRD-05 collection filtering and PRD-06 scope selection. KH-019 cleanup covers derived resources as their owning modules introduce them. KH-021 is fully supported only when ingestion, storage, retrieval and lifecycle are all delivered.
-- Exact filtering/sorting and preview behavior need definition before their affected slice is approved. Broader platform retention and workspace-wide quotas remain unsettled.
+- S04 preview behavior needs definition during S04 planning. Broader platform retention and workspace-wide quotas remain unsettled.
 - Render's upstream upload ingress bounds are deferred for solo developer use and testing at the user's request. The resource-exhaustion risk and revisit criteria are recorded in [S02](slices/S02-document-upload.md#deferred-ingress-decision).
 
 ## Next step
 
-Review the scope and UI for S03 document organization. Revisit the deferred ingress bounds before expanding use.
+Prepare implementation of the approved combined S03/S05 against `main`. Refine deletion recovery and verify provider behavior during delivery. Revisit the deferred ingress bounds before expanding use.

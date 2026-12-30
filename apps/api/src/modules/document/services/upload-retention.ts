@@ -39,38 +39,44 @@ export async function expireUploadBatch(
     if (ref.kind !== "expired") return false;
     const batch = await tx.documentUploadBatch.findUnique({
       where: { id: candidate.id },
-      include: { slots: { include: { attempts: { select: { id: true, state: true } } } } },
+      include: {
+        slots: {
+          include: {
+            attempts: { select: { id: true, state: true } },
+            deletionReceipt: { select: { state: true } },
+          },
+        },
+      },
     });
     if (!batch || batch.expiresAt.getTime() !== ref.expiresAt.getTime()) return false;
     for (const slot of batch.slots) {
+      // The compact proof must exist before the full retry metadata can expire.
+      if (slot.state === "stored") {
+        const proofs = await tx.$queryRaw<
+          { documentId: string }[]
+        >`SELECT "documentId" FROM "DocumentSourceProof" WHERE "documentId" = ${slot.documentId}::uuid AND "workspaceId" = ${workspaceId}::uuid`;
+        if (!proofs.length) return false;
+      }
+      if (slot.state === "deleted" && slot.deletionReceipt?.state !== "complete") return false;
       for (const attempt of slot.attempts) {
         if (attempt.state === "cleaned") continue;
         if (
           attempt.state !== "stored" ||
-          slot.state !== "stored" ||
+          !["stored", "deleted"].includes(slot.state) ||
           slot.storedAttemptId !== attempt.id
         )
           return false;
       }
       if (
-        slot.state === "stored" &&
+        ["stored", "deleted"].includes(slot.state) &&
         !slot.attempts.some(
           (attempt) => attempt.id === slot.storedAttemptId && attempt.state === "stored",
         )
       )
         return false;
     }
-    // The cycle between stored slot and attempt is deliberately broken inside this transaction.
-    await tx.documentUploadSlot.updateMany({
-      where: { batchId: batch.id, state: "stored" },
-      data: {
-        state: "pending",
-        documentId: null,
-        storedObjectKey: null,
-        storedAttemptId: null,
-        storedAttemptState: null,
-      },
-    });
+    // The stored-attempt reference is deferred until commit, so terminal slots
+    // stay terminal while attempts and slots are removed together.
     const expectedAttempts = batch.slots.reduce((count, slot) => count + slot.attempts.length, 0);
     const deleted = await tx.documentUploadAttempt.deleteMany({
       where: { slot: { batchId: batch.id }, state: { in: ["stored", "cleaned"] } },

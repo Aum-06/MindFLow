@@ -95,13 +95,11 @@ export async function admitUploadContentWithValidation(
         };
         const timer = setTimeout(() => finish("unavailable"), 10_000);
         timer.unref();
-        worker.once("message", (value: unknown) =>
-          finish(
-            value === "valid" || value === "invalid" || value === "unsupported"
-              ? value
-              : "unavailable",
-          ),
-        );
+        // Node's watch mode can forward dependency-tracking messages through
+        // the worker channel before the validator reports its result.
+        worker.on("message", (value: unknown) => {
+          if (value === "valid" || value === "invalid" || value === "unsupported") finish(value);
+        });
         worker.once("error", () => finish("unavailable"));
         worker.once("exit", () => finish("unavailable"));
       },

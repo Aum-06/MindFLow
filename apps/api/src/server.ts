@@ -7,6 +7,7 @@ import { createSourceSigner } from "./modules/document/storage/source-storage.js
 import { createUploadRetentionRunner } from "./modules/document/services/upload-retention-runner.js";
 import { createUploadRecoveryRunner } from "./modules/document/services/upload-recovery-runner.js";
 import { createUploadStorage } from "./modules/document/storage/upload-storage.js";
+import { createDocumentDeletionRunner } from "./modules/document/services/document-delete-runner.js";
 
 const env = loadEnv();
 const database = createDatabase(env.DATABASE_URL);
@@ -27,11 +28,14 @@ const uploadStorage = createUploadStorage({
 });
 const uploadRecovery = createUploadRecoveryRunner(database, uploadStorage, logger);
 const stopUploadRecovery = uploadRecovery.start();
+const deletionRecovery = createDocumentDeletionRunner(database, uploadStorage, logger);
+const stopDeletionRecovery = deletionRecovery.start();
 
 const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGINS,
   requestUploadRecovery: uploadRecovery.requestScan,
+  requestDeletionRecovery: deletionRecovery.requestScan,
   uploadStorage,
   signSource: createSourceSigner({
     accountId: env.R2_ACCOUNT_ID,
@@ -80,6 +84,7 @@ function shutdown(signal: string): void {
     try {
       await stopUploadRetention();
       await stopUploadRecovery();
+      await stopDeletionRecovery();
       await database.$disconnect();
       logger.info("shutdown complete");
       process.exit(err ? 1 : 0);

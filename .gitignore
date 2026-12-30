@@ -77,6 +77,9 @@ session-exports/
 # Personal S02 UX issues and fixes reference
 /docs/prds/02-workspaces/slices/S02-ux-issues-and-fixes.md
 
+# Personal Knowledge Hub S03 implementation reference
+/docs/prds/03-knowledge-hub/slices/S03-implementation-reference.local.md
+
 # Personal Knowledge Hub S02 implementation reference
 /docs/prds/03-knowledge-hub/slices/S02-implementation-reference.local.md
 

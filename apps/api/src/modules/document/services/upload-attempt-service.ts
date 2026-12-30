@@ -18,9 +18,16 @@ export async function lockFencedAttempt(
   allowedSlotStates: ("uploading" | "reconciling")[] = ["uploading"],
 ) {
   await tx.$executeRaw`SET LOCAL lock_timeout = '3s'`;
-  await tx.$queryRaw`SELECT id FROM "DocumentUploadBatch" WHERE id = ${lease.batchId}::uuid FOR UPDATE`;
-  await tx.$queryRaw`SELECT id FROM "DocumentUploadSlot" WHERE id = ${lease.slotId}::uuid AND "batchId" = ${lease.batchId}::uuid FOR UPDATE`;
-  await tx.$queryRaw`SELECT id FROM "DocumentUploadAttempt" WHERE id = ${lease.attemptId}::uuid AND "slotId" = ${lease.slotId}::uuid FOR UPDATE`;
+  // Dependencies preserve batch → slot → attempt lock order in one database round trip.
+  await tx.$queryRaw`
+    WITH batch AS MATERIALIZED (
+      SELECT id FROM "DocumentUploadBatch" WHERE id = ${lease.batchId}::uuid FOR UPDATE
+    ), slot AS MATERIALIZED (
+      SELECT id FROM "DocumentUploadSlot"
+      WHERE id = ${lease.slotId}::uuid AND "batchId" IN (SELECT id FROM batch) FOR UPDATE
+    )
+    SELECT id FROM "DocumentUploadAttempt"
+    WHERE id = ${lease.attemptId}::uuid AND "slotId" IN (SELECT id FROM slot) FOR UPDATE`;
   const attempt = await tx.documentUploadAttempt.findFirst({
     where: { id: lease.attemptId, slotId: lease.slotId, slot: { batchId: lease.batchId } },
     include: { slot: true },
